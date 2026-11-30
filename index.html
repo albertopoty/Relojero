@@ -170,7 +170,7 @@ h2{font:700 26px/1.1 Cinzel,serif;color:var(--brass);margin:8px 0 4px}
         <div class="stat wide2"><b id="sGold">+1 oro</b><span id="goldL">por minuto generado</span><div class="gbar" aria-hidden="true"><i id="gbar"></i></div></div>
       </div>
       <div class="combo" id="comboWrap" aria-hidden="true" hidden><i id="comboBar"></i></div>
-      <p class="hint">Solo cuenta un clic cada 0,4 s. El tiempo se mejora con oro y el oro con tiempo. Cada día completo (24 h) te da 1 de prestigio.</p>
+      <p class="hint">Solo cuenta un clic cada 0,1 s. El tiempo se mejora con oro y el oro con tiempo. Cada día completo (24 h) te da 1 de prestigio.</p>
     </div>
   </section>
 </main>
@@ -374,7 +374,7 @@ function render(){
  $('gbar').style.width=(st.mAcc/60*100)+'%';
  hands();refreshShop()}
 
-const COOL=400; // anti-autoclic: como mucho un clic cada 0,4 s reales
+const COOL=100; // anti-autoclic: como mucho un clic cada 0,1 s reales
 function click(x,y){
  const now=performance.now();
  if(now-lastClick<COOL){const w=$('watch');w.classList.remove('cool');void w.offsetWidth;w.classList.add('cool');return}
