@@ -95,7 +95,7 @@ h1{font:700 clamp(28px,5vw,44px)/1.05 Cinzel,serif;margin:0;text-align:center;co
 .toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,140%);background:var(--bg);border:2px solid var(--brass);border-radius:16px;padding:10px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 14px 30px rgba(0,0,0,.45);z-index:30;transition:transform .35s;max-width:calc(100vw - 32px)}
 .toast.on{transform:translate(-50%,0)}.toast svg{width:36px;height:36px;flex:none}.toast small{display:block;color:var(--soft);font-size:12px}.toast b{color:var(--brass)}
 .wsvg .mdl,.wsvg .hv,.wsvg .dc{display:none}
-.wsvg.h-navidad .dc-navidad,.wsvg.h-primavera .dc-primavera{display:inline}.wsvg.m-smart .dc-round,.wsvg:not(.m-smart) .dc-rect{display:none}
+.wsvg.h-navidad .dc-navidad,.wsvg.h-primavera .dc-primavera,.wsvg.h-otono .dc-otono,.wsvg.h-otono .hv-otono{display:inline}.wsvg.m-smart .dc-round,.wsvg:not(.m-smart) .dc-rect{display:none}
 .wsvg.m-clasico .m-clasico,.wsvg.m-lujoso .m-lujoso,.wsvg.m-smart .m-smart,.wsvg.h-clasicas .hv-clasicas,.wsvg.h-navidad .hv-navidad,.wsvg.h-primavera .hv-primavera{display:inline}
 .wsvg.m-lujoso .dial{fill:url(#gDialLux)}.wsvg.m-lujoso .tk line{stroke:#cfd6de}.wsvg.m-lujoso .nm{fill:#e9edf2;font-size:15px}.wsvg.m-lujoso .sd{fill:#e9edf2}.wsvg.m-lujoso .sdc{stroke:#cfd6de;stroke-opacity:.8}
 .wsvg.m-lujoso .n3,.wsvg.m-lujoso .n9{display:none}
@@ -213,9 +213,11 @@ h2{font:700 26px/1.1 Cinzel,serif;color:var(--brass);margin:8px 0 4px}
         <!-- adornos de temporada sobre la caja: nieve (navideñas) y flores (primaverales) -->
         <g class="dc dc-navidad"><g class="dc-round snowcap"></g><g class="dc-rect snowcapR"></g></g>
         <g class="dc dc-primavera"><g class="dc-round rimflowers"></g><g class="dc-rect cornerflowers"></g></g>
+        <g class="dc dc-otono"><g class="dc-round rimleaves"></g><g class="dc-rect cornerleaves"></g></g>
         <circle class="dial" cx="150" cy="186" r="128" fill="url(#gDial)"/>
         <g class="dc dc-navidad flakes"></g>
         <g class="dc dc-primavera petals"></g>
+        <g class="dc dc-otono fallen"></g>
         <!-- anillo de progreso del tic pasivo -->
         <circle class="rg0" cx="150" cy="186" r="122" fill="none" stroke="#6b1f2b" stroke-opacity=".12" stroke-width="5"/>
         <circle id="ring" class="rg" cx="150" cy="186" r="122" fill="none" stroke="#6b1f2b" stroke-width="5" stroke-linecap="round" transform="rotate(-90 150 186)" stroke-dasharray="766.5" stroke-dashoffset="766.5"/>
@@ -233,16 +235,19 @@ h2{font:700 26px/1.1 Cinzel,serif;color:var(--brass);margin:8px 0 4px}
         <g id="hH" class="hH">
           <g class="hv hv-clasicas"><path d="M146 186 L148 118 L150 110 L152 118 L154 186 Z" fill="#2b1a12"/></g>
           <g class="hv hv-navidad"><path d="M145 190 L145 124 Q145 108 157 108 Q166 108 166 118" fill="none" stroke="#8a0f1a" stroke-width="10" stroke-linecap="round"/><path d="M145 190 L145 124 Q145 108 157 108 Q166 108 166 118" fill="none" stroke="url(#pCane)" stroke-width="7" stroke-linecap="round"/></g>
+          <g class="hv hv-otono" data-o="h"></g>
           <g class="hv hv-primavera"><path d="M150 188 L150 122" stroke="#3f8f3a" stroke-width="4" stroke-linecap="round"/><path d="M150 132c-14-4-20-16-18-26 12 2 20 12 18 26z" fill="#6cc04a"/><path d="M150 150c12-4 18-14 16-22-10 2-17 10-16 22z" fill="#4fa83a"/></g>
         </g>
         <g id="hM" class="hM">
           <g class="hv hv-clasicas"><path d="M147.5 186 L149 82 L150 74 L151 82 L152.5 186 Z" fill="#2b1a12"/></g>
           <g class="hv hv-navidad"><path d="M148 188 L148 96 L152 96 L152 188 Z" fill="#7a4a26"/><path d="M150 72 L162 98 L156 98 L166 116 L134 116 L144 98 L138 98 Z" fill="#1f7a3a" stroke="#0f4d22" stroke-width="1.5"/><path d="M150 62l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#ffd34d"/><circle cx="144" cy="108" r="2.2" fill="#d0202e"/><circle cx="157" cy="104" r="2.2" fill="#ffd34d"/></g>
+          <g class="hv hv-otono" data-o="m"></g>
           <g class="hv hv-primavera"><path d="M150 188 L150 84" stroke="#3f8f3a" stroke-width="3" stroke-linecap="round"/><path d="M150 100c-12-6-16-18-12-26 10 4 15 14 12 26z" fill="#7ad15a"/><path d="M150 128c10-6 14-16 10-22-8 3-12 12-10 22z" fill="#4fa83a"/><path d="M150 84c10-6 12-14 8-20-8 2-10 10-8 20z" fill="#9be07a"/></g>
         </g>
         <g id="hS" class="hS">
           <g class="hv hv-clasicas"><line x1="150" y1="210" x2="150" y2="70" stroke="#a3202f" stroke-width="2"/><circle cx="150" cy="210" r="5" fill="#a3202f"/></g>
           <g class="hv hv-navidad"><line x1="150" y1="210" x2="150" y2="76" stroke="#d0202e" stroke-width="2"/><path d="M150 210c-8-2-12 4-14 8 6 0 10-2 14-8zM150 210c8-2 12 4 14 8-6 0-10-2-14-8z" fill="#1f7a3a"/><circle cx="148" cy="212" r="2.6" fill="#d0202e"/><circle cx="153" cy="213" r="2.6" fill="#d0202e"/><path d="M150 64l2.4 5 5.6.8-4 4 1 5.6-5-2.6-5 2.6 1-5.6-4-4 5.6-.8z" fill="#ffd34d"/></g>
+          <g class="hv hv-otono" data-o="s"></g>
           <g class="hv hv-primavera"><line x1="150" y1="206" x2="150" y2="80" stroke="#e46aa0" stroke-width="2"/><g transform="translate(150 74)"><circle r="5" cy="-6" fill="#ffb3d1"/><circle r="5" cx="5.7" cy="-1.9" fill="#ffb3d1"/><circle r="5" cx="3.5" cy="4.9" fill="#ffb3d1"/><circle r="5" cx="-3.5" cy="4.9" fill="#ffb3d1"/><circle r="5" cx="-5.7" cy="-1.9" fill="#ffb3d1"/><circle r="3.2" fill="#ffd34d"/></g><circle cx="150" cy="206" r="4" fill="#e46aa0"/></g>
         </g>
         <circle class="hub" cx="150" cy="186" r="7" fill="url(#gBrass)" stroke="#2b1a12" stroke-width="1.5"/>
@@ -617,7 +622,7 @@ $('mNewYes').onclick=()=>{snd('tick');newGame()};$('mNewNo').onclick=()=>view('m
 $('mSet').onclick=()=>{snd('tick');view('mSettings')};
 // ---- tienda de aspecto: se guarda aparte de la partida ----
 const SHOP={m:[{id:'clasico',name:'Clásico',desc:'Reloj de bolsillo de latón'},{id:'lujoso',name:'Lujoso',desc:'Plata con brillantes, correa de eslabones y dos esferas pequeñas: segundero y 24 horas'},{id:'smart',name:'Inteligente',desc:'Caja negra, correa y pantalla luminosa'}],
- h:[{id:'clasicas',name:'Clásicas',desc:'Agujas negras y segundero rojo'},{id:'navidad',name:'Navideñas',desc:'Bastón de caramelo, abeto y estrella'},{id:'primavera',name:'Primaverales',desc:'Tallos, hojas y una flor en el segundero'}]};
+ h:[{id:'clasicas',name:'Clásicas',desc:'Agujas negras y segundero rojo'},{id:'navidad',name:'Navideñas',desc:'Bastón de caramelo, abeto y estrella'},{id:'primavera',name:'Primaverales',desc:'Tallos, hojas y una flor en el segundero'},{id:'otono',name:'Otoñales',desc:'Ramas con hojas secas, una bellota y hojas caídas'}]};
 let look={own:{clasico:1,clasicas:1},m:'clasico',h:'clasicas'};try{look={...look,...JSON.parse(localStorage.getItem('relojero-tienda')||'{}')}}catch(e){}
 let prev={m:look.m,h:look.h};
 const lookCls=(m,h)=>'wsvg m-'+m+' h-'+h;
@@ -636,6 +641,16 @@ function applyLook(){$('wsvg').setAttribute('class',lookCls(look.m,look.h))}
  const cols=['#ffb3d1','#fff','#ffd0e4','#e6c2ff'];
  q('.rimflowers').innerHTML=[-150,-110,-70,-35,0,35,70,110,150,180].map((a,k)=>{const[x,y]=pt(140,a);return flower(x,y,k%2?.75:1,cols[k%4])}).join('')+`<path d="${P([pt(141,-160),pt(143,-120),pt(139,-80),pt(142,-40)]).slice(0,-1)}" fill="none" stroke="#3f8f3a" stroke-width="1.5" opacity=".6"/>`;
  q('.cornerflowers').innerHTML=[[40,74,1],[260,74,1],[40,298,1],[260,298,1],[150,46,.8],[150,326,.8],[18,186,.7]].map((f,k)=>flower(f[0],f[1],f[2],cols[k%4])).join('');
+ // otoño: hoja puntiaguda con nervio, ramas como agujas y una bellota en el segundero
+ const LC=['#d9661f','#b8321f','#e0a526','#c4501b','#9c3a16'];
+ const leaf=(x,y,r,s,c)=>`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r}) scale(${s})"><path d="M0 0C-7-5-8-14-3-22L0-26 3-22C8-14 7-5 0 0Z" fill="${c}" stroke="#6b2a10" stroke-width=".6"/><path d="M0 0V-22M0-8l-4-4M0-8l4-4M0-15l-3-3M0-15l3-3" stroke="#6b2a10" stroke-width=".7" fill="none" opacity=".7"/><path d="M0 0v4" stroke="#5a3a1f" stroke-width="1.4"/></g>`;
+ const twig=(d,w)=>`<path d="${d}" fill="none" stroke="#5a3a1f" stroke-width="${w+1.5}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#8a5a33" stroke-width="${w}" stroke-linecap="round"/>`;
+ q('[data-o=h]').innerHTML=twig('M150 192C148 168 154 146 149 120',6)+twig('M151 156L163 144',3)+leaf(149,122,-8,.9,LC[0])+leaf(163,145,40,.7,LC[2]);
+ q('[data-o=m]').innerHTML=twig('M150 194C152 160 146 122 151 84',4)+twig('M149 142L136 130',2.4)+twig('M150 112L162 100',2.2)+leaf(151,86,6,.8,LC[1])+leaf(136,131,-45,.6,LC[3])+leaf(162,101,45,.6,LC[2]);
+ q('[data-o=s]').innerHTML=twig('M150 210L150 80',1.6)+`<g transform="translate(150 74)"><ellipse cy="3" rx="5" ry="6.5" fill="#b8742f" stroke="#6b4226" stroke-width=".8"/><path d="M-6-1Q0-7 6-1Q0 1-6-1Z" fill="#6b4226"/><path d="M0-4v-4" stroke="#5a3a1f" stroke-width="1.4"/></g>`;
+ q('.rimleaves').innerHTML=[-160,-125,-95,-60,-25,10,45,80,115,150].map((a,k)=>{const[x,y]=pt(140,a);return leaf(x,y,a+90+(k%2?40:-30),k%3?.75:.95,LC[k%5])}).join('')+`<path d="M18 120Q60 50 150 38Q240 50 282 120" fill="none" stroke="#6b4226" stroke-width="2" opacity=".0"/>`;
+ q('.cornerleaves').innerHTML=[[44,76,-40],[256,76,40],[44,296,-140],[256,296,140],[150,48,0],[150,324,180],[20,186,-90]].map((f,k)=>leaf(f[0],f[1],f[2],.9,LC[k%5])).join('');
+ q('.fallen').innerHTML=[[112,136,30],[198,140,-50],[94,224,110],[208,230,-20],[164,262,70],[126,268,-80],[236,182,150],[64,176,-130]].map(([x,y,r],k)=>`<g opacity=".55">${leaf(x,y,r,.5,LC[k%5])}</g>`).join('');
  // pétalos sueltos sobre la esfera
  q('.petals').innerHTML=[[110,140,20],[196,132,-30],[92,226,60],[210,232,10],[160,148,-70],[130,270,40],[234,176,80],[66,180,-10]].map(([x,y,r])=>`<ellipse cx="${x}" cy="${y}" rx="3" ry="5.5" fill="#ffb3d1" opacity=".65" transform="rotate(${r} ${x} ${y})"/>`).join('')})();
 (function luxDetails(){const W=$('wsvg'),tk=(n,r1,r2)=>Array.from({length:n},(_,i)=>`<line y1="-${r1}" y2="-${i%(n/4)?r2:r2-3}" stroke="#cfd6de" stroke-width="${i%(n/4)?.8:1.4}" transform="rotate(${i*360/n})"/>`).join('');
