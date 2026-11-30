@@ -97,8 +97,9 @@ h1{font:700 clamp(28px,5vw,44px)/1.05 Cinzel,serif;margin:0;text-align:center;co
 .wsvg .mdl,.wsvg .hv,.wsvg .dc{display:none}
 .wsvg.h-navidad .dc-navidad,.wsvg.h-primavera .dc-primavera{display:inline}.wsvg.m-smart .dc-round,.wsvg:not(.m-smart) .dc-rect{display:none}
 .wsvg.m-clasico .m-clasico,.wsvg.m-lujoso .m-lujoso,.wsvg.m-smart .m-smart,.wsvg.h-clasicas .hv-clasicas,.wsvg.h-navidad .hv-navidad,.wsvg.h-primavera .hv-primavera{display:inline}
-.wsvg.m-lujoso .dial{fill:url(#gDialLux)}.wsvg.m-lujoso .tk line{stroke:#e8c565}.wsvg.m-lujoso .nm{fill:#f0d47a}.wsvg.m-lujoso .sd{fill:#f0d47a}.wsvg.m-lujoso .sdc{stroke:#f0d47a}
-.wsvg.m-lujoso .rg,.wsvg.m-lujoso .rg0{stroke:#f0d47a}.wsvg.m-lujoso .hub{fill:url(#gGold)}
+.wsvg.m-lujoso .dial{fill:url(#gDialLux)}.wsvg.m-lujoso .tk line{stroke:#cfd6de}.wsvg.m-lujoso .nm{fill:#e9edf2;font-size:15px}.wsvg.m-lujoso .sd{fill:#e9edf2}.wsvg.m-lujoso .sdc{stroke:#cfd6de;stroke-opacity:.8}
+.wsvg.m-lujoso .n3,.wsvg.m-lujoso .n9{display:none}
+.wsvg.m-lujoso .rg,.wsvg.m-lujoso .rg0{stroke:#cfd6de}.wsvg.m-lujoso .hub{fill:url(#gSilver)}
 .wsvg.m-smart .dial{fill:url(#gScreen)}.wsvg.m-smart .tk line{stroke:#5ee0ff}.wsvg.m-smart .nm{display:none}.wsvg.m-smart .sd{fill:#5ee0ff}.wsvg.m-smart .sdc{stroke:#5ee0ff}
 .wsvg.m-smart .rg,.wsvg.m-smart .rg0{stroke:#5ee0ff}.wsvg.m-smart .hub{fill:#5ee0ff;stroke:#0a0c0f}
 .wsvg.m-lujoso .hv-clasicas path,.wsvg.m-smart .hv-clasicas path{fill:#f4ead2}.wsvg.m-smart .hv-clasicas line,.wsvg.m-smart .hv-clasicas circle{stroke:#ff5a7a;fill:#ff5a7a}
@@ -162,6 +163,9 @@ h2{font:700 26px/1.1 Cinzel,serif;color:var(--brass);margin:8px 0 4px}
           <radialGradient id="gGold" cx="35%" cy="28%" r="80%">
             <stop offset="0" stop-color="#fff6cf"/><stop offset=".4" stop-color="#f0c94a"/><stop offset="1" stop-color="#8f6510"/>
           </radialGradient>
+          <radialGradient id="gSilver" cx="35%" cy="28%" r="85%">
+            <stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#cdd3da"/><stop offset="1" stop-color="#6f767e"/>
+          </radialGradient>
           <radialGradient id="gDial" cx="40%" cy="35%" r="75%">
             <stop offset="0" stop-color="#fffdf7"/><stop offset="1" stop-color="#e8dcc4"/>
           </radialGradient>
@@ -189,13 +193,14 @@ h2{font:700 26px/1.1 Cinzel,serif;color:var(--brass);margin:8px 0 4px}
         </g>
         <!-- modelo lujoso: oro pulido con brillantes -->
         <g class="mdl m-lujoso">
-          <circle cx="150" cy="22" r="16" fill="none" stroke="url(#gGold)" stroke-width="7"/><circle cx="150" cy="6" r="4" fill="#e9f6ff"/>
-          <path d="M134 34h32l-4 18h-24z" fill="url(#gGold)"/>
-          <rect x="130" y="48" width="40" height="8" rx="3" fill="#b8860b"/>
-          <circle cx="150" cy="186" r="148" fill="url(#gGold)"/>
-          <circle cx="150" cy="186" r="140" fill="none" stroke="#fff3c4" stroke-opacity=".6" stroke-width="1.5"/>
+          <!-- correa de eslabones de plata -->
+          <path d="M96 0h108v44l-8 10H104l-8-10z" fill="#5d646c"/>
+          <g class="links"></g>
+          <rect x="112" y="40" width="76" height="18" rx="5" fill="url(#gSilver)" stroke="#6f767e"/>
+          <circle cx="150" cy="186" r="148" fill="url(#gSilver)"/>
+          <circle cx="150" cy="186" r="140" fill="none" stroke="#ffffff" stroke-opacity=".7" stroke-width="1.5"/>
           <g class="stones"></g>
-          <circle cx="150" cy="186" r="132" fill="#1c1a2e"/>
+          <circle cx="150" cy="186" r="132" fill="#141a30"/>
         </g>
         <!-- modelo inteligente: caja negra con correa -->
         <g class="mdl m-smart">
@@ -216,6 +221,11 @@ h2{font:700 26px/1.1 Cinzel,serif;color:var(--brass);margin:8px 0 4px}
         <circle id="ring" class="rg" cx="150" cy="186" r="122" fill="none" stroke="#6b1f2b" stroke-width="5" stroke-linecap="round" transform="rotate(-90 150 186)" stroke-dasharray="766.5" stroke-dashoffset="766.5"/>
         <g id="ticks" class="tk"></g>
         <g id="nums" class="nm" font-family="Cinzel,serif" font-weight="700" font-size="19" fill="#2b1a12" text-anchor="middle" dominant-baseline="central"></g>
+        <!-- lujoso: dos esferas pequeñas (segundero pequeño y 24 horas) -->
+        <g class="mdl m-lujoso luxsub">
+          <g transform="translate(88 186)"><circle r="23" fill="#0c1124" stroke="url(#gSilver)" stroke-width="2.5"/><g class="sTk"></g><text y="11" text-anchor="middle" font-family="Figtree" font-weight="800" font-size="6.5" fill="#cfd6de">SEG</text><g class="lxS"><line y1="4" y2="-18" stroke="#ff5a7a" stroke-width="1.4"/></g><circle r="2.2" fill="#e9edf2"/></g>
+          <g transform="translate(212 186)"><circle r="23" fill="#0c1124" stroke="url(#gSilver)" stroke-width="2.5"/><g class="hTk"></g><text y="-12" text-anchor="middle" font-family="Figtree" font-weight="800" font-size="6.5" fill="#cfd6de">24</text><text y="15" text-anchor="middle" font-family="Figtree" font-weight="800" font-size="6.5" fill="#cfd6de">12</text><g class="lx24"><path d="M-1.6 2L0-18L1.6 2Z" fill="#e9edf2"/></g><circle r="2.2" fill="#e9edf2"/></g>
+        </g>
         <!-- subesfera del tipo de reloj -->
         <circle class="sdc" cx="150" cy="240" r="24" fill="none" stroke="#2b1a12" stroke-opacity=".3"/>
         <text id="subDays" class="sd" x="150" y="241" text-anchor="middle" dominant-baseline="central" font-family="Figtree" font-weight="800" font-size="13" fill="#6b1f2b">roto</text>
@@ -459,13 +469,15 @@ function dur(sec){sec=Math.floor(sec);if(sec<60)return sec+' s';if(sec<3600)retu
 // esfera
 const ticks=[],nums=[],R=['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];
 for(let i=0;i<60;i++){const big=i%5===0;ticks.push(`<line x1="150" y1="${big?70:72}" x2="150" y2="${big?84:79}" stroke="#2b1a12" stroke-width="${big?3:1.2}" transform="rotate(${i*6} 150 186)"/>`)}
-for(let i=0;i<12;i++){const a=i*30*Math.PI/180;nums.push(`<text x="${150+96*Math.sin(a)}" y="${186-96*Math.cos(a)}" font-size="${i%3?14:19}">${R[i]}</text>`)}
+for(let i=0;i<12;i++){const a=i*30*Math.PI/180;nums.push(`<text class="n${i}" x="${150+96*Math.sin(a)}" y="${186-96*Math.cos(a)}" font-size="${i%3?14:19}">${R[i]}</text>`)}
 $('ticks').innerHTML=ticks.join('');$('nums').innerHTML=nums.join('');
 
 function hands(){const t=st.s;const sec=t%60,min=t/60%60,hr=t/3600%12;
  $('hS').setAttribute('transform',`rotate(${Math.floor(sec)*6} 150 186)`);
  $('hM').setAttribute('transform',`rotate(${min*6} 150 186)`);
- $('hH').setAttribute('transform',`rotate(${hr*30} 150 186)`)}
+ $('hH').setAttribute('transform',`rotate(${hr*30} 150 186)`);
+ // esferas pequeñas del reloj lujoso
+ const W=$('wsvg');W.querySelector('.lxS').setAttribute('transform',`rotate(${Math.floor(sec)*6})`);W.querySelector('.lx24').setAttribute('transform',`rotate(${t/3600%24*15})`)}
 
 function floatAt(el,txt,bad,x,y){if(!cfg.floats)return;const f=document.createElement('div');f.className='float'+(bad?' bad':'');f.textContent=txt;const r=el.getBoundingClientRect();f.style.left=((x??r.width/2)-24)+'px';f.style.top=((y??r.height*.3)-20)+'px';el.appendChild(f);setTimeout(()=>f.remove(),950)}
 // devuelve false si el reloj roto ha fallado y ha restado 1 s
@@ -604,7 +616,7 @@ $('mNew').onclick=()=>{snd('tick');hasSave()?view('mConfirm'):newGame()};
 $('mNewYes').onclick=()=>{snd('tick');newGame()};$('mNewNo').onclick=()=>view('mMain');
 $('mSet').onclick=()=>{snd('tick');view('mSettings')};
 // ---- tienda de aspecto: se guarda aparte de la partida ----
-const SHOP={m:[{id:'clasico',name:'Clásico',desc:'Reloj de bolsillo de latón'},{id:'lujoso',name:'Lujoso',desc:'Oro pulido, esfera de noche y brillantes'},{id:'smart',name:'Inteligente',desc:'Caja negra, correa y pantalla luminosa'}],
+const SHOP={m:[{id:'clasico',name:'Clásico',desc:'Reloj de bolsillo de latón'},{id:'lujoso',name:'Lujoso',desc:'Plata con brillantes, correa de eslabones y dos esferas pequeñas: segundero y 24 horas'},{id:'smart',name:'Inteligente',desc:'Caja negra, correa y pantalla luminosa'}],
  h:[{id:'clasicas',name:'Clásicas',desc:'Agujas negras y segundero rojo'},{id:'navidad',name:'Navideñas',desc:'Bastón de caramelo, abeto y estrella'},{id:'primavera',name:'Primaverales',desc:'Tallos, hojas y una flor en el segundero'}]};
 let look={own:{clasico:1,clasicas:1},m:'clasico',h:'clasicas'};try{look={...look,...JSON.parse(localStorage.getItem('relojero-tienda')||'{}')}}catch(e){}
 let prev={m:look.m,h:look.h};
@@ -626,6 +638,11 @@ function applyLook(){$('wsvg').setAttribute('class',lookCls(look.m,look.h))}
  q('.cornerflowers').innerHTML=[[40,74,1],[260,74,1],[40,298,1],[260,298,1],[150,46,.8],[150,326,.8],[18,186,.7]].map((f,k)=>flower(f[0],f[1],f[2],cols[k%4])).join('');
  // pétalos sueltos sobre la esfera
  q('.petals').innerHTML=[[110,140,20],[196,132,-30],[92,226,60],[210,232,10],[160,148,-70],[130,270,40],[234,176,80],[66,180,-10]].map(([x,y,r])=>`<ellipse cx="${x}" cy="${y}" rx="3" ry="5.5" fill="#ffb3d1" opacity=".65" transform="rotate(${r} ${x} ${y})"/>`).join('')})();
+(function luxDetails(){const W=$('wsvg'),tk=(n,r1,r2)=>Array.from({length:n},(_,i)=>`<line y1="-${r1}" y2="-${i%(n/4)?r2:r2-3}" stroke="#cfd6de" stroke-width="${i%(n/4)?.8:1.4}" transform="rotate(${i*360/n})"/>`).join('');
+ W.querySelector('.sTk').innerHTML=tk(12,20,17);W.querySelector('.hTk').innerHTML=tk(8,20,17);
+ // eslabones de la correa: tres columnas escalonadas
+ let l=[];for(let y=-6;y<44;y+=11)for(const[x,w,o] of [[98,30,0],[130,40,5.5],[172,30,0]])l.push(`<rect x="${x}" y="${y+o}" width="${w}" height="10" rx="3" fill="url(#gSilver)" stroke="#6f767e" stroke-width=".8"/>`);
+ W.querySelector('.links').innerHTML=l.join('')})();
 (function stones(){const s=[];for(let i=0;i<24;i++){const a=i*15*Math.PI/180;s.push(`<circle cx="${150+140*Math.sin(a)}" cy="${186-140*Math.cos(a)}" r="${i%2?2.4:3.4}" fill="${i%2?'#fff8e0':'#e9f6ff'}" stroke="#9fc7e0" stroke-width=".6"/>`)}$('wsvg').querySelector('.stones').innerHTML=s.join('')})();
 function renderShopLook(){
  const c=$('wsvg').cloneNode(true);c.removeAttribute('id');c.querySelectorAll('[id]').forEach(e=>{if(!e.closest('defs'))e.removeAttribute('id')});c.querySelector('defs').remove();
