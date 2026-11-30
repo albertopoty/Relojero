@@ -425,7 +425,7 @@ function render(){
  $('sPass').textContent=auto()?'+'+short(passVal())+' s':'Parado';
  $('sPassL').textContent=auto()?'cada '+String(interval()).replace('.',',')+' s':'compra la Cuerda automática';
  $('sTotal').textContent=(st.s%DAY/DAY*100).toFixed(1).replace('.',',')+' %';$('sTotalL').textContent='para completar el día '+(Math.floor(st.s/DAY)+1)+(st.ppRun?' · llevas +'+st.ppRun+' de prestigio en este reloj':'');
- const canBreak=st.maxS>=3600;$('hammer').disabled=!canBreak;$('hammerL').textContent=canBreak?'Rompe el reloj para empezar uno nuevo y visitar al Relojero':'Disponible al llegar a la primera hora';
+ const canBreak=st.maxS>=DAY;$('hammer').disabled=!canBreak;$('hammerL').textContent=canBreak?'Rompe el reloj para empezar uno nuevo y visitar al Relojero':'Disponible al completar el primer día (1:00:00:00)';
  $('gold').textContent=short(st.gold);$('goldBox').setAttribute('aria-label',short(st.gold)+' de oro');
  $('gbar').style.width=(st.s%DAY/DAY*100)+'%';
  hands();refreshShop()}
@@ -446,7 +446,7 @@ const buy=e=>{const b=e.target.closest('.up');if(!b||b.disabled)return;if(UPS.fi
 $('shop').addEventListener('click',buy);$('gshop').addEventListener('click',buy);$('pshop').addEventListener('click',buy);
 
 // el martillo: romper el reloj (solo tras la primera hora) y visitar al Relojero
-function askBreak(){if(st.maxS<3600)return;
+function askBreak(){if(st.maxS<DAY)return;
  $('pd').innerHTML=`Con el martillo rompes tu ${tier(st.p)[0].toLowerCase()} y empiezas de nuevo: pierdes los segundos, el oro y las mejoras de esta partida. Te quedas con tu prestigio (<b>${st.pp}</b>) y el Relojero te ofrecerá sus mejoras permanentes antes de darte un reloj nuevo (que vendrá roto otra vez).`;
  $('prest').classList.add('on');paused=true;setTimeout(()=>$('pno').focus(),50)}
 $('hammer').onclick=askBreak;
