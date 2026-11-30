@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El Relojero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: juego de taller de relojería, cálido y artesanal
+   IDEA: la caja de un reloj de bolsillo de latón sobre terciopelo burdeos
+   PICTURE: una esfera grande que se pulsa; las agujas marcan todo tu tiempo
+   COLOUR and TYPE: burdeos profundo, latón, esfera marfil; Cinzel + Figtree
+   LAYOUT: reloj arriba con el marcador, taller de mejoras debajo en tarjetas */
+:root{color-scheme:light dark;
+--bg:light-dark(#6b1f2b,#2a0c12);--bg2:light-dark(#571822,#1d080d);
+--ink:#f7efe0;--soft:light-dark(#e9d6bf,#cdb59a);
+--brass:#d9b45a;--brass2:#a8822f;--dial:#f8f2e4;--dialink:#2b1a12;
+--card:light-dark(#7a2733,#3a1219);--line:light-dark(#8f3a45,#521d26)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,var(--bg),var(--bg2));color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px);max-width:1100px;margin:0 auto}
+h1{font:700 clamp(28px,5vw,44px)/1.05 Cinzel,serif;margin:0;text-align:center;color:var(--brass);letter-spacing:.02em;text-wrap:balance}
+.sub{text-align:center;color:var(--soft);margin:6px 0 0}
+.stage{margin-top:16px!important;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center;margin-top:24px}
+.watch{position:relative;width:min(100%,400px);margin:0 auto;aspect-ratio:1/1.12;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation}
+.watch svg{width:100%;height:100%;display:block;filter:drop-shadow(0 18px 28px rgba(0,0,0,.45));transition:transform .08s}
+.watch:active svg,.watch.hit svg{transform:scale(.97)}
+.watch:focus{outline:none}.watch:focus-visible{outline:3px solid var(--brass);outline-offset:6px;border-radius:50%}
+.float{position:absolute;pointer-events:none;font:800 22px Figtree;color:var(--brass);text-shadow:0 2px 6px rgba(0,0,0,.5);animation:up .9s ease-out forwards;white-space:nowrap}
+@keyframes up{to{transform:translateY(-70px);opacity:0}}
+.board{display:grid;gap:14px}
+.time{font:700 clamp(36px,7vw,58px)/1 Cinzel,serif;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.days{color:var(--brass);font-weight:600;min-height:1.5em}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.stat b{display:block;font-size:22px;color:var(--brass);white-space:nowrap}
+.stat span{font-size:13px;color:var(--soft)}
+.combo{height:10px;background:rgba(0,0,0,.3);border-radius:6px;overflow:hidden}
+.combo i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brass2),#ffd97a);transition:width .15s}
+.hud{display:flex!important;justify-content:center;gap:clamp(20px,6vw,48px);width:fit-content;max-width:100%;margin:18px auto 0!important;padding:10px 26px;background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:999px}
+.hitem{position:relative;display:flex;align-items:center;gap:10px}.hitem svg{width:34px;height:34px;transition:transform .2s}.hitem b{font:700 28px/1 Cinzel,serif;color:#ffe29a;white-space:nowrap;font-variant-numeric:tabular-nums}.hitem.pres b{color:#f3e3ff}
+.hitem.pop svg{transform:scale(1.25) rotate(-12deg)}
+.stat.wide2{grid-column:1/-1}
+
+.fx{font-size:13px;color:var(--ink);margin-top:4px}.fx b{color:#ffe29a}
+.gold{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:center;background:linear-gradient(135deg,rgba(217,180,90,.22),rgba(217,180,90,.06));border:1px solid var(--brass2);border-radius:16px;padding:12px 16px}
+.gold .coin{width:44px;height:44px;grid-row:span 2;transition:transform .2s}.gold.pop .coin{transform:scale(1.25) rotate(-12deg)}
+.gold b{font:700 28px/1 Cinzel,serif;color:#ffe29a;white-space:nowrap}.gold span{font-size:13px;color:var(--soft)}
+.gbar{grid-column:1/-1;height:8px;background:rgba(0,0,0,.3);border-radius:5px;overflow:hidden;margin-top:6px}.gbar i{display:block;height:100%;width:0;background:#e8c565}
+.up.pp{background:linear-gradient(160deg,var(--card),rgba(255,255,255,.08));border-style:dashed}
+.up.g{background:linear-gradient(160deg,var(--card),rgba(217,180,90,.12))}
+.watch.cool svg{animation:nope .25s}
+@keyframes nope{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.top{display:flex;justify-content:flex-end;margin-bottom:-36px}
+.menu{position:fixed;inset:0;display:none;place-items:center;overflow-y:auto;padding:24px 16px;background:radial-gradient(120% 90% at 50% 0%,var(--bg),var(--bg2));z-index:20}.menu.on{display:grid}
+.mcard{width:min(100%,380px);text-align:center;display:grid;gap:10px}
+.mclock{width:min(62vw,220px);margin:0 auto 6px;filter:drop-shadow(0 16px 24px rgba(0,0,0,.45))}
+.menu{transition:background .6s}
+.mclock #mDial,.mclock #mTicks line,.mclock #mH,.mclock #mM{transition:fill .6s,stroke .6s}
+.mclock.night #mDial{fill:url(#gDialN)}
+.mclock.night #mTicks line{stroke:#efe2c6}
+.mclock.night #mH,.mclock.night #mM{fill:#efe2c6}
+.mclock.night #mS line{stroke:#ff6b6b}
+#mNow{font-weight:700;color:var(--ink);margin:0}
+.menu h1{font-size:clamp(36px,9vw,52px)}
+.mview{display:grid;gap:10px;margin-top:14px}.mview[hidden]{display:none}
+.btn.wide{width:100%;font-size:17px;padding:14px;color:var(--ink);border-color:var(--brass2)}
+.btn.big.wide{color:#2b1a12}.btn small{display:block;font-weight:600;font-size:13px;opacity:.8;margin-top:2px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.danger2{background:#c2544a;border-color:#c2544a;color:#fff}
+.warn{color:var(--soft);margin:0}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-height:48px;text-align:left}
+.opt input[type=checkbox]{width:22px;height:22px;accent-color:var(--brass)}.opt input[type=range]{width:50%;accent-color:var(--brass)}
+.still .watch svg,.still .up,.still .menu{transition:none;animation:none}.still .float{animation-duration:.01s}
+.float.bad{color:#ff9a8f}
+#crack{transition:opacity .4s}
+.modal{position:fixed;inset:0;display:none;place-items:center;background:rgba(20,5,8,.72);padding:16px;z-index:10}.modal.on{display:grid}
+.mbox{background:var(--bg);border:2px solid var(--brass);border-radius:22px;padding:clamp(22px,4vw,36px);max-width:460px;text-align:center;box-shadow:0 30px 60px rgba(0,0,0,.5)}
+.mbox h3{font:700 clamp(28px,5vw,40px)/1.05 Cinzel,serif;color:var(--brass);margin:0 0 10px}.mbox p{margin:0 0 18px;color:var(--soft)}
+.btn.big{background:var(--brass);color:#2b1a12;border-color:var(--brass);font-weight:800;font-size:17px;padding:14px 22px}.btn.big:hover{color:#2b1a12;filter:brightness(1.1)}
+.tier{display:inline-block;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px;color:var(--ink)}
+.hint{font-size:14px;color:var(--soft);margin:0}
+h2{font:700 26px/1.1 Cinzel,serif;color:var(--brass);margin:8px 0 4px}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:12px;margin-top:14px}
+.up{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;color:var(--ink);font:inherit;cursor:pointer;min-height:44px;transition:transform .1s,border-color .2s,opacity .2s}
+.up:hover:not(:disabled){border-color:var(--brass);transform:translateY(-2px)}
+.up:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.up:disabled{opacity:.5;cursor:not-allowed}
+.up svg{width:52px;height:52px}
+.up .n{font-weight:800;display:flex;justify-content:space-between;gap:8px}
+.up .n em{font-style:normal;color:var(--brass);font-size:14px;white-space:nowrap}
+.up .d{font-size:13px;color:var(--soft);line-height:1.35}
+.up .c{font-weight:700;color:var(--brass);font-size:14px;white-space:nowrap;margin-top:4px}
+.foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:24px;color:var(--soft);font-size:13px}
+.btn{background:transparent;border:1px solid var(--line);color:var(--soft);border-radius:10px;padding:10px 14px;font:inherit;cursor:pointer;min-height:44px}
+.btn:hover{border-color:var(--brass);color:var(--ink)}
+.btn.danger{border-color:#e0806f;color:#ffd2c8}
+@media(max-width:700px){.stage{grid-template-columns:minmax(0,1fr)}.time{text-align:center}.days{text-align:center}.watch{width:min(100%,320px)}}
+@media(prefers-reduced-motion:reduce){.watch.cool svg{animation:none}.float{animation-duration:.01s}.watch svg,.up{transition:none}}
+</style>
+</head>
+<body>
+<main class="band">
+  <div class="top"><button class="btn" id="toMenu">Menú</button></div>
+  <h1>El Relojero</h1>
+  <p class="sub" id="sub">Toca el reloj para adelantar el tiempo hasta las 24 horas</p>
+
+  <section class="hud" aria-label="Oro y prestigio">
+    <div class="hitem" id="goldBox" title="Oro"><svg class="coin" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#a8822f"/><circle cx="20" cy="18.5" r="16" fill="#e8c565"/><circle cx="20" cy="18.5" r="11.5" fill="none" stroke="#a8822f" stroke-width="2"/><path d="M20 11v15M16 14.5h6a3 3 0 0 1 0 4h-4a3 3 0 0 0 0 4h6" fill="none" stroke="#7d5c1c" stroke-width="2.2" stroke-linecap="round"/></svg><b id="gold">0</b></div>
+    <div class="hitem pres" id="presBox" title="Prestigio"><svg class="star" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3l4.6 10.4 11.3 1.1-8.5 7.5 2.5 11.1L20 27.4l-9.9 5.7 2.5-11.1-8.5-7.5 11.3-1.1z" fill="#f3e3ff" stroke="#b996e0" stroke-width="2" stroke-linejoin="round"/></svg><b id="ppBig">0</b></div>
+  </section>
+  <section class="stage">
+    <div class="watch" id="watch" tabindex="0" role="button" aria-label="Pulsar el reloj">
+      <svg viewBox="0 0 300 336" aria-hidden="true">
+        <defs>
+          <radialGradient id="gBrass" cx="35%" cy="30%" r="80%">
+            <stop offset="0" stop-color="#ffe7a3"/><stop offset=".45" stop-color="#d9b45a"/><stop offset="1" stop-color="#7d5c1c"/>
+          </radialGradient>
+          <radialGradient id="gDial" cx="40%" cy="35%" r="75%">
+            <stop offset="0" stop-color="#fffdf7"/><stop offset="1" stop-color="#e8dcc4"/>
+          </radialGradient>
+          <linearGradient id="gGlass" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <!-- corona y argolla -->
+        <circle cx="150" cy="22" r="16" fill="none" stroke="url(#gBrass)" stroke-width="7"/>
+        <rect x="136" y="34" width="28" height="18" rx="4" fill="url(#gBrass)"/>
+        <rect x="132" y="48" width="36" height="8" rx="3" fill="#a8822f"/>
+        <!-- caja -->
+        <circle cx="150" cy="186" r="146" fill="url(#gBrass)"/>
+        <circle cx="150" cy="186" r="134" fill="#8d6a24"/>
+        <circle cx="150" cy="186" r="128" fill="url(#gDial)"/>
+        <!-- anillo de progreso del tic pasivo -->
+        <circle cx="150" cy="186" r="122" fill="none" stroke="#6b1f2b" stroke-opacity=".12" stroke-width="5"/>
+        <circle id="ring" cx="150" cy="186" r="122" fill="none" stroke="#6b1f2b" stroke-width="5" stroke-linecap="round" transform="rotate(-90 150 186)" stroke-dasharray="766.5" stroke-dashoffset="766.5"/>
+        <g id="ticks"></g>
+        <g id="nums" font-family="Cinzel,serif" font-weight="700" font-size="19" fill="#2b1a12" text-anchor="middle" dominant-baseline="central"></g>
+        <!-- subesfera del tipo de reloj -->
+        <circle cx="150" cy="240" r="24" fill="none" stroke="#2b1a12" stroke-opacity=".3"/>
+        <text id="subDays" x="150" y="241" text-anchor="middle" dominant-baseline="central" font-family="Figtree" font-weight="800" font-size="13" fill="#6b1f2b">roto</text>
+        <!-- agujas -->
+        <g id="hH"><path d="M146 186 L148 118 L150 110 L152 118 L154 186 Z" fill="#2b1a12"/></g>
+        <g id="hM"><path d="M147.5 186 L149 82 L150 74 L151 82 L152.5 186 Z" fill="#2b1a12"/></g>
+        <g id="hS"><line x1="150" y1="210" x2="150" y2="70" stroke="#a3202f" stroke-width="2"/><circle cx="150" cy="210" r="5" fill="#a3202f"/></g>
+        <circle cx="150" cy="186" r="7" fill="url(#gBrass)" stroke="#2b1a12" stroke-width="1.5"/>
+        <!-- cristal -->
+        <circle cx="150" cy="186" r="128" fill="url(#gGlass)"/>
+        <g id="crack" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.6" stroke-linecap="round"><path d="M212 96l-22 34-18 6-14 26-4 22M190 130l26 14 30 2M172 136l-12-30-26-16M158 162l-30 6-26 20M216 144l6 30"/><path d="M212 96l-22 34-18 6-14 26" stroke="#2b1a12" stroke-opacity=".35" transform="translate(1.5 1.5)"/></g>
+      </svg>
+    </div>
+
+    <div class="board">
+      <div>
+        <div class="time" id="time">00:00:00</div>
+        <div class="days"><span class="tier" id="tier">Reloj roto</span> <span id="days"></span></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="sClick">+1 s</b><span>por clic</span></div>
+        <div class="stat"><b id="sPass">+1 s</b><span id="sPassL">cada 5 s</span></div>
+        <div class="stat"><b id="sCombo">—</b><span id="sComboL">compra el Metrónomo</span></div>
+        <div class="stat"><b id="sTotal">0 s</b><span>para las 24 h</span></div>
+        <div class="stat wide2"><b id="sGold">+1 oro</b><span id="goldL">por minuto generado</span><div class="gbar" aria-hidden="true"><i id="gbar"></i></div></div>
+      </div>
+      <div class="combo" id="comboWrap" aria-hidden="true" hidden><i id="comboBar"></i></div>
+      <p class="hint">Solo cuenta un clic cada 0,4 s. El tiempo se mejora con oro y el oro con tiempo. Cada día completo (24 h) te da 1 de prestigio.</p>
+    </div>
+  </section>
+</main>
+
+<section class="band" style="padding-top:0">
+  <h2>Taller del relojero</h2>
+  <p class="hint">Mejoras de tiempo. Se pagan con monedas de oro. Lo que compres aquí se pierde al estrenar un reloj nuevo.</p>
+  <div class="shop" id="shop"></div>
+  <h2 style="margin-top:28px">Orfebrería</h2>
+  <p class="hint">Mejoras de oro. Se pagan con segundos: el reloj retrocede, pero el oro sigue saliendo de cada minuto que generes.</p>
+  <div class="shop" id="gshop"></div>
+  <h2 style="margin-top:28px">Mejoras permanentes</h2>
+  <p class="hint">Se pagan con prestigio (tienes <b id="pts">0</b>) y se conservan al estrenar cada reloj nuevo.</p>
+  <div class="shop" id="pshop"></div>
+  <div class="foot">
+    <span id="saved">La partida se guarda en este navegador</span>
+    <button class="btn" id="toMenu2">Volver al menú</button>
+  </div>
+</section>
+
+<div class="menu on" id="menu" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+ <div class="mcard">
+  <svg class="mclock" viewBox="0 0 200 224" aria-hidden="true">
+   <circle cx="100" cy="16" r="11" fill="none" stroke="url(#gBrass)" stroke-width="5"/><rect x="90" y="24" width="20" height="13" rx="3" fill="url(#gBrass)"/>
+   <circle cx="100" cy="124" r="96" fill="url(#gBrass)"/><circle cx="100" cy="124" r="86" fill="#8d6a24"/><defs><radialGradient id="gDialN" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#2a3350"/><stop offset="1" stop-color="#0c1020"/></radialGradient></defs><circle id="mDial" cx="100" cy="124" r="82" fill="url(#gDial)"/>
+   <g id="mTicks"></g>
+   <path id="mH" d="M97 124 L99 80 L100 74 L101 80 L103 124 Z" fill="#2b1a12"/>
+   <path id="mM" d="M98 124 L99.5 56 L100 50 L100.5 56 L102 124 Z" fill="#2b1a12"/>
+   <g id="mS"><line x1="100" y1="140" x2="100" y2="52" stroke="#a3202f" stroke-width="1.6"/></g>
+   <circle cx="100" cy="124" r="5" fill="url(#gBrass)" stroke="#2b1a12"/>
+  </svg>
+  <h1 id="mTitle">El Relojero</h1>
+  <p class="sub" id="mNow"></p>
+  <p class="sub">Arregla un reloj roto y llévalo hasta las 24 horas</p>
+  <div class="mview" id="mMain">
+   <button class="btn big wide" id="mCont">Continuar<small id="mContInfo"></small></button>
+   <button class="btn wide" id="mNew">Nueva partida</button>
+   <button class="btn wide" id="mSet">Ajustes</button>
+  </div>
+  <div class="mview" id="mConfirm" hidden>
+   <p class="warn">Empezar de nuevo borra tu partida actual, incluido el prestigio y las mejoras permanentes.</p>
+   <button class="btn big wide danger2" id="mNewYes">Sí, empezar de 0</button>
+   <button class="btn wide" id="mNewNo">Volver</button>
+  </div>
+  <div class="mview" id="mSettings" hidden>
+   <label class="opt"><span>Sonido</span><input type="checkbox" id="oSound"></label>
+   <label class="opt"><span>Volumen</span><input type="range" id="oVol" min="0" max="1" step="0.05"></label>
+   <label class="opt"><span>Números flotantes</span><input type="checkbox" id="oFloats"></label>
+   <label class="opt"><span>Animaciones</span><input type="checkbox" id="oMotion"></label>
+   <button class="btn wide" id="mSetBack">Volver</button>
+  </div>
+ </div>
+</div>
+<div class="modal" id="prest" role="dialog" aria-modal="true" aria-labelledby="pt"><div class="mbox"><h3 id="pt">¡24 horas!</h3><p id="pd"></p><button class="btn big" id="pgo">Estrenar reloj nuevo</button></div></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const ICON={
+ spring:'<path d="M14 12h24M14 40h24" stroke="#d9b45a" stroke-width="3" stroke-linecap="round"/><path d="M18 16c14 0 14 5 0 5s-14 5 0 5 14 5 0 5" transform="translate(8 0)" fill="none" stroke="#f7efe0" stroke-width="3"/>',
+ gear:'<g transform="translate(26 26)"><g fill="#d9b45a">'+Array.from({length:8},(_,i)=>`<rect x="-3.5" y="-22" width="7" height="9" rx="1.5" transform="rotate(${i*45})"/>`).join('')+'</g><circle r="15" fill="#d9b45a"/><circle r="6" fill="#571822"/></g>',
+ pend:'<line x1="26" y1="6" x2="34" y2="38" stroke="#f7efe0" stroke-width="3"/><circle cx="35" cy="40" r="8" fill="#d9b45a"/><rect x="16" y="4" width="20" height="5" rx="2" fill="#a8822f"/>',
+ esc:'<path d="M10 40 L26 10 L42 40 Z" fill="none" stroke="#d9b45a" stroke-width="3.5" stroke-linejoin="round"/><path d="M26 22v8" stroke="#f7efe0" stroke-width="3" stroke-linecap="round"/><circle cx="26" cy="35" r="2" fill="#f7efe0"/>',
+ crono:'<circle cx="26" cy="29" r="17" fill="none" stroke="#d9b45a" stroke-width="3.5"/><rect x="22" y="5" width="8" height="6" rx="1" fill="#d9b45a"/><path d="M26 29V18M26 29l7 4" stroke="#f7efe0" stroke-width="3" stroke-linecap="round"/>',
+ key:'<circle cx="18" cy="18" r="10" fill="none" stroke="#d9b45a" stroke-width="4"/><path d="M25 25l17 17M35 35l5-5M39 39l4-4" stroke="#d9b45a" stroke-width="4" stroke-linecap="round"/><circle cx="18" cy="18" r="3" fill="#f7efe0"/>',
+ bag:'<path d="M18 10h16l-4 8h-8z" fill="#a8822f"/><path d="M22 18h8c10 6 12 26-4 26s-14-20-4-26z" fill="#d9b45a"/><path d="M20 18h12" stroke="#f7efe0" stroke-width="3" stroke-linecap="round"/>',
+ scale:'<path d="M26 8v34M14 44h24M10 16h32" stroke="#d9b45a" stroke-width="3" stroke-linecap="round"/><path d="M10 16l-6 12h12zM42 16l-6 12h12z" fill="none" stroke="#f7efe0" stroke-width="2.5" stroke-linejoin="round"/>',
+ coin:'<circle cx="26" cy="26" r="18" fill="#e8c565" stroke="#a8822f" stroke-width="3"/><path d="M26 16c3 5 3 5 8 6-4 3-4 3-3 9-5-3-5-3-10 0 1-6 1-6-3-9 5-1 5-1 8-6z" fill="#7d5c1c"/>',
+ chest:'<rect x="8" y="22" width="36" height="20" rx="3" fill="#a8822f"/><path d="M8 24c0-12 36-12 36 0z" fill="#d9b45a"/><rect x="23" y="24" width="6" height="8" rx="1" fill="#f7efe0"/><path d="M8 30h36" stroke="#7d5c1c" stroke-width="2"/>',
+ sand:'<path d="M14 6h24M14 46h24M17 6c0 14 18 14 18 20s-18 6-18 20M35 6c0 14-18 14-18 20s18 6 18 20" fill="none" stroke="#d9b45a" stroke-width="3"/><path d="M21 40h10l-5-6z" fill="#f7efe0"/>'
+};
+const T=n=>n*(n+1)/2; // 1, 3, 6, 10… cada nivel da más que el anterior
+const P=(n,s)=>{let r=1;for(let k=1;k<=n;k++)r*=1+s*k;return r}; // ×(1+s)·(1+2s)·(1+3s)…
+const fm=n=>n<1000?(Math.round(n*100)/100).toLocaleString('es-ES'):short(n);
+const X=n=>'×'+fm(n);
+const UPS=[
+ // Taller del relojero: mejoran el tiempo y se pagan con oro
+ {id:'cuerda',t:1,cur:1,name:'Cuerda automática',icon:'key',base:2,grow:7,desc:'El reloj avanza solo cada pocos segundos. Cada nivel le da más cuerda',fx:l=>l?'+'+fm(T(l))+' s solo':'parado'},
+ {id:'muelle',t:1,cur:1,name:'Muelle reforzado',icon:'spring',base:2,grow:2.5,desc:'Más segundos base por clic',fx:l=>'+'+fm(1+T(l))+' s/clic'},
+ {id:'engranaje',t:1,cur:1,name:'Engranaje doble',icon:'gear',base:80,grow:8,desc:'Multiplica el valor del clic',fx:l=>X(P(l,.25))},
+ {id:'pendulo',t:1,cur:1,name:'Péndulo de latón',icon:'pend',base:5,grow:7,need:'cuerda',desc:'Multiplica el avance automático',fx:l=>X(P(l,.25))},
+ {id:'escape',t:1,cur:1,name:'Escape rápido',icon:'esc',base:25,grow:6,need:'cuerda',desc:'El avance automático llega antes (de 5 s a 1 s)',fx:l=>'cada '+fm(5-4*T(l)/55)+' s'},
+ {id:'arena',t:1,cur:1,name:'Metrónomo',icon:'sand',base:3,grow:5,desc:'Activa el combo: si haces clic seguido, cada clic vale más',fx:l=>l?'combo hasta '+X(1+.2*l+.04*l*l):'sin combo'},
+ {id:'crono',t:1,cur:1,name:'Cronógrafo maestro',icon:'crono',base:600,grow:10,desc:'Multiplica todo el tiempo que ganas',fx:l=>X(P(l,.1))},
+ // Orfebrería: mejoran el oro y se pagan con segundos (todos los niveles caben en un día)
+ {id:'bolsa',name:'Bolsa de cuero',icon:'bag',base:100,grow:2.1,desc:'Más monedas por cada minuto generado',fx:l=>fm(1+T(l))+' oro/min'},
+ {id:'balanza',name:'Balanza de joyero',icon:'scale',base:3000,grow:1.44,desc:'Multiplica el oro',fx:l=>X(P(l,.1))},
+ {id:'trebol',name:'Moneda de la suerte',icon:'coin',base:2000,grow:1.48,desc:'Probabilidad de cobrar el doble en cada minuto',fx:l=>T(l)+' % de oro doble'},
+ {id:'cofre',name:'Cofre del tesoro',icon:'chest',base:20000,grow:1.17,desc:'Multiplica el oro',fx:l=>X(P(l,.2))},
+ // Mejoras permanentes: se pagan con prestigio (1 por cada día completado) y no se pierden al reiniciar
+ {id:'manos',perm:1,name:'Manos de relojero',icon:'spring',base:1,desc:'Multiplica el clic para siempre',fx:l=>X(P(l,.2))},
+ {id:'motor',perm:1,name:'Motor eterno',icon:'pend',base:1,desc:'Multiplica el avance automático para siempre',fx:l=>X(P(l,.2))},
+ {id:'oroP',perm:1,name:'Oro viejo',icon:'coin',base:1,desc:'Multiplica el oro para siempre',fx:l=>X(P(l,.15))},
+ {id:'herencia',perm:1,name:'Herencia',icon:'bag',base:1,desc:'Cada reloj nuevo empieza con oro',fx:l=>fm(3*T(l))+' oro al empezar'},
+ {id:'cuerdaP',perm:1,name:'Cuerda de serie',icon:'key',base:1,desc:'Cada reloj nuevo trae la Cuerda automática a este nivel',fx:l=>'Cuerda nv '+l},
+ {id:'metroP',perm:1,name:'Metrónomo de serie',icon:'sand',base:2,desc:'Cada reloj nuevo trae el Metrónomo a este nivel',fx:l=>'Metrónomo nv '+l}
+];
+for(const u of UPS)u.max=10;
+const L=u=>u.perm?st.perm:st.lv;
+const fresh=()=>({s:0,total:0,clicks:0,gold:0,gtotal:0,mAcc:0,p:0,done:false,pp:0,lv:Object.fromEntries(UPS.filter(u=>!u.perm).map(u=>[u.id,0])),perm:Object.fromEntries(UPS.filter(u=>u.perm).map(u=>[u.id,0]))});
+let st=fresh();
+try{const raw=localStorage.getItem('relojero-v6');if(raw){const o=JSON.parse(raw);st={...fresh(),...o,lv:{...fresh().lv,...(o.lv||{})},perm:{...fresh().perm,...(o.perm||{})}}}}catch(e){}
+const DAY=86400;
+const TIERS=[['Reloj roto','roto'],['Reloj nuevo','nuevo'],['Reloj de plata','plata'],['Reloj de oro','oro'],['Reloj de maestro','maestro']];
+const tier=p=>p<TIERS.length?TIERS[p]:[TIERS[4][0]+' Nº '+(p-3),'Nº '+(p-3)];
+const broken=()=>st.p===0;
+
+let combo=1,lastClick=0,acc=0,last=performance.now(),paused=true;
+let cfg={sound:true,vol:.5,floats:true,motion:true};
+try{const c=JSON.parse(localStorage.getItem('relojero-ajustes')||'{}');cfg={...cfg,...c}}catch(e){}
+// sonidos sintetizados (sin archivos)
+let actx=null;
+function snd(kind){if(!cfg.sound||cfg.vol<=0)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();
+ const S={tick:[[1800,.03,'square',.25]],soft:[[1400,.02,'square',.08]],fail:[[220,.12,'sawtooth',.25]],coin:[[1320,.08,'sine',.35],[1760,.14,'sine',.35]]}[kind];
+ let t=actx.currentTime;for(const [f,d,type,g] of S){const o=actx.createOscillator(),a=actx.createGain();o.type=type;o.frequency.value=f;a.gain.setValueAtTime(g*cfg.vol,t);a.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(a).connect(actx.destination);o.start(t);o.stop(t+d+.02);t+=d*.8}}catch(e){}}
+
+const glob=()=>P(st.lv.crono,.1);
+const comboMax=()=>{const a=st.lv.arena;return a?1+.2*a+.04*a*a:1};
+const hasCombo=()=>st.lv.arena>0;
+const comboPct=()=>hasCombo()?(combo-1)/(comboMax()-1)*100:0;
+const clickVal=()=>(1+T(st.lv.muelle))*P(st.lv.engranaje,.25)*P(st.perm.manos,.2)*glob();
+const auto=()=>st.lv.cuerda>0;
+const passVal=()=>auto()?T(st.lv.cuerda)*P(st.lv.pendulo,.25)*P(st.perm.motor,.2)*glob():0;
+const interval=()=>Math.max(1,5-4*T(st.lv.escape)/55);
+const goldPerMin=()=>(1+T(st.lv.bolsa))*P(st.lv.balanza,.1)*P(st.lv.cofre,.2)*P(st.perm.oroP,.15);
+const luck=()=>.01*T(st.lv.trebol);
+const bal=u=>u.perm?st.pp:u.cur?st.gold:st.s;
+const price=u=>u.perm?cost(u)+' de prestigio':u.cur?short(cost(u))+' oro':dur(cost(u));
+const cost=u=>u.perm?u.base*(L(u)[u.id]+1):Math.floor(u.base*u.grow**L(u)[u.id]);
+
+const short=n=>{n=Math.floor(n);if(n<1e4)return n.toLocaleString('es-ES');const k=['','k','M','B','T','Qa'];let i=0;while(n>=1000&&i<k.length-1){n/=1000;i++}return n.toFixed(n<10?2:1).replace('.',',')+k[i]};
+const p2=n=>String(n).padStart(2,'0');
+function hms(sec){sec=Math.floor(sec);const d=Math.floor(sec/86400),h=Math.floor(sec%86400/3600),m=Math.floor(sec%3600/60),s=sec%60;return{d,txt:`${p2(h)}:${p2(m)}:${p2(s)}`}}
+function dur(sec){sec=Math.floor(sec);if(sec<60)return sec+' s';if(sec<3600)return Math.floor(sec/60)+' min '+(sec%60)+' s';if(sec<86400)return Math.floor(sec/3600)+' h '+Math.floor(sec%3600/60)+' min';return short(sec/86400)+' días'}
+
+// esfera
+const ticks=[],nums=[],R=['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];
+for(let i=0;i<60;i++){const big=i%5===0;ticks.push(`<line x1="150" y1="${big?70:72}" x2="150" y2="${big?84:79}" stroke="#2b1a12" stroke-width="${big?3:1.2}" transform="rotate(${i*6} 150 186)"/>`)}
+for(let i=0;i<12;i++){const a=i*30*Math.PI/180;nums.push(`<text x="${150+96*Math.sin(a)}" y="${186-96*Math.cos(a)}" font-size="${i%3?14:19}">${R[i]}</text>`)}
+$('ticks').innerHTML=ticks.join('');$('nums').innerHTML=nums.join('');
+
+function hands(){const t=st.s;const sec=t%60,min=t/60%60,hr=t/3600%12;
+ $('hS').setAttribute('transform',`rotate(${Math.floor(sec)*6} 150 186)`);
+ $('hM').setAttribute('transform',`rotate(${min*6} 150 186)`);
+ $('hH').setAttribute('transform',`rotate(${hr*30} 150 186)`)}
+
+function floatAt(el,txt,bad,x,y){if(!cfg.floats)return;const f=document.createElement('div');f.className='float'+(bad?' bad':'');f.textContent=txt;const r=el.getBoundingClientRect();f.style.left=((x??r.width/2)-24)+'px';f.style.top=((y??r.height*.3)-20)+'px';el.appendChild(f);setTimeout(()=>f.remove(),950)}
+// devuelve false si el reloj roto ha fallado y ha restado 1 s
+function advance(v){if(st.done)return true;if(broken()&&Math.random()<.2){st.s=Math.max(0,st.s-1);return false}add(v);return true}
+// el oro sale de cada minuto generado (clics + avance automático), aunque luego gastes ese tiempo
+function add(v){const real=Math.min(v,DAY-st.s);st.s+=real;st.total+=real;st.mAcc+=real;
+ const n=Math.floor(st.mAcc/60);if(n>0){st.mAcc-=n*60;award(n)}
+ if(st.s>=DAY&&!st.done){st.done=true;showPrest()}}
+function award(n){
+ let lucky=0;if(n<100){for(let i=0;i<n;i++)if(Math.random()<luck())lucky++}else lucky=n*luck();
+ const g=(n+lucky)*goldPerMin();st.gold+=g;st.gtotal+=g;
+ const b=$('goldBox');b.classList.add('pop');setTimeout(()=>b.classList.remove('pop'),250);
+ snd('coin');if(!cfg.floats)return;
+ const f=document.createElement('div');f.className='float';f.textContent='+'+short(g)+' oro'+(lucky?' ¡suerte!':'');f.style.right='16px';f.style.top='-6px';b.style.position='relative';b.appendChild(f);setTimeout(()=>f.remove(),950)}
+
+function renderShop(){
+const card=u=>{const lv=L(u)[u.id],maxed=u.max&&lv>=u.max,locked=u.need&&!st.lv[u.need];
+  return `<button class="up${u.perm?' pp':u.cur?' g':''}" id="up-${u.id}" data-id="${u.id}"><svg viewBox="0 0 52 52">${ICON[u.icon]}</svg><div><div class="n">${u.name}<em>nv ${lv}${u.max?'/'+u.max:''}</em></div><div class="d">${u.desc}</div><div class="fx">${maxed?'Ahora '+u.fx(lv):(lv?u.fx(lv)+' → ':'')+'<b>'+u.fx(lv+1)+'</b>'}</div><div class="c" id="c-${u.id}">${maxed?'Nivel máximo':locked?'Necesita '+UPS.find(x=>x.id===u.need).name:'Cuesta '+price(u)}</div></div></button>`};
+ $('shop').innerHTML=UPS.filter(u=>u.t).map(card).join('');
+ $('gshop').innerHTML=UPS.filter(u=>!u.t&&!u.perm).map(card).join('');
+ $('pshop').innerHTML=UPS.filter(u=>u.perm).map(card).join('');
+ refreshShop()}
+function refreshShop(){for(const u of UPS){const b=$('up-'+u.id);if(!b)continue;const maxed=u.max&&L(u)[u.id]>=u.max,locked=u.need&&!st.lv[u.need];b.disabled=maxed||locked||bal(u)<cost(u)}}
+
+function render(){
+ const t=hms(st.s);$('time').textContent=t.txt;
+ if(st.s>=DAY)$('time').textContent='24:00:00';
+ const tr=tier(st.p);$('tier').textContent=tr[0];$('subDays').textContent=tr[1];
+ $('days').textContent=broken()?'· 20 % de fallo':'';
+ $('ppBig').textContent=st.pp;$('presBox').setAttribute('aria-label',st.pp+' de prestigio');
+ $('pts').textContent=st.pp;
+ $('crack').style.opacity=broken()?1:0;
+ $('sClick').textContent='+'+short(clickVal()*combo)+' s';
+ $('sPass').textContent=auto()?'+'+short(passVal())+' s':'Parado';
+ $('sPassL').textContent=auto()?'cada '+String(interval()).replace('.',',')+' s':'compra la Cuerda automática';
+ $('sCombo').textContent=hasCombo()?'×'+combo.toFixed(1).replace('.',','):'—';
+ $('sComboL').textContent=hasCombo()?'combo (máx. ×'+String(comboMax()).replace('.',',')+')':'compra el Metrónomo';
+ $('comboWrap').hidden=!hasCombo();
+ $('comboBar').style.width=comboPct()+'%';
+ $('sTotal').textContent=st.s>=DAY?'¡Listo!':(st.s/DAY*100).toFixed(1).replace('.',',')+' %';
+ $('gold').textContent=short(st.gold);$('goldBox').setAttribute('aria-label',short(st.gold)+' de oro');
+ $('sGold').textContent='+'+short(goldPerMin())+' oro';
+ $('goldL').textContent='por minuto generado'+(luck()?` · ${Math.round(luck()*100)} % de oro doble`:'')+' · faltan '+Math.ceil(60-st.mAcc)+' s';
+ $('gbar').style.width=(st.mAcc/60*100)+'%';
+ hands();refreshShop()}
+
+const COOL=400; // anti-autoclic: como mucho un clic cada 0,4 s reales
+function click(x,y){
+ const now=performance.now();
+ if(now-lastClick<COOL){const w=$('watch');w.classList.remove('cool');void w.offsetWidth;w.classList.add('cool');return}
+ combo=now-lastClick<650?Math.min(comboMax(),combo+.1):Math.max(1,combo);
+ if(st.done)return;lastClick=now;const v=clickVal()*combo,ok=advance(v);st.clicks++;
+ const w=$('watch');snd(ok?'tick':'fail');floatAt(w,ok?'+'+short(v)+' s':'−1 s ¡falla!',!ok,x,y);
+ w.classList.add('hit');setTimeout(()=>w.classList.remove('hit'),80);
+ render()}
+
+$('watch').addEventListener('pointerdown',e=>{const r=e.currentTarget.getBoundingClientRect();click(e.clientX-r.left,e.clientY-r.top)});
+$('watch').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();click()}});
+const buy=e=>{const b=e.target.closest('.up');if(!b||b.disabled||st.done)return;const u=UPS.find(x=>x.id===b.dataset.id),c=cost(u);
+ if(bal(u)<c)return;if(u.perm)st.pp-=c;else if(u.cur)st.gold-=c;else st.s-=c;L(u)[u.id]++;if(u.id==='cuerdaP')st.lv.cuerda=Math.max(st.lv.cuerda,st.perm.cuerdaP);if(u.id==='metroP')st.lv.arena=Math.max(st.lv.arena,st.perm.metroP);if(u.id==='cuerda'||u.id==='cuerdaP')acc=0;if(combo>comboMax())combo=comboMax();renderShop();render();save()};
+$('shop').addEventListener('click',buy);$('gshop').addEventListener('click',buy);$('pshop').addEventListener('click',buy);
+
+function showPrest(){const nx=tier(st.p+1)[0];
+ $('pt').textContent='¡24 horas!';
+ $('pd').innerHTML=`Tu ${tier(st.p)[0].toLowerCase()} ha dado la vuelta completa. Se jubila: pierdes los segundos, el oro y las mejoras normales (las permanentes se quedan), pero estrenas un ${nx.toLowerCase()}`+(st.p===0?' que ya no falla':'')+` y ganas <b>+1 de prestigio</b> para gastar en mejoras permanentes.`;
+ $('pgo').textContent='Estrenar '+nx.toLowerCase();
+ $('prest').classList.add('on');setTimeout(()=>$('pgo').focus(),50)}
+$('pgo').onclick=()=>{const keep={p:st.p+1,pp:st.pp+1,perm:st.perm};st=fresh();Object.assign(st,keep);
+ st.lv.cuerda=st.perm.cuerdaP;st.lv.arena=st.perm.metroP;st.gold=3*T(st.perm.herencia);combo=1;acc=0;$('prest').classList.remove('on');save();renderShop();render()};
+
+function save(){try{localStorage.setItem('relojero-v6',JSON.stringify(st))}catch(e){$('saved').textContent='Este navegador no permite guardar la partida'}}
+setInterval(save,5000);
+
+const CIRC=766.5;
+function loop(now){
+ const dt=Math.min(1,(now-last)/1000);last=now;if(paused){requestAnimationFrame(loop);return}acc+=dt;
+ let ticked=false;if(!auto())acc=0;else while(acc>=interval()&&!st.done){acc-=interval();if(!advance(passVal())){snd('fail');floatAt($('watch'),'−1 s ¡falla!',true)}else snd('soft');ticked=true}
+ if(now-lastClick>1000&&combo>1)combo=Math.max(1,combo-dt*1.2);
+ $('ring').setAttribute('stroke-dashoffset',CIRC*(1-acc/interval()));
+ if(ticked||combo>1)render();else $('comboBar').style.width=comboPct()+'%';
+ requestAnimationFrame(loop)}
+if(st.s>=DAY){st.s=DAY;st.done=true}
+renderShop();render();
+
+// ---- ajustes ----
+function saveCfg(){try{localStorage.setItem('relojero-ajustes',JSON.stringify(cfg))}catch(e){}}
+function applyCfg(){document.body.classList.toggle('still',!cfg.motion);$('oSound').checked=cfg.sound;$('oVol').value=cfg.vol;$('oVol').disabled=!cfg.sound;$('oFloats').checked=cfg.floats;$('oMotion').checked=cfg.motion}
+$('oSound').onchange=e=>{cfg.sound=e.target.checked;applyCfg();saveCfg();snd('tick')};
+$('oVol').oninput=e=>{cfg.vol=+e.target.value;saveCfg()};$('oVol').onchange=()=>snd('tick');
+$('oFloats').onchange=e=>{cfg.floats=e.target.checked;saveCfg()};
+$('oMotion').onchange=e=>{cfg.motion=e.target.checked;applyCfg();saveCfg()};
+applyCfg();
+
+// ---- menú de inicio ----
+const mt=[];for(let i=0;i<12;i++)mt.push(`<line x1="100" y1="48" x2="100" y2="${i%3?56:60}" stroke="#2b1a12" stroke-width="${i%3?1.5:3}" transform="rotate(${i*30} 100 124)"/>`);$('mTicks').innerHTML=mt.join('');
+// el reloj del menú marca la hora local; esfera clara de día (7:00–20:59) y oscura de noche
+function menuClock(){const d=new Date(),H=d.getHours(),M=d.getMinutes(),S=d.getSeconds();
+ $('mH').setAttribute('transform',`rotate(${(H%12+M/60)*30} 100 124)`);
+ $('mM').setAttribute('transform',`rotate(${(M+S/60)*6} 100 124)`);
+ $('mS').setAttribute('transform',`rotate(${S*6} 100 124)`);
+ const day=H>=7&&H<21;document.querySelector('.mclock').classList.toggle('night',!day);
+ $('mNow').textContent=(day?'De día · ':'De noche · ')+p2(H)+':'+p2(M)}
+menuClock();setInterval(menuClock,1000);
+const hasSave=()=>st.total>0||st.p>0||st.pp>0;
+function view(id){for(const v of ['mMain','mConfirm','mSettings'])$(v).hidden=v!==id;const f=$(id).querySelector('button:not(:disabled),input');if(f)f.focus()}
+function openMenu(){paused=true;save();const c=$('mCont');c.disabled=!hasSave();
+ $('mContInfo').textContent=hasSave()?`${tier(st.p)[0]} · ${st.s>=DAY?'24:00:00':hms(st.s).txt} · ${short(st.gold)} oro`:'No hay partida guardada';
+ c.classList.toggle('big',hasSave());$('mNew').classList.toggle('big',!hasSave());
+ $('menu').classList.add('on');view('mMain')}
+function closeMenu(){$('menu').classList.remove('on');paused=false;last=performance.now();renderShop();render();if(st.done)showPrest()}
+function newGame(){st=fresh();combo=1;acc=0;lastClick=0;$('prest').classList.remove('on');save();closeMenu()}
+$('mCont').onclick=()=>{snd('tick');closeMenu()};
+$('mNew').onclick=()=>{snd('tick');hasSave()?view('mConfirm'):newGame()};
+$('mNewYes').onclick=()=>{snd('tick');newGame()};$('mNewNo').onclick=()=>view('mMain');
+$('mSet').onclick=()=>{snd('tick');view('mSettings')};$('mSetBack').onclick=()=>view('mMain');
+$('toMenu').onclick=openMenu;$('toMenu2').onclick=openMenu;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('menu').classList.contains('on')){if(!$('mMain').hidden)hasSave()&&closeMenu();else view('mMain')}else openMenu()}});
+openMenu();
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
