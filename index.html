@@ -44,6 +44,9 @@ h1{font:700 clamp(28px,5vw,44px)/1.05 Cinzel,serif;margin:0;text-align:center;co
 .hitem.pop svg{transform:scale(1.25) rotate(-12deg)}
 .stat.wide2{grid-column:1/-1}
 
+.repair{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:14px;align-items:center;background:linear-gradient(135deg,rgba(217,180,90,.2),rgba(0,0,0,.15));border:2px dashed var(--brass);border-radius:18px;padding:16px;margin-bottom:22px}.repair[hidden]{display:none}
+.repair svg{width:52px;height:52px}.repair h3{font:700 22px/1.1 Cinzel,serif;color:var(--brass);margin:0 0 4px}.repair p{margin:0;font-size:14px;color:var(--soft)}
+@media(max-width:600px){.repair{grid-template-columns:52px minmax(0,1fr)}.repair .btn{grid-column:1/-1}}
 .fx{font-size:13px;color:var(--ink);margin-top:4px}.fx b{color:#ffe29a}
 .gold{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:center;background:linear-gradient(135deg,rgba(217,180,90,.22),rgba(217,180,90,.06));border:1px solid var(--brass2);border-radius:16px;padding:12px 16px}
 .gold .coin{width:44px;height:44px;grid-row:span 2;transition:transform .2s}.gold.pop .coin{transform:scale(1.25) rotate(-12deg)}
@@ -171,6 +174,11 @@ h2{font:700 26px/1.1 Cinzel,serif;color:var(--brass);margin:8px 0 4px}
 </main>
 
 <section class="band" style="padding-top:0">
+  <div class="repair" id="repair">
+    <svg viewBox="0 0 52 52" aria-hidden="true"><path d="M34 6a11 11 0 0 0-10 15L8 37a4 4 0 0 0 6 6l16-16A11 11 0 0 0 45 17l-6 6-6-2-2-6 6-6a11 11 0 0 0-3-3z" fill="#d9b45a" stroke="#7d5c1c" stroke-width="2" stroke-linejoin="round"/></svg>
+    <div><h3>Tu reloj está roto</h3><p>El 15 % de las veces retrocede 1 s en vez de avanzar. Arréglalo para desbloquear las mejoras.</p></div>
+    <button class="btn big" id="fixBtn">Reparar · 5 oro</button>
+  </div>
   <h2>Taller del relojero</h2>
   <p class="hint">Mejoras de tiempo. Se pagan con monedas de oro. Lo que compres aquí se pierde al estrenar un reloj nuevo.</p>
   <div class="shop" id="shop"></div>
@@ -264,13 +272,16 @@ const UPS=[
 ];
 for(const u of UPS)u.max=10;
 const L=u=>u.perm?st.perm:st.lv;
-const fresh=()=>({s:0,total:0,clicks:0,gold:0,gtotal:0,mAcc:0,p:0,done:false,pp:0,lv:Object.fromEntries(UPS.filter(u=>!u.perm).map(u=>[u.id,0])),perm:Object.fromEntries(UPS.filter(u=>u.perm).map(u=>[u.id,0]))});
+const fresh=()=>({s:0,total:0,clicks:0,gold:0,gtotal:0,mAcc:0,fixed:false,p:0,done:false,pp:0,lv:Object.fromEntries(UPS.filter(u=>!u.perm).map(u=>[u.id,0])),perm:Object.fromEntries(UPS.filter(u=>u.perm).map(u=>[u.id,0]))});
 let st=fresh();
-try{const raw=localStorage.getItem('relojero-v6');if(raw){const o=JSON.parse(raw);st={...fresh(),...o,lv:{...fresh().lv,...(o.lv||{})},perm:{...fresh().perm,...(o.perm||{})}}}}catch(e){}
+try{const raw=localStorage.getItem('relojero-v6');if(raw){const o=JSON.parse(raw);st={...fresh(),...o,lv:{...fresh().lv,...(o.lv||{})},perm:{...fresh().perm,...(o.perm||{})}};if(o.fixed==null)st.fixed=Object.values(st.lv).some(v=>v>0)}}catch(e){}
 const DAY=86400;
-const TIERS=[['Reloj roto','roto'],['Reloj nuevo','nuevo'],['Reloj de plata','plata'],['Reloj de oro','oro'],['Reloj de maestro','maestro']];
-const tier=p=>p<TIERS.length?TIERS[p]:[TIERS[4][0]+' Nº '+(p-3),'Nº '+(p-3)];
-const broken=()=>st.p===0;
+// cada reloj empieza roto; el nombre al repararlo depende de cuántos días llevas
+const TIERS=[['Reloj reparado','reparado'],['Reloj de plata','plata'],['Reloj de oro','oro'],['Reloj de maestro','maestro']];
+const tierOf=p=>p<TIERS.length?TIERS[p]:[TIERS[3][0]+' Nº '+(p-2),'Nº '+(p-2)];
+const tier=p=>p===st.p&&!st.fixed?['Reloj roto','roto']:tierOf(p);
+const broken=()=>!st.fixed;
+const FIX=5,FAIL=.15;
 
 let combo=1,lastClick=0,acc=0,last=performance.now(),paused=true;
 let cfg={sound:true,vol:.5,floats:true,motion:true};
@@ -313,7 +324,7 @@ function hands(){const t=st.s;const sec=t%60,min=t/60%60,hr=t/3600%12;
 
 function floatAt(el,txt,bad,x,y){if(!cfg.floats)return;const f=document.createElement('div');f.className='float'+(bad?' bad':'');f.textContent=txt;const r=el.getBoundingClientRect();f.style.left=((x??r.width/2)-24)+'px';f.style.top=((y??r.height*.3)-20)+'px';el.appendChild(f);setTimeout(()=>f.remove(),950)}
 // devuelve false si el reloj roto ha fallado y ha restado 1 s
-function advance(v){if(st.done)return true;if(broken()&&Math.random()<.2){st.s=Math.max(0,st.s-1);return false}add(v);return true}
+function advance(v){if(st.done)return true;if(broken()&&Math.random()<FAIL){st.s=Math.max(0,st.s-1);return false}add(v);return true}
 // el oro sale de cada minuto generado (clics + avance automático), aunque luego gastes ese tiempo
 function add(v){const real=Math.min(v,DAY-st.s);st.s+=real;st.total+=real;st.mAcc+=real;
  const n=Math.floor(st.mAcc/60);if(n>0){st.mAcc-=n*60;award(n)}
@@ -325,20 +336,22 @@ function award(n){
  snd('coin');if(!cfg.floats)return;
  const f=document.createElement('div');f.className='float';f.textContent='+'+short(g)+' oro'+(lucky?' ¡suerte!':'');f.style.right='16px';f.style.top='-6px';b.style.position='relative';b.appendChild(f);setTimeout(()=>f.remove(),950)}
 
+const lockMsg=u=>!u.perm&&!st.fixed?'Arregla el reloj primero':u.need&&!st.lv[u.need]?'Necesita '+UPS.find(x=>x.id===u.need).name:'';
 function renderShop(){
-const card=u=>{const lv=L(u)[u.id],maxed=u.max&&lv>=u.max,locked=u.need&&!st.lv[u.need];
-  return `<button class="up${u.perm?' pp':u.cur?' g':''}" id="up-${u.id}" data-id="${u.id}"><svg viewBox="0 0 52 52">${ICON[u.icon]}</svg><div><div class="n">${u.name}<em>nv ${lv}${u.max?'/'+u.max:''}</em></div><div class="d">${u.desc}</div><div class="fx">${maxed?'Ahora '+u.fx(lv):(lv?u.fx(lv)+' → ':'')+'<b>'+u.fx(lv+1)+'</b>'}</div><div class="c" id="c-${u.id}">${maxed?'Nivel máximo':locked?'Necesita '+UPS.find(x=>x.id===u.need).name:'Cuesta '+price(u)}</div></div></button>`};
+const card=u=>{const lv=L(u)[u.id],maxed=u.max&&lv>=u.max,locked=lockMsg(u);
+  return `<button class="up${u.perm?' pp':u.cur?' g':''}" id="up-${u.id}" data-id="${u.id}"><svg viewBox="0 0 52 52">${ICON[u.icon]}</svg><div><div class="n">${u.name}<em>nv ${lv}${u.max?'/'+u.max:''}</em></div><div class="d">${u.desc}</div><div class="fx">${maxed?'Ahora '+u.fx(lv):(lv?u.fx(lv)+' → ':'')+'<b>'+u.fx(lv+1)+'</b>'}</div><div class="c" id="c-${u.id}">${maxed?'Nivel máximo':locked?locked:'Cuesta '+price(u)}</div></div></button>`};
  $('shop').innerHTML=UPS.filter(u=>u.t).map(card).join('');
  $('gshop').innerHTML=UPS.filter(u=>!u.t&&!u.perm).map(card).join('');
  $('pshop').innerHTML=UPS.filter(u=>u.perm).map(card).join('');
  refreshShop()}
-function refreshShop(){for(const u of UPS){const b=$('up-'+u.id);if(!b)continue;const maxed=u.max&&L(u)[u.id]>=u.max,locked=u.need&&!st.lv[u.need];b.disabled=maxed||locked||bal(u)<cost(u)}}
+function refreshShop(){for(const u of UPS){const b=$('up-'+u.id);if(!b)continue;const maxed=u.max&&L(u)[u.id]>=u.max,locked=lockMsg(u);b.disabled=!!(maxed||locked)||bal(u)<cost(u)}
+ $('repair').hidden=st.fixed;$('fixBtn').disabled=st.gold<FIX||st.done}
 
 function render(){
  const t=hms(st.s);$('time').textContent=t.txt;
  if(st.s>=DAY)$('time').textContent='24:00:00';
  const tr=tier(st.p);$('tier').textContent=tr[0];$('subDays').textContent=tr[1];
- $('days').textContent=broken()?'· 20 % de fallo':'';
+ $('days').textContent=broken()?'· 15 % de fallo':'';
  $('ppBig').textContent=st.pp;$('presBox').setAttribute('aria-label',st.pp+' de prestigio');
  $('pts').textContent=st.pp;
  $('crack').style.opacity=broken()?1:0;
@@ -374,9 +387,11 @@ $('shop').addEventListener('click',buy);$('gshop').addEventListener('click',buy)
 
 function showPrest(){const nx=tier(st.p+1)[0];
  $('pt').textContent='¡24 horas!';
- $('pd').innerHTML=`Tu ${tier(st.p)[0].toLowerCase()} ha dado la vuelta completa. Se jubila: pierdes los segundos, el oro y las mejoras normales (las permanentes se quedan), pero estrenas un ${nx.toLowerCase()}`+(st.p===0?' que ya no falla':'')+` y ganas <b>+1 de prestigio</b> para gastar en mejoras permanentes.`;
- $('pgo').textContent='Estrenar '+nx.toLowerCase();
+ $('pd').innerHTML=`Tu ${tier(st.p)[0].toLowerCase()} ha dado la vuelta completa. Se jubila: pierdes los segundos, el oro y las mejoras normales (las permanentes se quedan), y el siguiente reloj llega roto otra vez: tendrás que arreglarlo con ${FIX} monedas. Ganas <b>+1 de prestigio</b> para gastar en mejoras permanentes.`;
+ $('pgo').textContent='Empezar el siguiente reloj';
  $('prest').classList.add('on');setTimeout(()=>$('pgo').focus(),50)}
+$('fixBtn').onclick=()=>{if(st.fixed||st.gold<FIX||st.done)return;st.gold-=FIX;st.fixed=true;snd('coin');
+ const w=$('watch');floatAt(w,'¡Reparado!',false);renderShop();render();save()};
 $('pgo').onclick=()=>{const keep={p:st.p+1,pp:st.pp+1,perm:st.perm};st=fresh();Object.assign(st,keep);
  st.lv.cuerda=st.perm.cuerdaP;st.lv.arena=st.perm.metroP;st.gold=3*T(st.perm.herencia);combo=1;acc=0;$('prest').classList.remove('on');save();renderShop();render()};
 
