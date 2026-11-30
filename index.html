@@ -80,6 +80,8 @@ h1{font:700 clamp(28px,5vw,44px)/1.05 Cinzel,serif;margin:0;text-align:center;co
 .float.bad{color:#ff9a8f}
 #crack{transition:opacity .4s}
 .modal{position:fixed;inset:0;display:none;place-items:center;background:rgba(20,5,8,.72);padding:16px;z-index:10}.modal.on{display:grid}
+.mbox.wide{max-width:960px;width:100%;max-height:calc(100vh - 32px);overflow-y:auto;text-align:left}.mbox.wide h3,.mbox.wide>p{text-align:center}.mbox.wide .shop{margin:4px 0 22px}.mbox.wide #permGo{display:block;margin:0 auto}
+.ppnum{font:700 22px Cinzel,serif;color:#f3e3ff}
 .mbox{background:var(--bg);border:2px solid var(--brass);border-radius:22px;padding:clamp(22px,4vw,36px);max-width:460px;text-align:center;box-shadow:0 30px 60px rgba(0,0,0,.5)}
 .mbox h3{font:700 clamp(28px,5vw,40px)/1.05 Cinzel,serif;color:var(--brass);margin:0 0 10px}.mbox p{margin:0 0 18px;color:var(--soft)}
 .btn.big{background:var(--brass);color:#2b1a12;border-color:var(--brass);font-weight:800;font-size:17px;padding:14px 22px}.btn.big:hover{color:#2b1a12;filter:brightness(1.1)}
@@ -185,9 +187,6 @@ h2{font:700 26px/1.1 Cinzel,serif;color:var(--brass);margin:8px 0 4px}
   <h2 style="margin-top:28px">Orfebrería</h2>
   <p class="hint">Mejoras de oro. Se pagan con segundos: el reloj retrocede, pero el oro sigue saliendo de cada minuto que generes.</p>
   <div class="shop" id="gshop"></div>
-  <h2 style="margin-top:28px">Mejoras permanentes</h2>
-  <p class="hint">Se pagan con prestigio (tienes <b id="pts">0</b>) y se conservan al estrenar cada reloj nuevo.</p>
-  <div class="shop" id="pshop"></div>
   <div class="foot">
     <span id="saved">La partida se guarda en este navegador</span>
     <button class="btn" id="toMenu2">Volver al menú</button>
@@ -227,6 +226,12 @@ h2{font:700 26px/1.1 Cinzel,serif;color:var(--brass);margin:8px 0 4px}
   </div>
  </div>
 </div>
+<div class="modal" id="permWin" role="dialog" aria-modal="true" aria-labelledby="permT"><div class="mbox wide">
+ <h3 id="permT">Mejoras permanentes</h3>
+ <p>Tienes <b class="ppnum" id="pts">0</b> de prestigio. Lo que compres aquí se queda para siempre; durante la partida no se puede comprar.</p>
+ <div class="shop" id="pshop"></div>
+ <button class="btn big" id="permGo">Empezar el siguiente reloj</button>
+</div></div>
 <div class="modal" id="prest" role="dialog" aria-modal="true" aria-labelledby="pt"><div class="mbox"><h3 id="pt">¡24 horas!</h3><p id="pd"></p><button class="btn big" id="pgo">Estrenar reloj nuevo</button></div></div>
 <script>
 {
@@ -272,7 +277,7 @@ const UPS=[
 ];
 for(const u of UPS)u.max=10;
 const L=u=>u.perm?st.perm:st.lv;
-const fresh=()=>({s:0,total:0,clicks:0,gold:0,gtotal:0,mAcc:0,fixed:false,p:0,done:false,pp:0,lv:Object.fromEntries(UPS.filter(u=>!u.perm).map(u=>[u.id,0])),perm:Object.fromEntries(UPS.filter(u=>u.perm).map(u=>[u.id,0]))});
+const fresh=()=>({s:0,total:0,clicks:0,gold:0,gtotal:0,mAcc:0,fixed:false,inShop:false,p:0,done:false,pp:0,lv:Object.fromEntries(UPS.filter(u=>!u.perm).map(u=>[u.id,0])),perm:Object.fromEntries(UPS.filter(u=>u.perm).map(u=>[u.id,0]))});
 let st=fresh();
 try{const raw=localStorage.getItem('relojero-v6');if(raw){const o=JSON.parse(raw);st={...fresh(),...o,lv:{...fresh().lv,...(o.lv||{})},perm:{...fresh().perm,...(o.perm||{})}};if(o.fixed==null)st.fixed=Object.values(st.lv).some(v=>v>0)}}catch(e){}
 const DAY=86400;
@@ -381,19 +386,23 @@ function click(x,y){
 
 $('watch').addEventListener('pointerdown',e=>{const r=e.currentTarget.getBoundingClientRect();click(e.clientX-r.left,e.clientY-r.top)});
 $('watch').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();click()}});
-const buy=e=>{const b=e.target.closest('.up');if(!b||b.disabled||st.done)return;const u=UPS.find(x=>x.id===b.dataset.id),c=cost(u);
- if(bal(u)<c)return;if(u.perm)st.pp-=c;else if(u.cur)st.gold-=c;else st.s-=c;L(u)[u.id]++;if(u.id==='cuerdaP')st.lv.cuerda=Math.max(st.lv.cuerda,st.perm.cuerdaP);if(u.id==='metroP')st.lv.arena=Math.max(st.lv.arena,st.perm.metroP);if(u.id==='cuerda'||u.id==='cuerdaP')acc=0;if(combo>comboMax())combo=comboMax();renderShop();render();save()};
+const buy=e=>{const b=e.target.closest('.up');if(!b||b.disabled||st.done)return;if(UPS.find(x=>x.id===b.dataset.id).perm&&!st.inShop)return;const u=UPS.find(x=>x.id===b.dataset.id),c=cost(u);
+ if(bal(u)<c)return;if(u.perm)st.pp-=c;else if(u.cur)st.gold-=c;else st.s-=c;L(u)[u.id]++;if(u.id==='cuerda'||u.id==='cuerdaP')acc=0;if(combo>comboMax())combo=comboMax();renderShop();render();save()};
 $('shop').addEventListener('click',buy);$('gshop').addEventListener('click',buy);$('pshop').addEventListener('click',buy);
 
 function showPrest(){const nx=tier(st.p+1)[0];
  $('pt').textContent='¡24 horas!';
- $('pd').innerHTML=`Tu ${tier(st.p)[0].toLowerCase()} ha dado la vuelta completa. Se jubila: pierdes los segundos, el oro y las mejoras normales (las permanentes se quedan), y el siguiente reloj llega roto otra vez: tendrás que arreglarlo con ${FIX} monedas. Ganas <b>+1 de prestigio</b> para gastar en mejoras permanentes.`;
- $('pgo').textContent='Empezar el siguiente reloj';
+ $('pd').innerHTML=`Tu ${tier(st.p)[0].toLowerCase()} ha dado la vuelta completa. Se jubila: pierdes los segundos, el oro y las mejoras normales (las permanentes se quedan), y el siguiente reloj llega roto otra vez: tendrás que arreglarlo con ${FIX} monedas. Ganas <b>+1 de prestigio</b>; antes de empezar podrás gastarlo en mejoras permanentes.`;
+ $('pgo').textContent='Ir a las mejoras permanentes';
  $('prest').classList.add('on');setTimeout(()=>$('pgo').focus(),50)}
 $('fixBtn').onclick=()=>{if(st.fixed||st.gold<FIX||st.done)return;st.gold-=FIX;st.fixed=true;snd('coin');
  const w=$('watch');floatAt(w,'¡Reparado!',false);renderShop();render();save()};
-$('pgo').onclick=()=>{const keep={p:st.p+1,pp:st.pp+1,perm:st.perm};st=fresh();Object.assign(st,keep);
- st.lv.cuerda=st.perm.cuerdaP;st.lv.arena=st.perm.metroP;st.gold=3*T(st.perm.herencia);combo=1;acc=0;$('prest').classList.remove('on');save();renderShop();render()};
+// ventana intermedia: tras el prestigio se eligen las mejoras permanentes y luego empieza el siguiente reloj
+$('pgo').onclick=()=>{const keep={p:st.p+1,pp:st.pp+1,perm:st.perm};st=fresh();Object.assign(st,keep);st.inShop=true;
+ combo=1;acc=0;$('prest').classList.remove('on');save();openPerm()};
+function openPerm(){paused=true;renderShop();render();$('permWin').classList.add('on');$('permWin').querySelector('.mbox').scrollTop=0;setTimeout(()=>$('permGo').focus(),50)}
+$('permGo').onclick=()=>{st.inShop=false;st.lv.cuerda=st.perm.cuerdaP;st.lv.arena=st.perm.metroP;st.gold=3*T(st.perm.herencia);
+ $('permWin').classList.remove('on');paused=false;last=performance.now();save();renderShop();render()};
 
 function save(){try{localStorage.setItem('relojero-v6',JSON.stringify(st))}catch(e){$('saved').textContent='Este navegador no permite guardar la partida'}}
 setInterval(save,5000);
@@ -434,7 +443,7 @@ function openMenu(){paused=true;save();const c=$('mCont');c.disabled=!hasSave();
  $('mContInfo').textContent=hasSave()?`${tier(st.p)[0]} · ${st.s>=DAY?'24:00:00':hms(st.s).txt} · ${short(st.gold)} oro`:'No hay partida guardada';
  c.classList.toggle('big',hasSave());$('mNew').classList.toggle('big',!hasSave());
  $('menu').classList.add('on');view('mMain')}
-function closeMenu(){$('menu').classList.remove('on');paused=false;last=performance.now();renderShop();render();if(st.done)showPrest()}
+function closeMenu(){$('menu').classList.remove('on');paused=false;last=performance.now();renderShop();render();if(st.inShop)openPerm();else if(st.done)showPrest()}
 function newGame(){st=fresh();combo=1;acc=0;lastClick=0;$('prest').classList.remove('on');save();closeMenu()}
 $('mCont').onclick=()=>{snd('tick');closeMenu()};
 $('mNew').onclick=()=>{snd('tick');hasSave()?view('mConfirm'):newGame()};
