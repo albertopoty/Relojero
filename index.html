@@ -129,6 +129,17 @@ h1{font:700 clamp(28px,5vw,44px)/1.05 Cinzel,serif;margin:0;text-align:center;co
 .bubble::before{content:"";position:absolute;left:-12px;bottom:18px;border:8px solid transparent;border-right:12px solid var(--dial,#f8f2e4);border-left:0}
 .ppline{margin:0;color:var(--soft);text-align:left!important}
 @media(max-width:600px){.shopkeep{grid-template-columns:90px minmax(0,1fr);gap:12px}.relojero{width:90px}.bubble{font-size:15px}}
+.wheelWrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:20px;align-items:center;margin:4px 0 22px}
+.wheel svg{width:100%;max-width:440px;display:block;margin:0 auto}
+.wbg{fill:#3a1219;stroke:url(#gBrass);stroke-width:8}.wtrack{fill:none;stroke:rgba(255,255,255,.12);stroke-width:4}.warc{fill:none;stroke:#d9b45a;stroke-width:4;stroke-linecap:round}
+.wn{cursor:pointer;outline:none}.wn .wc{fill:#571822;stroke:#a8822f;stroke-width:2.5;transition:stroke .2s}.wn.can .wc{stroke:#ffe29a;stroke-width:3}.wn.sel .wc{fill:#7a2733;stroke:#fff;stroke-width:3}
+.wn.lock .wc{fill:#2a1015;stroke:#5a3a40}.wn:focus-visible .wc{stroke:#fff;stroke-width:4}
+.wr{font:700 13px Cinzel,serif;fill:#d9b45a;text-anchor:middle}.wn.lock .wr{fill:#7a6a70}
+.wcen{fill:#f8f2e4;stroke:url(#gBrass);stroke-width:5}.wpp{font:700 30px Cinzel,serif;fill:#6b1f2b;text-anchor:middle}.wppl{font:600 11px Figtree,sans-serif;fill:#6b4a3a;text-anchor:middle}
+.wdet{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;text-align:left}
+.wdh{display:flex;gap:12px;align-items:center}.wdh svg{width:48px;height:48px;flex:none}.wdh small{display:block;color:var(--soft);font-size:13px}.wdh b{font:700 20px/1.15 Cinzel,serif;color:var(--brass)}
+.wdd{margin:10px 0 6px;color:var(--soft);font-size:14px;text-align:left!important}.wdet .fx{font-size:15px;margin:0 0 12px;text-align:left!important}.wdet .btn{width:100%}
+@media(max-width:700px){.wheelWrap{grid-template-columns:minmax(0,1fr)}}
 .mbox.wide{max-width:960px;width:100%;max-height:calc(100vh - 32px);overflow-y:auto;text-align:left}.mbox.wide h3,.mbox.wide>p{text-align:center}.mbox.wide .shop{margin:4px 0 22px}.mbox.wide #permGo{display:block;margin:0 auto}
 .ppnum{font:700 22px Cinzel,serif;color:#f3e3ff}
 .mbox{background:var(--bg);border:2px solid var(--brass);border-radius:22px;padding:clamp(22px,4vw,36px);max-width:460px;text-align:center;box-shadow:0 30px 60px rgba(0,0,0,.5)}
@@ -393,7 +404,7 @@ h2{font:700 26px/1.1 Cinzel,serif;color:var(--brass);margin:8px 0 4px}
   <path d="M109 84q10 2 12 14" stroke="#d9b45a" stroke-width="2" fill="none"/>
   <path d="M48 70c4-30 60-30 64 0-8-14-56-14-64 0z" fill="#f1c9a5"/>
 </svg><div><h3 id="permT">El taller del Relojero</h3><div class="bubble" id="bubble"></div><p class="ppline">Tienes <b class="ppnum" id="pts">0</b> de prestigio. Lo que le compres se queda para siempre.</p></div></div>
- <div class="shop" id="pshop"></div>
+ <div class="wheelWrap"><div class="wheel" id="pwheel"></div><div class="wdet" id="pdetail"></div></div>
  <button class="btn big" id="permGo">Llevarme el reloj nuevo</button>
 </div></div>
 <div class="modal" id="prest" role="dialog" aria-modal="true" aria-labelledby="pt"><div class="mbox"><h3 id="pt">¿Romper el reloj?</h3><p id="pd"></p><div class="mrow"><button class="btn big danger2" id="pgo">Romper el reloj</button><button class="btn" id="pno">Cancelar</button></div></div></div>
@@ -412,6 +423,8 @@ const ICON={
  coin:'<circle cx="26" cy="26" r="18" fill="#e8c565" stroke="#a8822f" stroke-width="3"/><path d="M26 16c3 5 3 5 8 6-4 3-4 3-3 9-5-3-5-3-10 0 1-6 1-6-3-9 5-1 5-1 8-6z" fill="#7d5c1c"/>',
  chest:'<rect x="8" y="22" width="36" height="20" rx="3" fill="#a8822f"/><path d="M8 24c0-12 36-12 36 0z" fill="#d9b45a"/><rect x="23" y="24" width="6" height="8" rx="1" fill="#f7efe0"/><path d="M8 30h36" stroke="#7d5c1c" stroke-width="2"/>',
  corr:'<circle cx="26" cy="28" r="20" fill="#2a1638" stroke="#9b6bd6" stroke-width="3"/><path d="M26 28V14M26 28l-9 5" stroke="#d7b6ff" stroke-width="3" stroke-linecap="round"/><path d="M8 10l6 5-6 4 7 4" fill="none" stroke="#7ee0a1" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 30a12 12 0 0 1 22-7" fill="none" stroke="#9b6bd6" stroke-width="2" stroke-dasharray="3 3"/>',
+ wrench:'<path d="M34 6a11 11 0 0 0-10 15L8 37a4 4 0 0 0 6 6l16-16A11 11 0 0 0 45 17l-6 6-6-2-2-6 6-6a11 11 0 0 0-3-3z" fill="#d9b45a" stroke="#7d5c1c" stroke-width="2" stroke-linejoin="round"/>',
+ cal:'<rect x="8" y="10" width="36" height="34" rx="4" fill="#f7efe0" stroke="#a8822f" stroke-width="2.5"/><rect x="8" y="10" width="36" height="10" rx="3" fill="#a3202f"/><path d="M16 6v8M36 6v8" stroke="#7d5c1c" stroke-width="3" stroke-linecap="round"/><text x="26" y="38" text-anchor="middle" font-family="Figtree" font-weight="800" font-size="15" fill="#2b1a12">365</text>',
  sand:'<path d="M14 6h24M14 46h24M17 6c0 14 18 14 18 20s-18 6-18 20M35 6c0 14-18 14-18 20s18 6 18 20" fill="none" stroke="#d9b45a" stroke-width="3"/><path d="M21 40h10l-5-6z" fill="#f7efe0"/>'
 };
 const T=n=>n*(n+1)/2; // 1, 3, 6, 10… cada nivel da más que el anterior
@@ -420,6 +433,7 @@ const fm=n=>n<1000?(Math.round(n*100)/100).toLocaleString('es-ES'):short(n);
 const X=n=>'×'+fm(n);
 // cada nivel de la Cuerda hace que el avance automático (+1 s) llegue antes
 const CUERDA=[5,4,3,2.5,2,1.5,1.25,1,.75,.5];
+const CORR=[0,5,6,7,8,10];
 const UPS=[
  // Taller del relojero: mejoran el tiempo y se pagan con oro
  {id:'cuerda',t:1,cur:1,name:'Cuerda automática',icon:'key',base:2,grow:7,desc:'El reloj avanza solo. Cada nivel le da más cuerda y avanza más a menudo',fx:l=>l?'cada '+fm(CUERDA[l-1])+' s':'parado'},
@@ -432,12 +446,19 @@ const UPS=[
  {id:'trebol',name:'Moneda de la suerte',icon:'coin',base:2000,grow:2.2,desc:'Probabilidad de cobrar el doble en cada minuto',fx:l=>T(l)+' % de oro doble'},
  {id:'cofre',name:'Cofre del tesoro',icon:'chest',base:20000,grow:3,desc:'Multiplica el oro',fx:l=>X(P(l,.2))},
  // Mejoras permanentes: se pagan con prestigio (1 por cada día completado) y no se pierden al reiniciar
- {id:'manos',perm:1,name:'Manos de relojero',icon:'spring',base:1,desc:'Multiplica el clic para siempre',fx:l=>X(P(l,.2))},
- {id:'motor',perm:1,name:'Motor eterno',icon:'pend',base:1,desc:'Multiplica el avance automático para siempre',fx:l=>X(P(l,.2))},
- {id:'oroP',perm:1,name:'Oro viejo',icon:'coin',base:1,desc:'Multiplica el oro para siempre',fx:l=>X(P(l,.15))},
- {id:'herencia',perm:1,name:'Herencia',icon:'bag',base:1,desc:'Cada reloj nuevo empieza con oro',fx:l=>fm(3*T(l))+' oro al empezar'},
- {id:'cuerdaP',perm:1,name:'Cuerda de serie',icon:'key',base:1,desc:'Cada reloj nuevo trae la Cuerda automática a este nivel',fx:l=>'Cuerda nv '+l},
- {id:'corrupto',perm:1,once:1,max:1,name:'Tiempo corrupto',icon:'corr',base:10,desc:'Desbloquea un modo prohibido: tus clics hacen retroceder el reloj, pero cada minuto retrocedido da ×5 de oro',fx:l=>l?'Desbloqueado':'Función nueva'}
+ // Rueda del Relojero: 12 mejoras permanentes (5 niveles), se desbloquean en orden de I a XII y se pagan con prestigio
+ {id:'manos',perm:1,max:5,name:'Manos de relojero',icon:'spring',desc:'Multiplica el clic',fx:l=>X(P(l,.4))},
+ {id:'herencia',perm:1,max:5,name:'Herencia',icon:'chest',desc:'Cada reloj nuevo empieza con oro',fx:l=>fm(5*T(l))+' oro al empezar'},
+ {id:'oroP',perm:1,max:5,name:'Oro viejo',icon:'bag',desc:'Multiplica el oro',fx:l=>X(P(l,.25))},
+ {id:'cuerdaP',perm:1,max:5,name:'Cuerda de serie',icon:'key',desc:'Cada reloj nuevo trae la Cuerda automática',fx:l=>'Cuerda nv '+Math.min(10,2*l)},
+ {id:'motor',perm:1,max:5,name:'Motor eterno',icon:'pend',desc:'Multiplica el avance automático',fx:l=>X(P(l,.4))},
+ {id:'reparar',perm:1,max:5,name:'Reparación rápida',icon:'wrench',desc:'Abarata la reparación del reloj roto; al máximo, llega ya reparado',fx:l=>l>=5?'llega reparado':'reparar cuesta '+(5-l)+' oro'},
+ {id:'ahorro',perm:1,max:5,name:'Regateo',icon:'scale',desc:'Rebaja las mejoras que se pagan con oro',fx:l=>'−'+8*l+' % de precio'},
+ {id:'suerteP',perm:1,max:5,name:'Trébol de cuatro hojas',icon:'coin',desc:'Probabilidad de cobrar el doble de oro cada minuto',fx:l=>'+'+5*l+' % de oro doble'},
+ {id:'muelleP',perm:1,max:5,name:'Muelle de serie',icon:'gear',desc:'Cada reloj nuevo trae el Muelle reforzado',fx:l=>'Muelle nv '+l},
+ {id:'calendario',perm:1,max:5,name:'Calendario perpetuo',icon:'cal',desc:'Prestigio extra al completar días',fx:l=>l?'+1 extra cada '+(6-l===1?'día':(6-l)+' días'):'sin extra'},
+ {id:'maestro',perm:1,max:5,name:'Engranaje maestro',icon:'crono',desc:'Multiplica todo el tiempo que ganas',fx:l=>X(P(l,.25))},
+ {id:'corrupto',perm:1,max:5,name:'Tiempo corrupto',icon:'corr',desc:'Modo prohibido: tus clics hacen retroceder el reloj, pero cada minuto retrocedido paga mucho más oro',fx:l=>l?'paga ×'+CORR[l]:'bloqueado'}
 ];
 for(const u of UPS)u.max=u.max||10;
 const L=u=>u.perm?st.perm:st.lv;
@@ -445,6 +466,8 @@ const fresh=()=>({s:0,total:0,clicks:0,gold:0,gtotal:0,mAcc:0,fixed:false,inShop
 let st=fresh();
 try{const raw=localStorage.getItem('relojero-v6');if(raw){const o=JSON.parse(raw);st={...fresh(),...o,lv:{...fresh().lv,...(o.lv||{})},perm:{...fresh().perm,...(o.perm||{})}};if(o.fixed==null)st.fixed=Object.values(st.lv).some(v=>v>0)}}catch(e){}
 // el Metrónomo ya no existe: se devuelve el prestigio gastado en su versión permanente
+// rueda nueva: se devuelve todo el prestigio gastado en las mejoras permanentes antiguas
+if(!st.wheel){const o=st.perm;let r=0;for(const k of ['manos','motor','oroP','herencia','cuerdaP'])for(let l=0;l<(o[k]||0);l++)r+=Math.round(1.6**l);if(o.corrupto)r+=10;st.pp+=r;st.perm=fresh().perm;st.wheel=1;st.corrOn=false}
 if(st.perm.metroP){st.pp+=2*T(st.perm.metroP)}delete st.perm.metroP;delete st.lv.arena;delete st.lv.crono;delete st.lv.escape;
 const DAY=86400;
 if(st.maxS<st.s)st.maxS=st.s;if(st.dayMax<Math.floor(st.s/DAY))st.dayMax=Math.floor(st.s/DAY);st.done=false;
@@ -453,7 +476,7 @@ const TIERS=[['Reloj reparado','reparado'],['Reloj de plata','plata'],['Reloj de
 const tierOf=p=>p<TIERS.length?TIERS[p]:[TIERS[3][0]+' Nº '+(p-2),'Nº '+(p-2)];
 const tier=p=>p===st.p&&!st.fixed?['Reloj roto','roto']:tierOf(p);
 const broken=()=>!st.fixed;
-const FIX=5,FAIL=.15;
+const FAIL=.15;const fixCost=()=>Math.max(0,5-st.perm.reparar);
 
 let lastClick=0,acc=0,last=performance.now(),paused=true;
 let cfg={sound:true,vol:.5,floats:true,motion:true};
@@ -483,20 +506,20 @@ function snd(kind){if(!cfg.sound||cfg.vol<=0)return;try{actx=actx||new (window.A
  const S={tick:[[1800,.03,'square',.25]],soft:[[1400,.02,'square',.08]],fail:[[220,.12,'sawtooth',.25]],coin:[[1320,.08,'sine',.35],[1760,.14,'sine',.35]]}[kind];
  let t=actx.currentTime;for(const [f,d,type,g] of S){const o=actx.createOscillator(),a=actx.createGain();o.type=type;o.frequency.value=f;a.gain.setValueAtTime(g*cfg.vol,t);a.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(a).connect(actx.destination);o.start(t);o.stop(t+d+.02);t+=d*.8}}catch(e){}}
 
-const glob=()=>1;
-const clickVal=()=>(1+T(st.lv.muelle))*P(st.lv.engranaje,.25)*P(st.perm.manos,.2)*glob();
+const glob=()=>P(st.perm.maestro,.25);
+const clickVal=()=>(1+T(st.lv.muelle))*P(st.lv.engranaje,.25)*P(st.perm.manos,.4)*glob();
 const auto=()=>st.lv.cuerda>0;
-const passVal=()=>auto()?P(st.lv.pendulo,.25)*P(st.perm.motor,.2)*glob():0;
+const passVal=()=>auto()?P(st.lv.pendulo,.25)*P(st.perm.motor,.4)*glob():0;
 const interval=()=>st.lv.cuerda?CUERDA[st.lv.cuerda-1]:5;
-const goldPerMin=()=>(1+T(st.lv.bolsa))*P(st.lv.balanza,.1)*P(st.lv.cofre,.2)*P(st.perm.oroP,.15);
-const luck=()=>.01*T(st.lv.trebol);
+const goldPerMin=()=>(1+T(st.lv.bolsa))*P(st.lv.balanza,.1)*P(st.lv.cofre,.2)*P(st.perm.oroP,.25);
+const luck=()=>Math.min(1,.01*T(st.lv.trebol)+.05*st.perm.suerteP);
 const bal=u=>u.perm?st.pp:u.cur?st.gold:st.s;
 const price=u=>u.perm?cost(u)+' de prestigio':u.cur?short(cost(u))+' oro':dur(cost(u));
 // precios: el nivel 1 cuesta lo mismo que antes, pero cada salto es mayor que el anterior
 const ACC=1.35;
 const cost=u=>{const l=L(u)[u.id];
- if(u.perm)return u.once?u.base:Math.round(u.base*1.6**l);                       // prestigio: 1, 2, 3, 4, 7, 10, 17…
- if(u.cur)return Math.floor(u.base*u.grow**l*ACC**(l*(l-1)/2));  // oro: cada salto es ×1,35 mayor que el anterior
+ if(u.perm)return Math.round((1+UPS.filter(x=>x.perm).indexOf(u)/2)*1.6**l); // la rueda: más caras cuanto más avanzada la hora                       // prestigio: 1, 2, 3, 4, 7, 10, 17…
+ if(u.cur)return Math.floor(u.base*u.grow**l*ACC**(l*(l-1)/2)*(1-.08*st.perm.ahorro));  // oro: cada salto es ×1,35 mayor que el anterior
  return Math.floor(u.base*u.grow**l)};                              // segundos: subida fija por nivel (×2,2 a ×3)
 
 const short=n=>{n=Math.floor(n);if(n<1e4)return n.toLocaleString('es-ES');const k=['','k','M','B','T','Qa'];let i=0;while(n>=1000&&i<k.length-1){n/=1000;i++}return n.toFixed(n<10?2:1).replace('.',',')+k[i]};
@@ -527,7 +550,7 @@ function advance(v){if(broken()&&Math.random()<FAIL){st.s=Math.max(0,st.s-1);ret
 function add(v){const real=v;st.s+=real;st.total+=real;st.mAcc+=real;if(st.s>st.maxS)st.maxS=st.s;
  if(st.s>=3600)unlock('hora');if(st.s>=365*DAY)unlock('anio');
  // cada día completo que alcanza el reloj da 1 de prestigio (solo la primera vez que se alcanza)
- const days=Math.floor(st.s/DAY);if(days>st.dayMax){const g=days-st.dayMax;st.dayMax=days;st.pp+=g;st.ppRun+=g;snd('coin');floatAt($('presBox'),'+'+g+' de prestigio',false)}
+ const days=Math.floor(st.s/DAY);if(days>st.dayMax){let g=0;const cl=st.perm.calendario;for(let d=st.dayMax+1;d<=days;d++)g+=1+(cl&&d%(6-cl)===0?1:0);st.dayMax=days;st.pp+=g;st.ppRun+=g;snd('coin');floatAt($('presBox'),'+'+g+' de prestigio',false)}
  const n=Math.floor(st.mAcc/60);if(n>0){st.mAcc-=n*60;award(n)}
 }
 function award(n,mult=1){unlock('oro');
@@ -543,10 +566,10 @@ const card=u=>{const lv=L(u)[u.id],maxed=u.max&&lv>=u.max,locked=lockMsg(u);
   return `<button class="up${u.perm?' pp':u.cur?' g':''}" id="up-${u.id}" data-id="${u.id}"><svg viewBox="0 0 52 52">${ICON[u.icon]}</svg><div><div class="n">${u.name}<em>nv ${lv}${u.max?'/'+u.max:''}</em></div><div class="d">${u.desc}</div><div class="fx">${maxed?'Ahora '+u.fx(lv):(lv?u.fx(lv)+' → ':'')+'<b>'+u.fx(lv+1)+'</b>'}</div><div class="c" id="c-${u.id}">${maxed?(u.max===1?'Comprada':'Nivel máximo'):locked?locked:'Cuesta '+price(u)}</div></div></button>`};
  $('shop').innerHTML=UPS.filter(u=>u.t).map(card).join('');
  $('gshop').innerHTML=UPS.filter(u=>!u.t&&!u.perm).map(card).join('');
- $('pshop').innerHTML=UPS.filter(u=>u.perm).map(card).join('');
+ renderWheel();
  refreshShop()}
 function refreshShop(){for(const u of UPS){const b=$('up-'+u.id);if(!b)continue;const maxed=u.max&&L(u)[u.id]>=u.max,locked=lockMsg(u);b.disabled=!!(maxed||locked)||bal(u)<cost(u)}
- $('repair').hidden=st.fixed;$('fixBtn').disabled=st.gold<FIX}
+ $('repair').hidden=st.fixed;$('fixBtn').disabled=st.gold<fixCost();$('fixBtn').textContent='Reparar · '+fixCost()+' oro'}
 
 function render(){
  const t=hms(st.s);$('time').textContent=t.txt;
@@ -561,7 +584,7 @@ function render(){
  $('sTotal').textContent=(st.s%DAY/DAY*100).toFixed(1).replace('.',',')+' %';$('sTotalL').textContent='para completar el día '+(Math.floor(st.s/DAY)+1)+(st.ppRun?' · llevas +'+st.ppRun+' de prestigio en este reloj':'');
  const hasC=st.perm.corrupto>0,cc=corrCost();$('corrBox').hidden=!hasC;$('corrBox').classList.toggle('on',st.corrOn);$('watch').classList.toggle('corrupt',st.corrOn);
  if(hasC){$('corrBtn').textContent=st.corrOn?'Desactivar':'Activar · '+short(cc)+' oro';$('corrBtn').disabled=!st.corrOn&&st.gold<cc;
-  $('corrL').textContent=st.corrOn?'Activo: cada clic retrocede el reloj · '+Math.ceil(60-st.cAcc)+' s para la siguiente paga ×5':'Tus clics retroceden el reloj; cada minuto retrocedido da ×5 de oro. Cuesta el 20 % de tu oro (mín. 1.000)'}
+  $('corrL').textContent=st.corrOn?'Activo: cada clic retrocede el reloj · '+Math.ceil(60-st.cAcc)+' s para la siguiente paga ×'+CORR[st.perm.corrupto]:'Tus clics retroceden el reloj; cada minuto retrocedido da ×'+CORR[st.perm.corrupto]+' de oro. Cuesta el 20 % de tu oro (mín. 1.000)'}
  const canBreak=st.maxS>=DAY;$('hammer').disabled=!canBreak;$('hammerL').textContent=canBreak?'Rompe el reloj para empezar uno nuevo y visitar al Relojero':'Disponible al completar el primer día (1:00:00:00)';
  $('gold').textContent=short(st.gold);$('goldBox').setAttribute('aria-label',short(st.gold)+' de oro');
  $('gbar').style.width=(st.s%DAY/DAY*100)+'%';
@@ -574,7 +597,7 @@ function click(x,y){
  if(paused)return;lastClick=now;
  if(st.corrOn){// tiempo corrupto: el clic hace retroceder el reloj y cada minuto retrocedido paga ×5
   const v=Math.min(clickVal(),st.s);st.s-=v;st.cAcc+=v;st.clicks++;unlock('clic');
-  const n=Math.floor(st.cAcc/60);if(n>0){st.cAcc-=n*60;award(n,5)}
+  const n=Math.floor(st.cAcc/60);if(n>0){st.cAcc-=n*60;award(n,CORR[st.perm.corrupto])}
   const w=$('watch');snd('fail');floatAt(w,v?'−'+short(v)+' s':'0 s',true,x,y);w.classList.add('hit');setTimeout(()=>w.classList.remove('hit'),80);render();return}
  const v=clickVal(),ok=advance(v);st.clicks++;unlock('clic');
  const w=$('watch');snd(ok?'tick':'fail');floatAt(w,ok?'+'+short(v)+' s':'−1 s ¡falla!',!ok,x,y);
@@ -585,7 +608,7 @@ $('watch').addEventListener('pointerdown',e=>{const r=e.currentTarget.getBoundin
 $('watch').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();click()}});
 const buy=e=>{const b=e.target.closest('.up');if(!b||b.disabled)return;if(UPS.find(x=>x.id===b.dataset.id).perm&&!st.inShop)return;const u=UPS.find(x=>x.id===b.dataset.id),c=cost(u);
  if(bal(u)<c)return;if(u.perm){st.pp-=c;setTimeout(()=>say(UPS.some(x=>x.perm&&L(x)[x.id]<10&&cost(x)<=st.pp)?'buy':'broke'))}else if(u.cur)st.gold-=c;else{st.s-=c;unlock('gasto')}L(u)[u.id]++;if(u.id==='cuerda'||u.id==='cuerdaP')acc=0;renderShop();render();save()};
-$('shop').addEventListener('click',buy);$('gshop').addEventListener('click',buy);$('pshop').addEventListener('click',buy);
+$('shop').addEventListener('click',buy);$('gshop').addEventListener('click',buy);
 
 // el martillo: romper el reloj (solo tras la primera hora) y visitar al Relojero
 function askBreak(){if(st.maxS<DAY)return;
@@ -598,7 +621,7 @@ $('corrBtn').onclick=()=>{if(!st.perm.corrupto)return;
  else{const c=corrCost();if(st.gold<c)return;st.gold-=c;st.corrOn=true;snd('fail')}
  render();save()};
 $('pno').onclick=()=>{$('prest').classList.remove('on');paused=false;last=performance.now()};
-$('fixBtn').onclick=()=>{if(st.fixed||st.gold<FIX)return;st.gold-=FIX;st.fixed=true;snd('coin');unlock('arreglo');
+$('fixBtn').onclick=()=>{const fc=fixCost();if(st.fixed||st.gold<fc)return;st.gold-=fc;st.fixed=true;snd('coin');unlock('arreglo');
  const w=$('watch');floatAt(w,'¡Reparado!',false);renderShop();render();save()};
 // ventana intermedia: tras el prestigio se eligen las mejoras permanentes y luego empieza el siguiente reloj
 $('pgo').onclick=()=>{snd('fail');unlock('reinicio');const keep={p:st.p+1,pp:st.pp,perm:st.perm};st=fresh();Object.assign(st,keep);st.inShop=true;
@@ -609,8 +632,31 @@ const LINES={
  buy:['¡Buena elección! Esa pieza no se rompe con ningún martillo.','Hecho. Te la monto en todos tus relojes a partir de ahora.','Ja, ja, ese era mi favorito. Te quedan {pp} de prestigio.','Apuntado. ¿Algo más? Te quedan {pp} de prestigio.'],
  broke:['Te quedan {pp} de prestigio; no te llega para más. ¡A por otro día!']};
 function say(k){const key=k==='hello'&&!st.pp?'hello0':k;const a=LINES[key];$('bubble').textContent=a[Math.floor(Math.random()*a.length)].replace('{pp}',st.pp)}
-function openPerm(){paused=true;if(!$('bubble').textContent)say('hello');renderShop();render();$('permWin').classList.add('on');$('permWin').querySelector('.mbox').scrollTop=0;setTimeout(()=>$('permGo').focus(),50)}
-$('permGo').onclick=()=>{st.inShop=false;st.lv.cuerda=st.perm.cuerdaP;st.gold=3*T(st.perm.herencia);
+// ---- la rueda del Relojero ----
+const PERMS=()=>UPS.filter(u=>u.perm);
+const ROM=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+const permOpen=i=>i===0||st.perm[PERMS()[i-1].id]>0;
+let wsel=0;
+function renderWheel(){const ps=PERMS(),C=150,Rr=112;let last=-1;ps.forEach((u,i)=>{if(permOpen(i))last=i});
+ const node=(u,i)=>{const a=(i+1)*30*Math.PI/180,x=C+Rr*Math.sin(a),y=C-Rr*Math.cos(a),lv=st.perm[u.id],open=permOpen(i),max=lv>=u.max,can=open&&!max&&st.pp>=cost(u);
+  const pips=Array.from({length:5},(_,k)=>`<circle cx="${(x-12+k*6).toFixed(1)}" cy="${(y+16).toFixed(1)}" r="2.1" fill="${k<lv?'#ffe29a':'rgba(255,255,255,.25)'}"/>`).join('');
+  return `<g class="wn${open?'':' lock'}${i===wsel?' sel':''}${can?' can':''}" data-i="${i}" tabindex="0" role="button" aria-label="${ROM[i]}: ${u.name}, nivel ${lv} de 5">
+   <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="24" class="wc"/>
+   ${open?`<g transform="translate(${(x-13).toFixed(1)} ${(y-17).toFixed(1)}) scale(.5)">${ICON[u.icon]}</g>`:`<g transform="translate(${x.toFixed(1)} ${(y-3).toFixed(1)})"><rect x="-6" y="-2" width="12" height="10" rx="2" fill="#8a7f86"/><path d="M-4-2v-3a4 4 0 0 1 8 0v3" fill="none" stroke="#8a7f86" stroke-width="2"/></g>`}
+   ${pips}<text x="${(x+Math.sin(a)*41).toFixed(1)}" y="${(y-Math.cos(a)*41+4).toFixed(1)}" class="wr">${ROM[i]}</text></g>`};
+ const arc=last>=0?`<path d="M${C} ${C-Rr}A${Rr} ${Rr} 0 ${(last+1)*30>180?1:0} 1 ${(C+Rr*Math.sin((last+1)*Math.PI/6)).toFixed(1)} ${(C-Rr*Math.cos((last+1)*Math.PI/6)).toFixed(1)}" class="warc"/>`:'';
+ $('pwheel').innerHTML=`<svg viewBox="-24 -24 348 348"><circle cx="${C}" cy="${C}" r="${Rr+27}" class="wbg"/><circle cx="${C}" cy="${C}" r="${Rr}" class="wtrack"/>${arc}${ps.map(node).join('')}<circle cx="${C}" cy="${C}" r="52" class="wcen"/><text x="${C}" y="${C-4}" class="wpp">${st.pp}</text><text x="${C}" y="${C+16}" class="wppl">de prestigio</text></svg>`;
+ const u=ps[wsel],lv=st.perm[u.id],open=permOpen(wsel),max=lv>=u.max,c=cost(u);
+ $('pdetail').innerHTML=`<div class="wdh"><svg viewBox="0 0 52 52">${ICON[u.icon]}</svg><div><small>${ROM[wsel]} · nivel ${lv}/5</small><b></b></div></div><p class="wdd"></p><p class="fx">${max?'Ahora '+u.fx(lv):(lv?u.fx(lv)+' → ':'')+'<b>'+u.fx(lv+1)+'</b>'}</p>
+  <button class="btn big" id="wbuy" ${!open||max||st.pp<c?'disabled':''}>${!open?'Bloqueada: primero '+ROM[wsel-1]:max?'Nivel máximo':'Comprar · '+c+' de prestigio'}</button>`;
+ $('pdetail').querySelector('b').textContent=u.name;$('pdetail').querySelector('.wdd').textContent=u.desc;
+ $('wbuy').onclick=()=>buyPerm(wsel)}
+function buyPerm(i){const u=PERMS()[i];if(!st.inShop||!permOpen(i)||st.perm[u.id]>=u.max)return;const c=cost(u);if(st.pp<c)return;
+ st.pp-=c;st.perm[u.id]++;snd('coin');say(PERMS().some((x,k)=>permOpen(k)&&st.perm[x.id]<x.max&&cost(x)<=st.pp)?'buy':'broke');save();renderShop();render()}
+$('pwheel').addEventListener('click',e=>{const g=e.target.closest('.wn');if(!g)return;wsel=+g.dataset.i;snd('tick');renderWheel()});
+$('pwheel').addEventListener('keydown',e=>{const g=e.target.closest('.wn');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();wsel=+g.dataset.i;renderWheel()}});
+function openPerm(){{const ps=PERMS();let f=ps.findIndex((u,i)=>permOpen(i)&&st.perm[u.id]<u.max);wsel=f<0?0:f}paused=true;if(!$('bubble').textContent)say('hello');renderShop();render();$('permWin').classList.add('on');$('permWin').querySelector('.mbox').scrollTop=0;setTimeout(()=>$('permGo').focus(),50)}
+$('permGo').onclick=()=>{st.inShop=false;st.lv.cuerda=Math.min(10,2*st.perm.cuerdaP);st.lv.muelle=st.perm.muelleP;st.gold=5*T(st.perm.herencia);if(st.perm.reparar>=5)st.fixed=true;
  $('permWin').classList.remove('on');paused=false;last=performance.now();save();renderShop();render()};
 
 function save(){try{localStorage.setItem('relojero-v6',JSON.stringify(st))}catch(e){$('saved').textContent='Este navegador no permite guardar la partida'}}
