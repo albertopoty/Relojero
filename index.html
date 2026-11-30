@@ -101,9 +101,15 @@ h1{font:700 clamp(28px,5vw,44px)/1.05 Cinzel,serif;margin:0;text-align:center;co
 .wsvg.m-lujoso .n3,.wsvg.m-lujoso .n9{display:none}
 .wsvg.m-lujoso .rg,.wsvg.m-lujoso .rg0{stroke:#cfd6de}.wsvg.m-lujoso .hub{fill:url(#gSilver)}
 .wsvg.m-smart .dial{fill:url(#gScreen)}.wsvg.m-smart .tk line{stroke:#5ee0ff}.wsvg.m-smart .nm{display:none}.wsvg.m-smart .sd{fill:#5ee0ff}.wsvg.m-smart .sdc{stroke:#5ee0ff}
+.wsvg.m-smart .tk,.wsvg.m-smart .hH,.wsvg.m-smart .hM,.wsvg.m-smart .hS,.wsvg.m-smart .hub,.wsvg.m-smart .sdc{display:none}
+.wsvg.m-smart .dT{fill:#e8fbff}.wsvg.m-smart .dS,.wsvg.m-smart .dD{fill:#5ee0ff}
+.wsvg.m-smart.h-navidad .dT{fill:#ff6b6b}.wsvg.m-smart.h-navidad .dS,.wsvg.m-smart.h-navidad .dD,.wsvg.m-smart.h-navidad .sd{fill:#7ddc95}.wsvg.m-smart.h-navidad .rg,.wsvg.m-smart.h-navidad .rg0{stroke:#7ddc95}
+.wsvg.m-smart.h-primavera .dT{fill:#ffb3d1}.wsvg.m-smart.h-primavera .dS,.wsvg.m-smart.h-primavera .dD,.wsvg.m-smart.h-primavera .sd{fill:#9be07a}.wsvg.m-smart.h-primavera .rg,.wsvg.m-smart.h-primavera .rg0{stroke:#9be07a}
+.wsvg.m-smart.h-otono .dT{fill:#ffa64d}.wsvg.m-smart.h-otono .dS,.wsvg.m-smart.h-otono .dD,.wsvg.m-smart.h-otono .sd{fill:#e0a526}.wsvg.m-smart.h-otono .rg,.wsvg.m-smart.h-otono .rg0{stroke:#e0a526}
 .wsvg.m-smart .rg,.wsvg.m-smart .rg0{stroke:#5ee0ff}.wsvg.m-smart .hub{fill:#5ee0ff;stroke:#0a0c0f}
 .wsvg.m-lujoso .hv-clasicas path,.wsvg.m-smart .hv-clasicas path{fill:#f4ead2}.wsvg.m-smart .hv-clasicas line,.wsvg.m-smart .hv-clasicas circle{stroke:#ff5a7a;fill:#ff5a7a}
 .shopPrev{display:grid;place-items:center;background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:16px;padding:14px}.shopPrev svg{width:min(56vw,190px);height:auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.4))}
+.shopNote{font:500 12px Figtree,sans-serif;color:var(--soft)}
 .shopSec{font:700 18px Cinzel,serif;color:var(--brass);margin:12px 0 0;text-align:left}
 .items{list-style:none;margin:0;padding:0;display:grid;gap:8px;text-align:left}
 .items li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
@@ -228,6 +234,12 @@ h2{font:700 26px/1.1 Cinzel,serif;color:var(--brass);margin:8px 0 4px}
           <g transform="translate(88 186)"><circle r="23" fill="#0c1124" stroke="url(#gSilver)" stroke-width="2.5"/><g class="sTk"></g><text y="11" text-anchor="middle" font-family="Figtree" font-weight="800" font-size="6.5" fill="#cfd6de">SEG</text><g class="lxS"><line y1="4" y2="-18" stroke="#ff5a7a" stroke-width="1.4"/></g><circle r="2.2" fill="#e9edf2"/></g>
           <g transform="translate(212 186)"><circle r="23" fill="#0c1124" stroke="url(#gSilver)" stroke-width="2.5"/><g class="hTk"></g><text y="-12" text-anchor="middle" font-family="Figtree" font-weight="800" font-size="6.5" fill="#cfd6de">24</text><text y="15" text-anchor="middle" font-family="Figtree" font-weight="800" font-size="6.5" fill="#cfd6de">12</text><g class="lx24"><path d="M-1.6 2L0-18L1.6 2Z" fill="#e9edf2"/></g><circle r="2.2" fill="#e9edf2"/></g>
         </g>
+        <!-- inteligente: pantalla digital (día y hora del juego) -->
+        <g class="mdl m-smart digi" font-family="Figtree,system-ui,sans-serif" font-weight="800" text-anchor="middle">
+          <text class="dD" x="150" y="130" font-size="15" letter-spacing="2">DÍA 0</text>
+          <text class="dT" x="140" y="203" font-size="54">00:00</text>
+          <text class="dS" x="236" y="203" font-size="22">00</text>
+        </g>
         <!-- subesfera del tipo de reloj -->
         <circle class="sdc" cx="150" cy="240" r="24" fill="none" stroke="#2b1a12" stroke-opacity=".3"/>
         <text id="subDays" class="sd" x="150" y="241" text-anchor="middle" dominant-baseline="central" font-family="Figtree" font-weight="800" font-size="13" fill="#6b1f2b">roto</text>
@@ -322,7 +334,7 @@ h2{font:700 26px/1.1 Cinzel,serif;color:var(--brass);margin:8px 0 4px}
    <div class="shopPrev" id="shopPrev"></div>
    <p class="warn">Por ahora todo es gratis, para ir probando.</p>
    <h4 class="shopSec">Relojes</h4><ul class="items" id="shopM"></ul>
-   <h4 class="shopSec">Agujas</h4><ul class="items" id="shopH"></ul>
+   <h4 class="shopSec">Agujas <small class="shopNote">(en el inteligente cambian los colores de la pantalla)</small></h4><ul class="items" id="shopH"></ul>
    <button class="btn wide" id="mShopBack">Volver</button>
   </div>
   <div class="mview" id="mLogros" hidden>
@@ -481,6 +493,9 @@ function hands(){const t=st.s;const sec=t%60,min=t/60%60,hr=t/3600%12;
  $('hS').setAttribute('transform',`rotate(${Math.floor(sec)*6} 150 186)`);
  $('hM').setAttribute('transform',`rotate(${min*6} 150 186)`);
  $('hH').setAttribute('transform',`rotate(${hr*30} 150 186)`);
+ // pantalla del reloj inteligente
+ const Wd=$('wsvg'),dd=Math.floor(t/86400),hh=Math.floor(t%86400/3600),mm=Math.floor(t%3600/60);
+ Wd.querySelector('.dT').textContent=p2(hh)+':'+p2(mm);Wd.querySelector('.dS').textContent=p2(Math.floor(sec));Wd.querySelector('.dD').textContent='DÍA '+short(dd);
  // esferas pequeñas del reloj lujoso
  const W=$('wsvg');W.querySelector('.lxS').setAttribute('transform',`rotate(${Math.floor(sec)*6})`);W.querySelector('.lx24').setAttribute('transform',`rotate(${t/3600%24*15})`)}
 
@@ -621,7 +636,7 @@ $('mNew').onclick=()=>{snd('tick');hasSave()?view('mConfirm'):newGame()};
 $('mNewYes').onclick=()=>{snd('tick');newGame()};$('mNewNo').onclick=()=>view('mMain');
 $('mSet').onclick=()=>{snd('tick');view('mSettings')};
 // ---- tienda de aspecto: se guarda aparte de la partida ----
-const SHOP={m:[{id:'clasico',name:'Clásico',desc:'Reloj de bolsillo de latón'},{id:'lujoso',name:'Lujoso',desc:'Plata con brillantes, correa de eslabones y dos esferas pequeñas: segundero y 24 horas'},{id:'smart',name:'Inteligente',desc:'Caja negra, correa y pantalla luminosa'}],
+const SHOP={m:[{id:'clasico',name:'Clásico',desc:'Reloj de bolsillo de latón'},{id:'lujoso',name:'Lujoso',desc:'Plata con brillantes, correa de eslabones y dos esferas pequeñas: segundero y 24 horas'},{id:'smart',name:'Inteligente',desc:'Digital: pantalla con el día y la hora del juego, caja negra y correa'}],
  h:[{id:'clasicas',name:'Clásicas',desc:'Agujas negras y segundero rojo'},{id:'navidad',name:'Navideñas',desc:'Bastón de caramelo, abeto y estrella'},{id:'primavera',name:'Primaverales',desc:'Tallos, hojas y una flor en el segundero'},{id:'otono',name:'Otoñales',desc:'Ramas con hojas secas, una bellota y hojas caídas'}]};
 let look={own:{clasico:1,clasicas:1},m:'clasico',h:'clasicas'};try{look={...look,...JSON.parse(localStorage.getItem('relojero-tienda')||'{}')}}catch(e){}
 let prev={m:look.m,h:look.h};
@@ -635,7 +650,9 @@ function applyLook(){$('wsvg').setAttribute('class',lookCls(look.m,look.h))}
  q('.snowcapR').innerHTML=`<path d="M58 50Q70 36 100 40Q150 30 200 40Q230 36 242 50Q236 62 224 56Q214 66 204 56Q180 64 160 56Q140 66 120 56Q104 64 92 56Q78 66 70 56Q62 62 58 50Z" fill="#fbfdff" stroke="#cfe3f2" stroke-width="1.2"/><path d="M96 4Q150 -6 204 4L204 12Q150 4 96 12Z" fill="#fbfdff"/>`;
  // copos sobre la esfera
  const flake=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})" stroke="#9cc3e0" stroke-width="1.4" stroke-linecap="round" opacity=".7"><path d="M0-7V7M-6-3.5L6 3.5M-6 3.5L6-3.5M0-7l-2-2M0-7l2-2M0 7l-2 2M0 7l2 2"/></g>`;
- q('.flakes').innerHTML=[[112,130,1],[196,146,.8],[96,214,.9],[204,226,1.1],[150,150,.6],[126,262,.7],[182,270,.6],[230,186,.5],[70,170,.6]].map(f=>flake(...f)).join('');
+ // en el inteligente (digital) los adornos de la pantalla van por fuera de los números
+ const SM=[[96,100,0],[204,100,40],[150,88,-20],[80,272,70],[220,272,-60],[150,292,15],[60,150,-30],[240,150,120],[60,222,90],[240,222,-110]];
+ q('.flakes').innerHTML='<g class="dc-round">'+[[112,130,1],[196,146,.8],[96,214,.9],[204,226,1.1],[150,150,.6],[126,262,.7],[182,270,.6],[230,186,.5],[70,170,.6]].map(f=>flake(...f)).join('')+'</g><g class="dc-rect">'+SM.map(([x,y],k)=>flake(x,y,k%3?.8:1.1)).join('')+'</g>';
  // flores
  const flower=(x,y,s,c)=>`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s})"><path d="M0 0c-9 2-14 9-13 14 7-1 12-6 13-14z" fill="#4fa83a"/>${[0,72,144,216,288].map(a=>`<ellipse rx="3.6" ry="6" cy="-5.5" fill="${c}" transform="rotate(${a})"/>`).join('')}<circle r="3" fill="#ffd34d"/></g>`;
  const cols=['#ffb3d1','#fff','#ffd0e4','#e6c2ff'];
@@ -650,9 +667,10 @@ function applyLook(){$('wsvg').setAttribute('class',lookCls(look.m,look.h))}
  q('[data-o=s]').innerHTML=twig('M150 210L150 80',1.6)+`<g transform="translate(150 74)"><ellipse cy="3" rx="5" ry="6.5" fill="#b8742f" stroke="#6b4226" stroke-width=".8"/><path d="M-6-1Q0-7 6-1Q0 1-6-1Z" fill="#6b4226"/><path d="M0-4v-4" stroke="#5a3a1f" stroke-width="1.4"/></g>`;
  q('.rimleaves').innerHTML=[-160,-125,-95,-60,-25,10,45,80,115,150].map((a,k)=>{const[x,y]=pt(140,a);return leaf(x,y,a+90+(k%2?40:-30),k%3?.75:.95,LC[k%5])}).join('')+`<path d="M18 120Q60 50 150 38Q240 50 282 120" fill="none" stroke="#6b4226" stroke-width="2" opacity=".0"/>`;
  q('.cornerleaves').innerHTML=[[44,76,-40],[256,76,40],[44,296,-140],[256,296,140],[150,48,0],[150,324,180],[20,186,-90]].map((f,k)=>leaf(f[0],f[1],f[2],.9,LC[k%5])).join('');
- q('.fallen').innerHTML=[[112,136,30],[198,140,-50],[94,224,110],[208,230,-20],[164,262,70],[126,268,-80],[236,182,150],[64,176,-130]].map(([x,y,r],k)=>`<g opacity=".55">${leaf(x,y,r,.5,LC[k%5])}</g>`).join('');
+ q('.fallen').innerHTML='<g class="dc-round">'+[[112,136,30],[198,140,-50],[94,224,110],[208,230,-20],[164,262,70],[126,268,-80],[236,182,150],[64,176,-130]].map(([x,y,r],k)=>`<g opacity=".55">${leaf(x,y,r,.5,LC[k%5])}</g>`).join('')+'</g><g class="dc-rect">'+SM.map(([x,y,r],k)=>`<g opacity=".8">${leaf(x,y,r,.55,LC[k%5])}</g>`).join('')+'</g>';
  // pétalos sueltos sobre la esfera
- q('.petals').innerHTML=[[110,140,20],[196,132,-30],[92,226,60],[210,232,10],[160,148,-70],[130,270,40],[234,176,80],[66,180,-10]].map(([x,y,r])=>`<ellipse cx="${x}" cy="${y}" rx="3" ry="5.5" fill="#ffb3d1" opacity=".65" transform="rotate(${r} ${x} ${y})"/>`).join('')})();
+ const petal=([x,y,r])=>`<ellipse cx="${x}" cy="${y}" rx="3" ry="5.5" fill="#ffb3d1" opacity=".75" transform="rotate(${r} ${x} ${y})"/>`;
+ q('.petals').innerHTML='<g class="dc-round">'+[[110,140,20],[196,132,-30],[92,226,60],[210,232,10],[160,148,-70],[130,270,40],[234,176,80],[66,180,-10]].map(petal).join('')+'</g><g class="dc-rect">'+SM.map(([x,y,r],k)=>k%2?petal([x,y,r]):flower(x,y,.55,cols[k%4])).join('')+'</g>'})();
 (function luxDetails(){const W=$('wsvg'),tk=(n,r1,r2)=>Array.from({length:n},(_,i)=>`<line y1="-${r1}" y2="-${i%(n/4)?r2:r2-3}" stroke="#cfd6de" stroke-width="${i%(n/4)?.8:1.4}" transform="rotate(${i*360/n})"/>`).join('');
  W.querySelector('.sTk').innerHTML=tk(12,20,17);W.querySelector('.hTk').innerHTML=tk(8,20,17);
  // eslabones de la correa: tres columnas escalonadas
