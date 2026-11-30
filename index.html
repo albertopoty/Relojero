@@ -433,8 +433,8 @@ const fm=n=>n<1000?(Math.round(n*100)/100).toLocaleString('es-ES'):short(n);
 const X=n=>'×'+fm(n);
 // cada nivel de la Cuerda hace que el avance automático (+1 s) llegue antes
 const CUERDA=[5,3,2,1,.85,.7,.55,.45,.35,.25];
-// el Péndulo acorta la recompensa de oro: de 1 minuto a 1 segundo (nivel 5: 45 s)
-const PEND=[60,57,54,51,48,45,21,10,5,2,1];
+// el Péndulo acorta la recompensa de oro: de 1 minuto a 1 segundo, en curva
+const PEND=[60,48,38,30,23,17,12,8,5,2.5,1];
 const PEND_COST=[8,30,150,1200,7500,19000,48000,120000,300000,750000];
 const goldSec=()=>PEND[st.lv.pendulo]||60;
 const CUERDA_COST=[5,20,100,800,5000,12500,32000,80000,200000,500000]; // precio de cada nivel de la Cuerda
