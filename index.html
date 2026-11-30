@@ -37,8 +37,6 @@ h1{font:700 clamp(28px,5vw,44px)/1.05 Cinzel,serif;margin:0;text-align:center;co
 .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 .stat b{display:block;font-size:22px;color:var(--brass);white-space:nowrap}
 .stat span{font-size:13px;color:var(--soft)}
-.combo{height:10px;background:rgba(0,0,0,.3);border-radius:6px;overflow:hidden}
-.combo i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brass2),#ffd97a);transition:width .15s}
 .hud{display:flex!important;justify-content:center;gap:clamp(20px,6vw,48px);width:fit-content;max-width:100%;margin:18px auto 0!important;padding:10px 26px;background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:999px}
 .hitem{position:relative;display:flex;align-items:center;gap:10px}.hitem svg{width:34px;height:34px;transition:transform .2s}.hitem b{font:700 28px/1 Cinzel,serif;color:#ffe29a;white-space:nowrap;font-variant-numeric:tabular-nums}.hitem.pres b{color:#f3e3ff}
 .hitem.pop svg{transform:scale(1.25) rotate(-12deg)}
@@ -165,11 +163,9 @@ h2{font:700 26px/1.1 Cinzel,serif;color:var(--brass);margin:8px 0 4px}
       <div class="stats">
         <div class="stat"><b id="sClick">+1 s</b><span>por clic</span></div>
         <div class="stat"><b id="sPass">+1 s</b><span id="sPassL">cada 5 s</span></div>
-        <div class="stat"><b id="sCombo">—</b><span id="sComboL">compra el Metrónomo</span></div>
-        <div class="stat"><b id="sTotal">0 s</b><span>para las 24 h</span></div>
+        <div class="stat wide2"><b id="sTotal">0 s</b><span>para las 24 h</span></div>
         <div class="stat wide2"><b id="sGold">+1 oro</b><span id="goldL">por minuto generado</span><div class="gbar" aria-hidden="true"><i id="gbar"></i></div></div>
       </div>
-      <div class="combo" id="comboWrap" aria-hidden="true" hidden><i id="comboBar"></i></div>
       <p class="hint">Solo cuenta un clic cada 0,1 s. El tiempo se mejora con oro y el oro con tiempo. Cada día completo (24 h) te da 1 de prestigio.</p>
     </div>
   </section>
@@ -260,7 +256,6 @@ const UPS=[
  {id:'engranaje',t:1,cur:1,name:'Engranaje doble',icon:'gear',base:80,grow:8,desc:'Multiplica el valor del clic',fx:l=>X(P(l,.25))},
  {id:'pendulo',t:1,cur:1,name:'Péndulo de latón',icon:'pend',base:5,grow:7,need:'cuerda',desc:'Multiplica el avance automático',fx:l=>X(P(l,.25))},
  {id:'escape',t:1,cur:1,name:'Escape rápido',icon:'esc',base:25,grow:6,need:'cuerda',desc:'El avance automático llega antes (de 5 s a 1 s)',fx:l=>'cada '+fm(5-4*T(l)/55)+' s'},
- {id:'arena',t:1,cur:1,name:'Metrónomo',icon:'sand',base:3,grow:5,desc:'Activa el combo: si haces clic seguido, cada clic vale más',fx:l=>l?'combo hasta '+X(1+.2*l+.04*l*l):'sin combo'},
  {id:'crono',t:1,cur:1,name:'Cronógrafo maestro',icon:'crono',base:600,grow:10,desc:'Multiplica todo el tiempo que ganas',fx:l=>X(P(l,.1))},
  // Orfebrería: mejoran el oro y se pagan con segundos (todos los niveles caben en un día)
  {id:'bolsa',name:'Bolsa de cuero',icon:'bag',base:100,grow:2.1,desc:'Más monedas por cada minuto generado',fx:l=>fm(1+T(l))+' oro/min'},
@@ -272,14 +267,15 @@ const UPS=[
  {id:'motor',perm:1,name:'Motor eterno',icon:'pend',base:1,desc:'Multiplica el avance automático para siempre',fx:l=>X(P(l,.2))},
  {id:'oroP',perm:1,name:'Oro viejo',icon:'coin',base:1,desc:'Multiplica el oro para siempre',fx:l=>X(P(l,.15))},
  {id:'herencia',perm:1,name:'Herencia',icon:'bag',base:1,desc:'Cada reloj nuevo empieza con oro',fx:l=>fm(3*T(l))+' oro al empezar'},
- {id:'cuerdaP',perm:1,name:'Cuerda de serie',icon:'key',base:1,desc:'Cada reloj nuevo trae la Cuerda automática a este nivel',fx:l=>'Cuerda nv '+l},
- {id:'metroP',perm:1,name:'Metrónomo de serie',icon:'sand',base:2,desc:'Cada reloj nuevo trae el Metrónomo a este nivel',fx:l=>'Metrónomo nv '+l}
+ {id:'cuerdaP',perm:1,name:'Cuerda de serie',icon:'key',base:1,desc:'Cada reloj nuevo trae la Cuerda automática a este nivel',fx:l=>'Cuerda nv '+l}
 ];
 for(const u of UPS)u.max=10;
 const L=u=>u.perm?st.perm:st.lv;
 const fresh=()=>({s:0,total:0,clicks:0,gold:0,gtotal:0,mAcc:0,fixed:false,inShop:false,p:0,done:false,pp:0,lv:Object.fromEntries(UPS.filter(u=>!u.perm).map(u=>[u.id,0])),perm:Object.fromEntries(UPS.filter(u=>u.perm).map(u=>[u.id,0]))});
 let st=fresh();
 try{const raw=localStorage.getItem('relojero-v6');if(raw){const o=JSON.parse(raw);st={...fresh(),...o,lv:{...fresh().lv,...(o.lv||{})},perm:{...fresh().perm,...(o.perm||{})}};if(o.fixed==null)st.fixed=Object.values(st.lv).some(v=>v>0)}}catch(e){}
+// el Metrónomo ya no existe: se devuelve el prestigio gastado en su versión permanente
+if(st.perm.metroP){st.pp+=2*T(st.perm.metroP)}delete st.perm.metroP;delete st.lv.arena;
 const DAY=86400;
 // cada reloj empieza roto; el nombre al repararlo depende de cuántos días llevas
 const TIERS=[['Reloj reparado','reparado'],['Reloj de plata','plata'],['Reloj de oro','oro'],['Reloj de maestro','maestro']];
@@ -288,7 +284,7 @@ const tier=p=>p===st.p&&!st.fixed?['Reloj roto','roto']:tierOf(p);
 const broken=()=>!st.fixed;
 const FIX=5,FAIL=.15;
 
-let combo=1,lastClick=0,acc=0,last=performance.now(),paused=true;
+let lastClick=0,acc=0,last=performance.now(),paused=true;
 let cfg={sound:true,vol:.5,floats:true,motion:true};
 try{const c=JSON.parse(localStorage.getItem('relojero-ajustes')||'{}');cfg={...cfg,...c}}catch(e){}
 // sonidos sintetizados (sin archivos)
@@ -298,9 +294,6 @@ function snd(kind){if(!cfg.sound||cfg.vol<=0)return;try{actx=actx||new (window.A
  let t=actx.currentTime;for(const [f,d,type,g] of S){const o=actx.createOscillator(),a=actx.createGain();o.type=type;o.frequency.value=f;a.gain.setValueAtTime(g*cfg.vol,t);a.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(a).connect(actx.destination);o.start(t);o.stop(t+d+.02);t+=d*.8}}catch(e){}}
 
 const glob=()=>P(st.lv.crono,.1);
-const comboMax=()=>{const a=st.lv.arena;return a?1+.2*a+.04*a*a:1};
-const hasCombo=()=>st.lv.arena>0;
-const comboPct=()=>hasCombo()?(combo-1)/(comboMax()-1)*100:0;
 const clickVal=()=>(1+T(st.lv.muelle))*P(st.lv.engranaje,.25)*P(st.perm.manos,.2)*glob();
 const auto=()=>st.lv.cuerda>0;
 const passVal=()=>auto()?T(st.lv.cuerda)*P(st.lv.pendulo,.25)*P(st.perm.motor,.2)*glob():0;
@@ -309,7 +302,12 @@ const goldPerMin=()=>(1+T(st.lv.bolsa))*P(st.lv.balanza,.1)*P(st.lv.cofre,.2)*P(
 const luck=()=>.01*T(st.lv.trebol);
 const bal=u=>u.perm?st.pp:u.cur?st.gold:st.s;
 const price=u=>u.perm?cost(u)+' de prestigio':u.cur?short(cost(u))+' oro':dur(cost(u));
-const cost=u=>u.perm?u.base*(L(u)[u.id]+1):Math.floor(u.base*u.grow**L(u)[u.id]);
+// precios: el nivel 1 cuesta lo mismo que antes, pero cada salto es mayor que el anterior
+const ACC=1.35,TOPS=85000,PW=1.7;
+const cost=u=>{const l=L(u)[u.id];
+ if(u.perm)return Math.round(u.base*1.6**l);                       // prestigio: 1, 2, 3, 4, 7, 10, 17…
+ if(u.cur)return Math.floor(u.base*u.grow**l*ACC**(l*(l-1)/2));  // oro: cada salto es ×1,35 mayor que el anterior
+ return Math.floor(u.base*(TOPS/u.base)**((l/9)**PW))};             // segundos: el último nivel siempre cabe en un día
 
 const short=n=>{n=Math.floor(n);if(n<1e4)return n.toLocaleString('es-ES');const k=['','k','M','B','T','Qa'];let i=0;while(n>=1000&&i<k.length-1){n/=1000;i++}return n.toFixed(n<10?2:1).replace('.',',')+k[i]};
 const p2=n=>String(n).padStart(2,'0');
@@ -360,13 +358,9 @@ function render(){
  $('ppBig').textContent=st.pp;$('presBox').setAttribute('aria-label',st.pp+' de prestigio');
  $('pts').textContent=st.pp;
  $('crack').style.opacity=broken()?1:0;
- $('sClick').textContent='+'+short(clickVal()*combo)+' s';
+ $('sClick').textContent='+'+short(clickVal())+' s';
  $('sPass').textContent=auto()?'+'+short(passVal())+' s':'Parado';
  $('sPassL').textContent=auto()?'cada '+String(interval()).replace('.',',')+' s':'compra la Cuerda automática';
- $('sCombo').textContent=hasCombo()?'×'+combo.toFixed(1).replace('.',','):'—';
- $('sComboL').textContent=hasCombo()?'combo (máx. ×'+String(comboMax()).replace('.',',')+')':'compra el Metrónomo';
- $('comboWrap').hidden=!hasCombo();
- $('comboBar').style.width=comboPct()+'%';
  $('sTotal').textContent=st.s>=DAY?'¡Listo!':(st.s/DAY*100).toFixed(1).replace('.',',')+' %';
  $('gold').textContent=short(st.gold);$('goldBox').setAttribute('aria-label',short(st.gold)+' de oro');
  $('sGold').textContent='+'+short(goldPerMin())+' oro';
@@ -378,8 +372,7 @@ const COOL=100; // anti-autoclic: como mucho un clic cada 0,1 s reales
 function click(x,y){
  const now=performance.now();
  if(now-lastClick<COOL){const w=$('watch');w.classList.remove('cool');void w.offsetWidth;w.classList.add('cool');return}
- combo=now-lastClick<650?Math.min(comboMax(),combo+.1):Math.max(1,combo);
- if(st.done)return;lastClick=now;const v=clickVal()*combo,ok=advance(v);st.clicks++;
+ if(st.done)return;lastClick=now;const v=clickVal(),ok=advance(v);st.clicks++;
  const w=$('watch');snd(ok?'tick':'fail');floatAt(w,ok?'+'+short(v)+' s':'−1 s ¡falla!',!ok,x,y);
  w.classList.add('hit');setTimeout(()=>w.classList.remove('hit'),80);
  render()}
@@ -387,7 +380,7 @@ function click(x,y){
 $('watch').addEventListener('pointerdown',e=>{const r=e.currentTarget.getBoundingClientRect();click(e.clientX-r.left,e.clientY-r.top)});
 $('watch').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();click()}});
 const buy=e=>{const b=e.target.closest('.up');if(!b||b.disabled||st.done)return;if(UPS.find(x=>x.id===b.dataset.id).perm&&!st.inShop)return;const u=UPS.find(x=>x.id===b.dataset.id),c=cost(u);
- if(bal(u)<c)return;if(u.perm)st.pp-=c;else if(u.cur)st.gold-=c;else st.s-=c;L(u)[u.id]++;if(u.id==='cuerda'||u.id==='cuerdaP')acc=0;if(combo>comboMax())combo=comboMax();renderShop();render();save()};
+ if(bal(u)<c)return;if(u.perm)st.pp-=c;else if(u.cur)st.gold-=c;else st.s-=c;L(u)[u.id]++;if(u.id==='cuerda'||u.id==='cuerdaP')acc=0;renderShop();render();save()};
 $('shop').addEventListener('click',buy);$('gshop').addEventListener('click',buy);$('pshop').addEventListener('click',buy);
 
 function showPrest(){const nx=tier(st.p+1)[0];
@@ -399,9 +392,9 @@ $('fixBtn').onclick=()=>{if(st.fixed||st.gold<FIX||st.done)return;st.gold-=FIX;s
  const w=$('watch');floatAt(w,'¡Reparado!',false);renderShop();render();save()};
 // ventana intermedia: tras el prestigio se eligen las mejoras permanentes y luego empieza el siguiente reloj
 $('pgo').onclick=()=>{const keep={p:st.p+1,pp:st.pp+1,perm:st.perm};st=fresh();Object.assign(st,keep);st.inShop=true;
- combo=1;acc=0;$('prest').classList.remove('on');save();openPerm()};
+ acc=0;$('prest').classList.remove('on');save();openPerm()};
 function openPerm(){paused=true;renderShop();render();$('permWin').classList.add('on');$('permWin').querySelector('.mbox').scrollTop=0;setTimeout(()=>$('permGo').focus(),50)}
-$('permGo').onclick=()=>{st.inShop=false;st.lv.cuerda=st.perm.cuerdaP;st.lv.arena=st.perm.metroP;st.gold=3*T(st.perm.herencia);
+$('permGo').onclick=()=>{st.inShop=false;st.lv.cuerda=st.perm.cuerdaP;st.gold=3*T(st.perm.herencia);
  $('permWin').classList.remove('on');paused=false;last=performance.now();save();renderShop();render()};
 
 function save(){try{localStorage.setItem('relojero-v6',JSON.stringify(st))}catch(e){$('saved').textContent='Este navegador no permite guardar la partida'}}
@@ -411,9 +404,8 @@ const CIRC=766.5;
 function loop(now){
  const dt=Math.min(1,(now-last)/1000);last=now;if(paused){requestAnimationFrame(loop);return}acc+=dt;
  let ticked=false;if(!auto())acc=0;else while(acc>=interval()&&!st.done){acc-=interval();if(!advance(passVal())){snd('fail');floatAt($('watch'),'−1 s ¡falla!',true)}else snd('soft');ticked=true}
- if(now-lastClick>1000&&combo>1)combo=Math.max(1,combo-dt*1.2);
  $('ring').setAttribute('stroke-dashoffset',CIRC*(1-acc/interval()));
- if(ticked||combo>1)render();else $('comboBar').style.width=comboPct()+'%';
+ if(ticked)render();
  requestAnimationFrame(loop)}
 if(st.s>=DAY){st.s=DAY;st.done=true}
 renderShop();render();
@@ -444,7 +436,7 @@ function openMenu(){paused=true;save();const c=$('mCont');c.disabled=!hasSave();
  c.classList.toggle('big',hasSave());$('mNew').classList.toggle('big',!hasSave());
  $('menu').classList.add('on');view('mMain')}
 function closeMenu(){$('menu').classList.remove('on');paused=false;last=performance.now();renderShop();render();if(st.inShop)openPerm();else if(st.done)showPrest()}
-function newGame(){st=fresh();combo=1;acc=0;lastClick=0;$('prest').classList.remove('on');save();closeMenu()}
+function newGame(){st=fresh();acc=0;lastClick=0;$('prest').classList.remove('on');save();closeMenu()}
 $('mCont').onclick=()=>{snd('tick');closeMenu()};
 $('mNew').onclick=()=>{snd('tick');hasSave()?view('mConfirm'):newGame()};
 $('mNewYes').onclick=()=>{snd('tick');newGame()};$('mNewNo').onclick=()=>view('mMain');
