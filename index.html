@@ -105,6 +105,12 @@ h1{font:700 clamp(28px,5vw,44px)/1.05 Cinzel,serif;margin:0;text-align:center;co
 .wsvg.m-smart .dT{fill:#e8fbff}.wsvg.m-smart .dS,.wsvg.m-smart .dD{fill:#5ee0ff}
 .wsvg.m-smart.h-navidad .dT{fill:#ff6b6b}.wsvg.m-smart.h-navidad .dS,.wsvg.m-smart.h-navidad .dD,.wsvg.m-smart.h-navidad .sd{fill:#7ddc95}.wsvg.m-smart.h-navidad .rg,.wsvg.m-smart.h-navidad .rg0{stroke:#7ddc95}
 .wsvg.m-smart.h-primavera .dT{fill:#ffb3d1}.wsvg.m-smart.h-primavera .dS,.wsvg.m-smart.h-primavera .dD,.wsvg.m-smart.h-primavera .sd{fill:#9be07a}.wsvg.m-smart.h-primavera .rg,.wsvg.m-smart.h-primavera .rg0{stroke:#9be07a}
+.wsvg.h-pascua .dc-pascua,.wsvg.h-pascua .hv-pascua{display:inline}
+.wsvg.m-smart.h-pascua .dT{fill:#c9a7ff}.wsvg.m-smart.h-pascua .dS,.wsvg.m-smart.h-pascua .dD,.wsvg.m-smart.h-pascua .sd{fill:#ffe27a}.wsvg.m-smart.h-pascua .rg,.wsvg.m-smart.h-pascua .rg0{stroke:#ffe27a}
+.wsvg.h-verano .dc-verano,.wsvg.h-verano .hv-verano{display:inline}
+.wsvg.m-smart.h-verano .dT{fill:#ffd34d}.wsvg.m-smart.h-verano .dS,.wsvg.m-smart.h-verano .dD,.wsvg.m-smart.h-verano .sd{fill:#4fd1e8}.wsvg.m-smart.h-verano .rg,.wsvg.m-smart.h-verano .rg0{stroke:#4fd1e8}
+.wsvg.h-halloween .dc-halloween,.wsvg.h-halloween .hv-halloween{display:inline}
+.wsvg.m-smart.h-halloween .dT{fill:#ff8c1a}.wsvg.m-smart.h-halloween .dS,.wsvg.m-smart.h-halloween .dD,.wsvg.m-smart.h-halloween .sd{fill:#b46cff}.wsvg.m-smart.h-halloween .rg,.wsvg.m-smart.h-halloween .rg0{stroke:#b46cff}
 .wsvg.m-smart.h-otono .dT{fill:#ffa64d}.wsvg.m-smart.h-otono .dS,.wsvg.m-smart.h-otono .dD,.wsvg.m-smart.h-otono .sd{fill:#e0a526}.wsvg.m-smart.h-otono .rg,.wsvg.m-smart.h-otono .rg0{stroke:#e0a526}
 .wsvg.m-smart .rg,.wsvg.m-smart .rg0{stroke:#5ee0ff}.wsvg.m-smart .hub{fill:#5ee0ff;stroke:#0a0c0f}
 .wsvg.m-lujoso .hv-clasicas path,.wsvg.m-smart .hv-clasicas path{fill:#f4ead2}.wsvg.m-smart .hv-clasicas line,.wsvg.m-smart .hv-clasicas circle{stroke:#ff5a7a;fill:#ff5a7a}
@@ -220,10 +226,16 @@ h2{font:700 26px/1.1 Cinzel,serif;color:var(--brass);margin:8px 0 4px}
         <g class="dc dc-navidad"><g class="dc-round snowcap"></g><g class="dc-rect snowcapR"></g></g>
         <g class="dc dc-primavera"><g class="dc-round rimflowers"></g><g class="dc-rect cornerflowers"></g></g>
         <g class="dc dc-otono"><g class="dc-round rimleaves"></g><g class="dc-rect cornerleaves"></g></g>
+        <g class="dc dc-pascua"><g class="dc-round" data-x="pascua-rim"></g><g class="dc-rect" data-x="pascua-cor"></g></g>
+        <g class="dc dc-verano"><g class="dc-round" data-x="verano-rim"></g><g class="dc-rect" data-x="verano-cor"></g></g>
+        <g class="dc dc-halloween"><g class="dc-round" data-x="halloween-rim"></g><g class="dc-rect" data-x="halloween-cor"></g></g>
         <circle class="dial" cx="150" cy="186" r="128" fill="url(#gDial)"/>
         <g class="dc dc-navidad flakes"></g>
         <g class="dc dc-primavera petals"></g>
         <g class="dc dc-otono fallen"></g>
+        <g class="dc dc-pascua"><g class="dc-round" data-x="pascua-dial"></g><g class="dc-rect" data-x="pascua-scr"></g></g>
+        <g class="dc dc-verano"><g class="dc-round" data-x="verano-dial"></g><g class="dc-rect" data-x="verano-scr"></g></g>
+        <g class="dc dc-halloween"><g class="dc-round" data-x="halloween-dial"></g><g class="dc-rect" data-x="halloween-scr"></g></g>
         <!-- anillo de progreso del tic pasivo -->
         <circle class="rg0" cx="150" cy="186" r="122" fill="none" stroke="#6b1f2b" stroke-opacity=".12" stroke-width="5"/>
         <circle id="ring" class="rg" cx="150" cy="186" r="122" fill="none" stroke="#6b1f2b" stroke-width="5" stroke-linecap="round" transform="rotate(-90 150 186)" stroke-dasharray="766.5" stroke-dashoffset="766.5"/>
@@ -248,18 +260,27 @@ h2{font:700 26px/1.1 Cinzel,serif;color:var(--brass);margin:8px 0 4px}
           <g class="hv hv-clasicas"><path d="M146 186 L148 118 L150 110 L152 118 L154 186 Z" fill="#2b1a12"/></g>
           <g class="hv hv-navidad"><path d="M145 190 L145 124 Q145 108 157 108 Q166 108 166 118" fill="none" stroke="#8a0f1a" stroke-width="10" stroke-linecap="round"/><path d="M145 190 L145 124 Q145 108 157 108 Q166 108 166 118" fill="none" stroke="url(#pCane)" stroke-width="7" stroke-linecap="round"/></g>
           <g class="hv hv-otono" data-o="h"></g>
+          <g class="hv hv-pascua" data-x="pascua-h"></g>
+          <g class="hv hv-verano" data-x="verano-h"></g>
+          <g class="hv hv-halloween" data-x="halloween-h"></g>
           <g class="hv hv-primavera"><path d="M150 188 L150 122" stroke="#3f8f3a" stroke-width="4" stroke-linecap="round"/><path d="M150 132c-14-4-20-16-18-26 12 2 20 12 18 26z" fill="#6cc04a"/><path d="M150 150c12-4 18-14 16-22-10 2-17 10-16 22z" fill="#4fa83a"/></g>
         </g>
         <g id="hM" class="hM">
           <g class="hv hv-clasicas"><path d="M147.5 186 L149 82 L150 74 L151 82 L152.5 186 Z" fill="#2b1a12"/></g>
           <g class="hv hv-navidad"><path d="M148 188 L148 96 L152 96 L152 188 Z" fill="#7a4a26"/><path d="M150 72 L162 98 L156 98 L166 116 L134 116 L144 98 L138 98 Z" fill="#1f7a3a" stroke="#0f4d22" stroke-width="1.5"/><path d="M150 62l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#ffd34d"/><circle cx="144" cy="108" r="2.2" fill="#d0202e"/><circle cx="157" cy="104" r="2.2" fill="#ffd34d"/></g>
           <g class="hv hv-otono" data-o="m"></g>
+          <g class="hv hv-pascua" data-x="pascua-m"></g>
+          <g class="hv hv-verano" data-x="verano-m"></g>
+          <g class="hv hv-halloween" data-x="halloween-m"></g>
           <g class="hv hv-primavera"><path d="M150 188 L150 84" stroke="#3f8f3a" stroke-width="3" stroke-linecap="round"/><path d="M150 100c-12-6-16-18-12-26 10 4 15 14 12 26z" fill="#7ad15a"/><path d="M150 128c10-6 14-16 10-22-8 3-12 12-10 22z" fill="#4fa83a"/><path d="M150 84c10-6 12-14 8-20-8 2-10 10-8 20z" fill="#9be07a"/></g>
         </g>
         <g id="hS" class="hS">
           <g class="hv hv-clasicas"><line x1="150" y1="210" x2="150" y2="70" stroke="#a3202f" stroke-width="2"/><circle cx="150" cy="210" r="5" fill="#a3202f"/></g>
           <g class="hv hv-navidad"><line x1="150" y1="210" x2="150" y2="76" stroke="#d0202e" stroke-width="2"/><path d="M150 210c-8-2-12 4-14 8 6 0 10-2 14-8zM150 210c8-2 12 4 14 8-6 0-10-2-14-8z" fill="#1f7a3a"/><circle cx="148" cy="212" r="2.6" fill="#d0202e"/><circle cx="153" cy="213" r="2.6" fill="#d0202e"/><path d="M150 64l2.4 5 5.6.8-4 4 1 5.6-5-2.6-5 2.6 1-5.6-4-4 5.6-.8z" fill="#ffd34d"/></g>
           <g class="hv hv-otono" data-o="s"></g>
+          <g class="hv hv-pascua" data-x="pascua-s"></g>
+          <g class="hv hv-verano" data-x="verano-s"></g>
+          <g class="hv hv-halloween" data-x="halloween-s"></g>
           <g class="hv hv-primavera"><line x1="150" y1="206" x2="150" y2="80" stroke="#e46aa0" stroke-width="2"/><g transform="translate(150 74)"><circle r="5" cy="-6" fill="#ffb3d1"/><circle r="5" cx="5.7" cy="-1.9" fill="#ffb3d1"/><circle r="5" cx="3.5" cy="4.9" fill="#ffb3d1"/><circle r="5" cx="-3.5" cy="4.9" fill="#ffb3d1"/><circle r="5" cx="-5.7" cy="-1.9" fill="#ffb3d1"/><circle r="3.2" fill="#ffd34d"/></g><circle cx="150" cy="206" r="4" fill="#e46aa0"/></g>
         </g>
         <circle class="hub" cx="150" cy="186" r="7" fill="url(#gBrass)" stroke="#2b1a12" stroke-width="1.5"/>
@@ -637,7 +658,7 @@ $('mNewYes').onclick=()=>{snd('tick');newGame()};$('mNewNo').onclick=()=>view('m
 $('mSet').onclick=()=>{snd('tick');view('mSettings')};
 // ---- tienda de aspecto: se guarda aparte de la partida ----
 const SHOP={m:[{id:'clasico',name:'Clásico',desc:'Reloj de bolsillo de latón'},{id:'lujoso',name:'Lujoso',desc:'Plata con brillantes, correa de eslabones y dos esferas pequeñas: segundero y 24 horas'},{id:'smart',name:'Inteligente',desc:'Digital: pantalla con el día y la hora del juego, caja negra y correa'}],
- h:[{id:'clasicas',name:'Clásicas',desc:'Agujas negras y segundero rojo'},{id:'navidad',name:'Navideñas',desc:'Bastón de caramelo, abeto y estrella'},{id:'primavera',name:'Primaverales',desc:'Tallos, hojas y una flor en el segundero'},{id:'otono',name:'Otoñales',desc:'Ramas con hojas secas, una bellota y hojas caídas'}]};
+ h:[{id:'clasicas',name:'Clásicas',desc:'Agujas negras y segundero rojo'},{id:'navidad',name:'Navideñas',desc:'Bastón de caramelo, abeto y estrella'},{id:'primavera',name:'Primaverales',desc:'Tallos, hojas y una flor en el segundero'},{id:'otono',name:'Otoñales',desc:'Ramas con hojas secas, una bellota y hojas caídas'},{id:'pascua',name:'Pascua',desc:'Colores pastel, huevos pintados y un pollito'},{id:'verano',name:'Verano',desc:'Sol, palmera, pelota de playa, estrellas de mar y conchas'},{id:'halloween',name:'Halloween',desc:'Calabaza, murciélago, fantasma y telaraña'}]};
 let look={own:{clasico:1,clasicas:1},m:'clasico',h:'clasicas'};try{look={...look,...JSON.parse(localStorage.getItem('relojero-tienda')||'{}')}}catch(e){}
 let prev={m:look.m,h:look.h};
 const lookCls=(m,h)=>'wsvg m-'+m+' h-'+h;
@@ -668,6 +689,45 @@ function applyLook(){$('wsvg').setAttribute('class',lookCls(look.m,look.h))}
  q('.rimleaves').innerHTML=[-160,-125,-95,-60,-25,10,45,80,115,150].map((a,k)=>{const[x,y]=pt(140,a);return leaf(x,y,a+90+(k%2?40:-30),k%3?.75:.95,LC[k%5])}).join('')+`<path d="M18 120Q60 50 150 38Q240 50 282 120" fill="none" stroke="#6b4226" stroke-width="2" opacity=".0"/>`;
  q('.cornerleaves').innerHTML=[[44,76,-40],[256,76,40],[44,296,-140],[256,296,140],[150,48,0],[150,324,180],[20,186,-90]].map((f,k)=>leaf(f[0],f[1],f[2],.9,LC[k%5])).join('');
  q('.fallen').innerHTML='<g class="dc-round">'+[[112,136,30],[198,140,-50],[94,224,110],[208,230,-20],[164,262,70],[126,268,-80],[236,182,150],[64,176,-130]].map(([x,y,r],k)=>`<g opacity=".55">${leaf(x,y,r,.5,LC[k%5])}</g>`).join('')+'</g><g class="dc-rect">'+SM.map(([x,y,r],k)=>`<g opacity=".8">${leaf(x,y,r,.55,LC[k%5])}</g>`).join('')+'</g>';
+ // ---- pascua, verano y halloween ----
+ const X=s=>q(`[data-x="${s}"]`),G=(x,y,r,s,inner)=>`<g transform="translate(${(+x).toFixed(1)} ${(+y).toFixed(1)}) rotate(${r}) scale(${s})">${inner}</g>`;
+ const rod=(len,w,fill,st)=>`<path d="M${150-w} 188 L${150-w/2} ${186-len} L150 ${178-len} L${150+w/2} ${186-len} L${150+w} 188Z" fill="${fill}" stroke="${st}" stroke-width="1"/>`;
+ const egg=(c,c2)=>`<path d="M0-10C6-10 9 2 9 5 9 11 5 14 0 14S-9 11-9 5C-9 2-6-10 0-10Z" fill="${c}" stroke="#fff" stroke-width=".8"/><path d="M-8.6 2l2.9-3 2.9 3 2.8-3 2.9 3 2.9-3 2.9 3" fill="none" stroke="${c2}" stroke-width="1.6"/><circle cx="-3" cy="8" r="1.3" fill="${c2}"/><circle cx="3" cy="8" r="1.3" fill="${c2}"/><circle cy="-5" r="1.3" fill="${c2}"/>`;
+ const chick=`<circle r="6.5" fill="#ffd84d" stroke="#e0a526" stroke-width=".8"/><path d="M5.5 0l4 1.5-4 1.5z" fill="#ff8c1a"/><circle cx="2.5" cy="-1.8" r="1.1" fill="#2b1a12"/><path d="M-6.5-1q-3-3-1-6" stroke="#ffd84d" stroke-width="2" fill="none"/>`;
+ const EG=[['#c9a7ff','#fff3a6'],['#9be0c4','#ff9cc8'],['#ffb3d1','#8fd6f0'],['#ffe27a','#b98be8'],['#8fd6f0','#ffb3a6']];
+ X('pascua-h').innerHTML=rod(70,4,'#c9a7ff','#8a6fc4')+G(150,112,0,.7,egg(...EG[1]));
+ X('pascua-m').innerHTML=rod(104,3,'#9be0c4','#4fa88a')+G(150,78,0,.6,egg(...EG[2]));
+ X('pascua-s').innerHTML=`<line x1="150" y1="208" x2="150" y2="80" stroke="#ff9cc8" stroke-width="2"/>`+G(150,72,-90,1,chick);
+ const sun=`<g stroke="#ffb31a" stroke-width="2" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a=>`<line y1="-9" y2="-13" transform="rotate(${a})"/>`).join('')}</g><circle r="7" fill="#ffd34d" stroke="#ffb31a"/>`;
+ const palm=`<path d="M0 0C-1 6 1 10 0 16" stroke="#8a5a33" stroke-width="3" fill="none"/>${[-70,-30,20,60,105].map(a=>`<path d="M0 0q8-3 15 4q-8-1-15-4z" fill="#3fa34d" stroke="#25702f" stroke-width=".6" transform="rotate(${a})"/>`).join('')}<circle cx="-1.5" cy="2" r="2" fill="#7a4a26"/><circle cx="1.5" cy="2.5" r="2" fill="#7a4a26"/>`;
+ const ball=`<circle r="7" fill="#fff"/><path d="M0 0L0-7A7 7 0 0 1 6.1 3.5Z" fill="#e63946"/><path d="M0 0L6.1 3.5A7 7 0 0 1-6.1 3.5Z" fill="#2a9df4"/><path d="M0 0L-6.1 3.5A7 7 0 0 1 0-7Z" fill="#ffd34d"/><circle r="7" fill="none" stroke="#555" stroke-width=".6"/><circle r="1.6" fill="#fff"/>`;
+ const star=`<path d="M0-9L2.6-3 9-2.8 4-1 5.6 6 0 2.6-5.6 6-4-1-9-2.8-2.6-3Z" fill="#ff8a5c" stroke="#d9623a" stroke-width=".8" stroke-linejoin="round"/><circle r="1" fill="#ffd0b8"/>`;
+ const shell=`<path d="M0 6L-8-3Q0-11 8-3Z" fill="#ffc2b0" stroke="#e08a76" stroke-width=".8"/><path d="M0 6L-4-6M0 6V-7M0 6L4-6" stroke="#e08a76" stroke-width=".7"/>`;
+ X('verano-h').innerHTML=rod(70,4,'#f08a24','#b85c10')+G(150,112,0,.85,sun);
+ X('verano-m').innerHTML=`<path d="M150 192C153 160 146 124 150 92" stroke="#5a3a1f" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M150 192C153 160 146 124 150 92" stroke="#a8743f" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="4 3"/>`+G(150,90,0,1,palm);
+ X('verano-s').innerHTML=`<line x1="150" y1="208" x2="150" y2="80" stroke="#2aa8c4" stroke-width="2"/>`+G(150,74,0,.9,ball);
+ const pumpkin=`<ellipse cx="-5" rx="6" ry="7.5" fill="#e8741a"/><ellipse cx="5" rx="6" ry="7.5" fill="#e8741a"/><ellipse rx="6" ry="8" fill="#ff8c1a" stroke="#c45a0e" stroke-width=".7"/><path d="M0-7q1-4 4-5" stroke="#3f8f3a" stroke-width="2" fill="none"/><path d="M-5-1l2-2 2 2zM1-1l2-2 2 2zM-5 3q5 4 10 0q-2 1-5 1-3 0-5-1z" fill="#3b1a05"/>`;
+ const bat=`<path d="M0 2C-3-1-8-2-13 0c3 1 3 3 2 5 2-1 4 0 5 2 1-3 3-4 6-4s5 1 6 4c1-2 3-3 5-2-1-2-1-4 2-5-5-2-10-1-13 2z" fill="#2b1a3a" stroke="#b46cff" stroke-width=".9"/><ellipse cy="0" rx="2.6" ry="3.2" fill="#2b1a3a"/><path d="M-2-2.5l-.8-2.5 1.8 1.2M2-2.5l.8-2.5-1.8 1.2" fill="#2b1a3a" stroke="#2b1a3a"/><circle cx="-1" cy="-.5" r=".6" fill="#ffd34d"/><circle cx="1" cy="-.5" r=".6" fill="#ffd34d"/>`;
+ const ghost=`<path d="M-6 7V-2a6 6 0 0 1 12 0v9l-2-2-2 2-2-2-2 2-2-2z" fill="#f4f1ff" stroke="#b9b2d6" stroke-width=".6"/><circle cx="-2" cy="-1.5" r="1.2" fill="#2b1a3a"/><circle cx="2" cy="-1.5" r="1.2" fill="#2b1a3a"/><ellipse cy="2.5" rx="1.2" ry="1.6" fill="#2b1a3a"/>`;
+ const web=`<g stroke="#8f84b8" stroke-width=".8" fill="none" opacity=".75">${[0,30,60,90].map(a=>`<line x2="${(34*Math.cos(R(a))).toFixed(1)}" y2="${(34*Math.sin(R(a))).toFixed(1)}"/>`).join('')}${[10,19,28].map(r=>`<path d="${[0,30,60,90].map((a,k)=>(k?'Q'+((r-3)*Math.cos(R(a-15))).toFixed(1)+' '+((r-3)*Math.sin(R(a-15))).toFixed(1)+' ':'M')+(r*Math.cos(R(a))).toFixed(1)+' '+(r*Math.sin(R(a))).toFixed(1)).join(' ')}"/>`).join('')}</g>`;
+ X('halloween-h').innerHTML=rod(70,4,'#ff7a1a','#2b1a12')+G(150,112,0,.75,pumpkin);
+ X('halloween-m').innerHTML=rod(102,3,'#6b3fa0','#2b1a3a')+G(150,80,0,.85,bat);
+ X('halloween-s').innerHTML=`<line x1="150" y1="208" x2="150" y2="80" stroke="#7ee0a1" stroke-width="2"/>`+G(150,72,0,1,ghost);
+ // adornos en el borde (redondos) y en las esquinas (inteligente)
+ const RIM=[-160,-125,-95,-60,-25,10,45,80,115,150],COR=[[40,74],[260,74],[40,298],[260,298],[150,46],[150,326],[20,186]];
+ const rim=(fn)=>RIM.map((a,k)=>{const[x,y]=pt(140,a);return fn(x,y,a,k)}).join('');
+ X('pascua-rim').innerHTML=rim((x,y,a,k)=>G(x,y,a+(k%2?20:-20),k%3?.75:.9,egg(...EG[k%5])));
+ X('pascua-cor').innerHTML=COR.map(([x,y],k)=>G(x,y,k%2?18:-18,.75,egg(...EG[k%5]))).join('');
+ X('pascua-dial').innerHTML=[[112,136],[198,140],[94,224],[208,230],[126,268],[236,182],[64,176]].map(([x,y],k)=>G(x,y,k*40,.4,egg(...EG[k%5]))).join('')+G(176,262,0,.8,chick);
+ X('pascua-scr').innerHTML=SM.map(([x,y,r],k)=>G(x,y,r/3,.42,egg(...EG[k%5]))).join('');
+ X('verano-rim').innerHTML=rim((x,y,a,k)=>k%3===0?G(x,y,a,.8,star):k%3===1?G(x,y,a,.75,shell):G(x,y,a,1,`<path d="M-9 0q4.5-5 9 0t9 0" stroke="#4fd1e8" stroke-width="2.4" fill="none" stroke-linecap="round"/>`));
+ X('verano-cor').innerHTML=COR.map(([x,y],k)=>G(x,y,k*25,.85,[star,shell,sun][k%3])).join('');
+ X('verano-dial').innerHTML=`<g opacity=".55">`+[[112,136],[198,140],[94,224],[208,230],[126,268],[236,182],[64,176],[164,262]].map(([x,y],k)=>G(x,y,k*30,.5,[star,shell,`<path d="M-9 0q4.5-5 9 0t9 0" stroke="#2aa8c4" stroke-width="2.4" fill="none"/>`][k%3])).join('')+`</g>`;
+ X('verano-scr').innerHTML=SM.map(([x,y,r],k)=>G(x,y,r,.6,[star,shell,sun][k%3])).join('');
+ X('halloween-rim').innerHTML=rim((x,y,a,k)=>k%2?G(x,y,a+180,.8,bat):G(x,y,0,.8,pumpkin));
+ X('halloween-cor').innerHTML=COR.map(([x,y],k)=>k%2?G(x,y,0,.9,bat):G(x,y,0,.9,pumpkin)).join('');
+ X('halloween-dial').innerHTML=G(224,112,0,1.25,web)+`<line x1="246" y1="128" x2="246" y2="146" stroke="#8f84b8" stroke-width=".6"/><circle cx="246" cy="149" r="3" fill="#2b1a3a" stroke="#b46cff" stroke-width=".6"/>`+[[104,140],[94,226],[206,234],[130,268]].map(([x,y],k)=>G(x,y,k*20-20,.5,k%2?ghost:bat)).join('');
+ X('halloween-scr').innerHTML=SM.map(([x,y],k)=>G(x,y,0,.6,[bat,ghost,pumpkin][k%3])).join('');
  // pétalos sueltos sobre la esfera
  const petal=([x,y,r])=>`<ellipse cx="${x}" cy="${y}" rx="3" ry="5.5" fill="#ffb3d1" opacity=".75" transform="rotate(${r} ${x} ${y})"/>`;
  q('.petals').innerHTML='<g class="dc-round">'+[[110,140,20],[196,132,-30],[92,226,60],[210,232,10],[160,148,-70],[130,270,40],[234,176,80],[66,180,-10]].map(petal).join('')+'</g><g class="dc-rect">'+SM.map(([x,y,r],k)=>k%2?petal([x,y,r]):flower(x,y,.55,cols[k%4])).join('')+'</g>'})();
