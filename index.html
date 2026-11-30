@@ -307,10 +307,10 @@ const UPS=[
  {id:'escape',t:1,cur:1,name:'Escape rápido',icon:'esc',base:25,grow:6,need:'cuerda',desc:'El avance automático llega antes (de 5 s a 1 s)',fx:l=>'cada '+fm(5-4*T(l)/55)+' s'},
  {id:'crono',t:1,cur:1,name:'Cronógrafo maestro',icon:'crono',base:600,grow:10,desc:'Multiplica todo el tiempo que ganas',fx:l=>X(P(l,.1))},
  // Orfebrería: mejoran el oro y se pagan con segundos (todos los niveles caben en un día)
- {id:'bolsa',name:'Bolsa de cuero',icon:'bag',base:300,grow:2.5,geo:1,desc:'Más monedas por cada minuto generado',fx:l=>fm(1+T(l))+' oro/min'},
- {id:'balanza',name:'Balanza de joyero',icon:'scale',base:3000,grow:1.44,desc:'Multiplica el oro',fx:l=>X(P(l,.1))},
- {id:'trebol',name:'Moneda de la suerte',icon:'coin',base:2000,grow:1.48,desc:'Probabilidad de cobrar el doble en cada minuto',fx:l=>T(l)+' % de oro doble'},
- {id:'cofre',name:'Cofre del tesoro',icon:'chest',base:20000,grow:1.17,desc:'Multiplica el oro',fx:l=>X(P(l,.2))},
+ {id:'bolsa',name:'Bolsa de cuero',icon:'bag',base:300,grow:2.5,desc:'Más monedas por cada minuto generado',fx:l=>fm(1+T(l))+' oro/min'},
+ {id:'balanza',name:'Balanza de joyero',icon:'scale',base:3000,grow:2.5,desc:'Multiplica el oro',fx:l=>X(P(l,.1))},
+ {id:'trebol',name:'Moneda de la suerte',icon:'coin',base:2000,grow:2.2,desc:'Probabilidad de cobrar el doble en cada minuto',fx:l=>T(l)+' % de oro doble'},
+ {id:'cofre',name:'Cofre del tesoro',icon:'chest',base:20000,grow:3,desc:'Multiplica el oro',fx:l=>X(P(l,.2))},
  // Mejoras permanentes: se pagan con prestigio (1 por cada día completado) y no se pierden al reiniciar
  {id:'manos',perm:1,name:'Manos de relojero',icon:'spring',base:1,desc:'Multiplica el clic para siempre',fx:l=>X(P(l,.2))},
  {id:'motor',perm:1,name:'Motor eterno',icon:'pend',base:1,desc:'Multiplica el avance automático para siempre',fx:l=>X(P(l,.2))},
@@ -373,12 +373,11 @@ const luck=()=>.01*T(st.lv.trebol);
 const bal=u=>u.perm?st.pp:u.cur?st.gold:st.s;
 const price=u=>u.perm?cost(u)+' de prestigio':u.cur?short(cost(u))+' oro':dur(cost(u));
 // precios: el nivel 1 cuesta lo mismo que antes, pero cada salto es mayor que el anterior
-const ACC=1.35,TOPS=85000,PW=1.7;
+const ACC=1.35;
 const cost=u=>{const l=L(u)[u.id];
  if(u.perm)return u.once?u.base:Math.round(u.base*1.6**l);                       // prestigio: 1, 2, 3, 4, 7, 10, 17…
  if(u.cur)return Math.floor(u.base*u.grow**l*ACC**(l*(l-1)/2));  // oro: cada salto es ×1,35 mayor que el anterior
- if(u.geo)return Math.floor(u.base*u.grow**l);                         // segundos, subida fija por nivel (Bolsa: ×2,5)
- return Math.floor(u.base*(TOPS/u.base)**((l/9)**PW))};             // segundos: el último nivel siempre cabe en un día
+ return Math.floor(u.base*u.grow**l)};                              // segundos: subida fija por nivel (×2,2 a ×3)
 
 const short=n=>{n=Math.floor(n);if(n<1e4)return n.toLocaleString('es-ES');const k=['','k','M','B','T','Qa'];let i=0;while(n>=1000&&i<k.length-1){n/=1000;i++}return n.toFixed(n<10?2:1).replace('.',',')+k[i]};
 const p2=n=>String(n).padStart(2,'0');
