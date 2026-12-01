@@ -464,38 +464,41 @@ const MET=[0,...[1,3,5,10,30,50,100,200,300,500,1000,2000,3000,5000,10000,20000,
 const MREAL=MET.map(v=>v*1.5);
 const MREAL_COST=[267,800,2400,7200,21600,64800,194400,583200,1749600,5248800,15746400,47239200,141717600,425152800,1275458400,3826375200,11479125600,34437376800,103312130400,309936391200];
 const PEND_COST=[8,30,150,1200,7500,19000,48000,120000,300000,750000,1875000,4687500,11718750,29296875,73242188,183105470,457763675,1144409188,2861022970,7152557425];
-const goldSec=()=>PEND[st.lv.pendulo]||60;
+const goldSec=()=>TV('pendulo',st.lv.pendulo,60);
 const CUERDA_COST=[5,20,100,800,5000,12500,32000,80000,200000,500000,1250000,3125000,7812500,19531250,48828125,122070312,305175780,762939450,1907348625,4768371562]; // precio de cada nivel de la Cuerda
 const CORR=[0,5,6,7,8,10];
+// valores y costes de cada nivel, sacados de Relojero_mejoras.xlsx (v = lo que da el nivel, c = lo que cuesta)
+const TBL={"muelle":{"v":[1.5,2,5,10,25,75,150,350,800,1500,2500,5000,8888,12500,25000,50000,80000,125000,300000,500000],"c":[5,15,60,300,2500,25000,325000,6000000,145000000,4800000000,200000000000,650000000000,2000000000000,6000000000000,17500000000000,50000000000000,150000000000000,475000000000000,1500000000000000,4250000000000000]},"engranaje":{"v":[2,4,7,10,12,15,20,22,26,30,35,40,48,55,60,70,80,90,100,150],"c":[120,1200,5000,25000,200000,1000000,3500000,10000000,32000000,150000000,750000000,4000000000,20000000000,100000000000,500000000000,1125000000000,7500000000000,25000000000000,150000000000000,500000000000000]},"cuerda":{"v":[5,4.5,4,3.5,3,2.7,2.5,2.2,2,1.7,1.5,1.3,1.2,1.1,1,0.9,0.8,0.7,0.6,0.5],"c":[5,30,200,1500,8000,20000,75000,200000,850000,1750000,4000000,10000000,35000000,75000000,200000000,555555555,1250000000,3750000000,9999999999,15000000000]},"pendulo":{"v":[55,50,45,40,35,30,25,22,18,15,13,10,8,6,4,3,2,1.5,1.2,1],"c":[10,50,150,1200,7500,20000,50000,120000,300000,750000,2000000,4500000,12500000,30000000,75000000,185000000,450000000,1125000000,3000000000,7777777777]},"mreal":{"v":[2,4,8,15,35,50,100,200,500,750,1200,2000,3500,7500,10000,15000,25000,50000,75000,100000],"c":[12,120,500,2500,20000,100000,350000,1000000,3200000,15000000,75000000,400000000,2000000000,10000000000,50000000000,112500000000,750000000000,2500000000000,15000000000000,50000000000000]},"bolsa":{"v":[5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100],"c":[50,100,350,1000,4000,10000,25000,100000,500000,1250000,4000000,10000000,35000000,75000000,200000000,555555555,1250000000,3750000000,9999999999,15000000000]},"balanza":{"v":[2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40],"c":[3000,7500,20000,45000,125000,300000,750000,1831054,4577636,11444091,28610229,71525573,178813934,447034835,1117587089,2793967723,6984919309,17462298274,43655745685,109139364212]},"cofre":{"v":[2,4,6,8,10,12,14,16,18,20,21,22,23,24,25,26,27,28,29,30],"c":[1000,10000,100000,750000,1500000,5000000,15000000,43740000,131220000,393660000,1180980000,3542940000,10628820000,31886460000,95659380000,286978140000,860934420000,2582803260000,7748409780000,23245229340000]},"manos":{"v":[1.5,3,8,20,50],"c":[1,3,9,27,81]},"herencia":{"v":[5,15,30,50,75],"c":[3,5,7,9,11]},"oroP":{"v":[1.25,1.75,3,5,10],"c":[2,5,10,50,500]},"cuerdaP":{"v":[2,4,7,10,15],"c":[5,15,60,180,360]},"motor":{"v":[1.2,1.8,2.5,5.5,10],"c":[10,30,100,350,1000]},"reparar":{"v":[4,3,2,1,0],"c":[15,75,200,1000,3000]},"ahorro":{"v":[5,15,25,35,45],"c":[25,50,75,100,125]},"suerteP":{"v":[5,10,15,20,25],"c":[5,7,12,18,29]},"muelleP":{"v":[1,3,5,7,10],"c":[50,125,400,1000,2500]},"calendario":{"v":[5,4,3,2,1],"c":[6,9,14,23,36]},"maestro":{"v":[1.25,1.875,3.28125,6.5625,14.765625],"c":[6,10,15,25,39]},"corrupto":{"v":[3,6,9,12,15],"c":[67,67,67,67,67]}};
+const TV=(id,l,base)=>l?TBL[id].v[l-1]:base;
 const UPS=[
  // Taller del relojero: mejoran el tiempo y se pagan con oro
- {id:'cuerda',t:1,cur:1,name:'Cuerda automática',icon:'key',base:2,grow:7,costs:CUERDA_COST,desc:'El reloj avanza solo. Cada nivel le da más cuerda y avanza más a menudo',fx:l=>l?'cada '+fm(CUERDA[l-1])+' s':'parado'},
- {id:'muelle',t:1,cur:1,name:'Metrónomo',icon:'metro',base:5,grow:3,desc:'Más segundos por cada clic',fx:l=>'+'+fm(1+MET[l])+' s/clic'},
- {id:'engranaje',t:1,cur:1,name:'Engranaje doble',icon:'gear',base:80,grow:5,noacc:1,desc:'Multiplica todos los clics: +×2 por nivel',fx:l=>X(l?2*l:1)},
- {id:'pendulo',t:1,cur:1,name:'Péndulo de latón',icon:'pend',base:8,grow:7,costs:PEND_COST,desc:'Acorta el tiempo que hay que generar para cobrar cada recompensa de oro',fx:l=>'oro cada '+fm(PEND[l])+' s'},
+ {id:'cuerda',t:1,cur:1,name:'Cuerda automática',icon:'key',base:2,grow:7,costs:CUERDA_COST,desc:'El reloj avanza solo. Cada nivel le da más cuerda y avanza más a menudo',fx:l=>l?'cada '+fm(TV('cuerda',l))+' s':'parado'},
+ {id:'muelle',t:1,cur:1,name:'Metrónomo',icon:'metro',base:5,grow:3,desc:'Más segundos por cada clic',fx:l=>'+'+fm(TV('muelle',l,1))+' s/clic'},
+ {id:'engranaje',t:1,cur:1,name:'Engranaje doble',icon:'gear',base:80,grow:5,noacc:1,desc:'Multiplica todos los clics: +×2 por nivel',fx:l=>X(TV('engranaje',l,1))},
+ {id:'pendulo',t:1,cur:1,name:'Péndulo de latón',icon:'pend',base:8,grow:7,costs:PEND_COST,desc:'Acorta el tiempo que hay que generar para cobrar cada recompensa de oro',fx:l=>'oro cada '+fm(TV('pendulo',l,60))+' s'},
  // Orfebrería: mejoran el oro y se pagan con segundos (todos los niveles caben en un día)
- {id:'mreal',name:'Muelle real',icon:'spring',costs:MREAL_COST,need:'cuerda',desc:'Cada avance automático suma más segundos',fx:l=>'+'+fm(1+MREAL[l])+' s por avance'},
- {id:'bolsa',name:'Bolsa de cuero',icon:'bag',base:300,grow:2.5,desc:'Más monedas en cada recompensa de oro',fx:l=>fm(l?5*l:1)+' oro por recompensa'},
- {id:'balanza',name:'Balanza de joyero',icon:'scale',base:3000,grow:2.5,desc:'Multiplica el oro: +×2 por nivel',fx:l=>X(l?2*l:1)},
- {id:'cofre',name:'Cofre del tesoro',icon:'chest',base:20000,grow:3,desc:'Cada hora que genera el reloj te da un porcentaje del oro que tienes',fx:l=>l?'+'+fm(cofrePct(l))+' % de tu oro cada hora':'nada'},
+ {id:'mreal',name:'Muelle real',icon:'spring',costs:MREAL_COST,need:'cuerda',desc:'Cada avance automático suma más segundos',fx:l=>'+'+fm(TV('mreal',l,1))+' s por avance'},
+ {id:'bolsa',name:'Bolsa de cuero',icon:'bag',base:300,grow:2.5,desc:'Más monedas en cada recompensa de oro',fx:l=>fm(TV('bolsa',l,1))+' oro por recompensa'},
+ {id:'balanza',name:'Balanza de joyero',icon:'scale',base:3000,grow:2.5,desc:'Multiplica el oro: +×2 por nivel',fx:l=>X(TV('balanza',l,1))},
+ {id:'cofre',name:'Cofre del tesoro',icon:'chest',base:20000,grow:3,desc:'Cada hora que genera el reloj te da un porcentaje del oro que tienes',fx:l=>l?'+'+fm(TV('cofre',l))+' % de tu oro cada hora':'nada'},
  // Mejoras permanentes: se pagan con prestigio (1 por cada día completado) y no se pierden al reiniciar
  // Rueda del Relojero: 12 mejoras permanentes (5 niveles), se desbloquean en orden de I a XII y se pagan con prestigio
- {id:'manos',perm:1,max:5,name:'Manos de relojero',icon:'spring',desc:'Multiplica el clic',fx:l=>X(P(l,.4))},
- {id:'herencia',perm:1,max:5,name:'Herencia',icon:'chest',desc:'Cada reloj nuevo empieza con oro',fx:l=>fm(5*T(l))+' oro al empezar'},
- {id:'oroP',perm:1,max:5,name:'Oro viejo',icon:'bag',desc:'Multiplica el oro',fx:l=>X(P(l,.25))},
- {id:'cuerdaP',perm:1,max:5,name:'Cuerda de serie',icon:'key',desc:'Cada reloj nuevo trae la Cuerda automática',fx:l=>'Cuerda nv '+Math.min(10,2*l)},
- {id:'motor',perm:1,max:5,name:'Motor eterno',icon:'pend',desc:'Multiplica el avance automático',fx:l=>X(P(l,.4))},
- {id:'reparar',perm:1,max:5,name:'Reparación rápida',icon:'wrench',desc:'Abarata la reparación del reloj roto; al máximo, llega ya reparado',fx:l=>l>=5?'llega reparado':'reparar cuesta '+(5-l)+' oro'},
- {id:'ahorro',perm:1,max:5,name:'Regateo',icon:'scale',desc:'Rebaja las mejoras que se pagan con oro',fx:l=>'−'+8*l+' % de precio'},
- {id:'suerteP',perm:1,max:5,name:'Trébol de cuatro hojas',icon:'coin',desc:'Probabilidad de cobrar el doble de oro cada minuto',fx:l=>'+'+5*l+' % de oro doble'},
- {id:'muelleP',perm:1,max:5,name:'Metrónomo de serie',icon:'metro',desc:'Cada reloj nuevo trae el Metrónomo',fx:l=>'Metrónomo nv '+l},
- {id:'calendario',perm:1,max:5,name:'Calendario perpetuo',icon:'cal',desc:'Prestigio extra al completar días',fx:l=>l?'+1 extra cada '+(6-l===1?'día':(6-l)+' días'):'sin extra'},
- {id:'maestro',perm:1,max:5,name:'Engranaje maestro',icon:'crono',desc:'Multiplica todo el tiempo que ganas',fx:l=>X(P(l,.25))},
- {id:'corrupto',perm:1,max:5,name:'Tiempo corrupto',icon:'corr',desc:'Modo prohibido: tus clics hacen retroceder el reloj, pero cada minuto retrocedido paga mucho más oro',fx:l=>l?'paga ×'+CORR[l]:'bloqueado'}
+ {id:'manos',perm:1,max:5,name:'Manos de relojero',icon:'spring',desc:'Multiplica el clic',fx:l=>X(TV('manos',l,1))},
+ {id:'herencia',perm:1,max:5,name:'Herencia',icon:'chest',desc:'Cada reloj nuevo empieza con oro',fx:l=>fm(TV('herencia',l,0))+' oro al empezar'},
+ {id:'oroP',perm:1,max:5,name:'Oro viejo',icon:'bag',desc:'Multiplica el oro',fx:l=>X(TV('oroP',l,1))},
+ {id:'cuerdaP',perm:1,max:5,name:'Cuerda de serie',icon:'key',desc:'Cada reloj nuevo trae la Cuerda automática',fx:l=>'Cuerda nv '+TV('cuerdaP',l,0)},
+ {id:'motor',perm:1,max:5,name:'Motor eterno',icon:'pend',desc:'Multiplica el avance automático',fx:l=>X(TV('motor',l,1))},
+ {id:'reparar',perm:1,max:5,name:'Reparación rápida',icon:'wrench',desc:'Abarata la reparación del reloj roto; al máximo, llega ya reparado',fx:l=>TV('reparar',l,5)<=0?'llega reparado':'reparar cuesta '+fm(TV('reparar',l,5))+' oro'},
+ {id:'ahorro',perm:1,max:5,name:'Regateo',icon:'scale',desc:'Rebaja las mejoras que se pagan con oro',fx:l=>'−'+fm(TV('ahorro',l,0))+' % de precio'},
+ {id:'suerteP',perm:1,max:5,name:'Trébol de cuatro hojas',icon:'coin',desc:'Probabilidad de cobrar el doble de oro cada minuto',fx:l=>'+'+fm(TV('suerteP',l,0))+' % de oro doble'},
+ {id:'muelleP',perm:1,max:5,name:'Metrónomo de serie',icon:'metro',desc:'Cada reloj nuevo trae el Metrónomo',fx:l=>'Metrónomo nv '+TV('muelleP',l,0)},
+ {id:'calendario',perm:1,max:5,name:'Calendario perpetuo',icon:'cal',desc:'Prestigio extra al completar días',fx:l=>l?'+1 extra cada '+(TV('calendario',l)===1?'día':fm(TV('calendario',l))+' días'):'sin extra'},
+ {id:'maestro',perm:1,max:5,name:'Engranaje maestro',icon:'crono',desc:'Multiplica todo el tiempo que ganas',fx:l=>X(TV('maestro',l,1))},
+ {id:'corrupto',perm:1,max:5,name:'Tiempo corrupto',icon:'corr',desc:'Modo prohibido: tus clics hacen retroceder el reloj, pero cada minuto retrocedido paga mucho más oro',fx:l=>l?'paga ×'+fm(TV('corrupto',l)):'bloqueado'}
 ];
 for(const u of UPS)u.max=u.perm?5:20; // mejoras normales: 20 niveles; rueda del Relojero: 5
 // Cofre: +2 % por nivel hasta el 10 (20 %), luego +1 % por nivel hasta el 20 (30 %)
-function cofrePct(l){return l<=10?2*l:20+(l-10)}
+function cofrePct(l){return TV('cofre',l,0)}
 const L=u=>u.perm?st.perm:st.lv;
 const fresh=()=>({s:0,total:0,clicks:0,gold:0,gtotal:0,mAcc:0,fixed:false,inShop:false,p:0,done:false,pp:0,ppRun:0,dayMax:0,maxS:0,corrOn:false,cAcc:0,hAcc:0,lv:Object.fromEntries(UPS.filter(u=>!u.perm).map(u=>[u.id,0])),perm:Object.fromEntries(UPS.filter(u=>u.perm).map(u=>[u.id,0]))});
 let st=fresh();
@@ -511,7 +514,7 @@ const TIERS=[['Reloj reparado','reparado'],['Reloj de plata','plata'],['Reloj de
 const tierOf=p=>p<TIERS.length?TIERS[p]:[TIERS[3][0]+' Nº '+(p-2),'Nº '+(p-2)];
 const tier=p=>p===st.p&&!st.fixed?['Reloj roto','roto']:tierOf(p);
 const broken=()=>!st.fixed;
-const FAIL=.15;const fixCost=()=>Math.max(0,5-st.perm.reparar);
+const FAIL=.15;const fixCost=()=>Math.max(0,TV('reparar',st.perm.reparar,5));
 
 let lastClick=0,acc=0,last=performance.now(),paused=true;
 let cfg={sound:true,vol:.5,floats:true,motion:true,mode:'auto'};let lookReady=false;
@@ -543,18 +546,19 @@ function snd(kind){if(!cfg.sound||cfg.vol<=0)return;try{actx=actx||new (window.A
  const S={tick:[[1800,.03,'square',.25]],soft:[[1400,.02,'square',.08]],fail:[[220,.12,'sawtooth',.25]],coin:[[1320,.08,'sine',.35],[1760,.14,'sine',.35]]}[kind];
  let t=actx.currentTime;for(const [f,d,type,g] of S){const o=actx.createOscillator(),a=actx.createGain();o.type=type;o.frequency.value=f;a.gain.setValueAtTime(g*cfg.vol,t);a.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(a).connect(actx.destination);o.start(t);o.stop(t+d+.02);t+=d*.8}}catch(e){}}
 
-const glob=()=>P(st.perm.maestro,.25);
-const clickVal=()=>(1+MET[st.lv.muelle])*(st.lv.engranaje?2*st.lv.engranaje:1)*P(st.perm.manos,.4)*glob();
+const glob=()=>TV('maestro',st.perm.maestro,1);
+const clickVal=()=>TV('muelle',st.lv.muelle,1)*TV('engranaje',st.lv.engranaje,1)*TV('manos',st.perm.manos,1)*glob();
 const auto=()=>st.lv.cuerda>0;
-const passVal=()=>auto()?(1+MREAL[st.lv.mreal])*P(st.perm.motor,.4)*glob():0;
-const interval=()=>st.lv.cuerda?CUERDA[st.lv.cuerda-1]:5;
-const goldPerMin=()=>(st.lv.bolsa?5*st.lv.bolsa:1)*(st.lv.balanza?2*st.lv.balanza:1)*P(st.perm.oroP,.25);
-const luck=()=>Math.min(1,.05*st.perm.suerteP);
+const passVal=()=>auto()?TV('mreal',st.lv.mreal,1)*TV('motor',st.perm.motor,1)*glob():0;
+const interval=()=>TV('cuerda',st.lv.cuerda,5);
+const goldPerMin=()=>TV('bolsa',st.lv.bolsa,1)*TV('balanza',st.lv.balanza,1)*TV('oroP',st.perm.oroP,1);
+const luck=()=>Math.min(1,TV('suerteP',st.perm.suerteP,0)/100);
 const bal=u=>u.perm?st.pp:u.cur?st.gold:st.s;
 const price=u=>u.perm?cost(u)+' de prestigio':u.cur?short(cost(u))+' oro':dur(cost(u));
 // precios: el nivel 1 cuesta lo mismo que antes, pero cada salto es mayor que el anterior
 const ACC=1.35;
 const cost=u=>{const l=L(u)[u.id];
+ if(TBL[u.id])return Math.floor(TBL[u.id].c[l]*(u.cur?1-TV('ahorro',st.perm.ahorro,0)/100:1)); // precios de la hoja; el Regateo rebaja lo que se paga con oro
  if(u.perm)return Math.round((1+UPS.filter(x=>x.perm).indexOf(u)/2)*1.6**l); // la rueda: más caras cuanto más avanzada la hora                       // prestigio: 1, 2, 3, 4, 7, 10, 17…
  if(u.costs)return Math.floor(u.costs[l]*(u.cur?1-.08*st.perm.ahorro:1));
  const la=Math.min(l,10);
@@ -591,7 +595,7 @@ function add(v){const real=v;st.s+=real;st.total+=real;st.mAcc+=real;if(st.s>st.
  st.hAcc=(st.hAcc||0)+real;const hn=Math.floor(st.hAcc/3600);if(hn>0){st.hAcc-=hn*3600;const c=st.lv.cofre;if(c&&st.gold>0){const before=st.gold;st.gold*=(1+cofrePct(c)/100)**Math.min(hn,10000);const g=st.gold-before;st.gtotal+=g;if(g>=1)floatAt($('goldBox'),'+'+short(g)+' oro del cofre',false)}}
  if(st.s>=3600)unlock('hora');if(st.s>=365*DAY)unlock('anio');
  // cada día completo que alcanza el reloj da 1 de prestigio (solo la primera vez que se alcanza)
- const days=Math.floor(st.s/DAY);if(days>st.dayMax){let g=0;const cl=st.perm.calendario;for(let d=st.dayMax+1;d<=days;d++)g+=1+(cl&&d%(6-cl)===0?1:0);st.dayMax=days;st.pp+=g;st.ppRun+=g;snd('coin');floatAt($('presBox'),'+'+g+' de prestigio',false)}
+ const days=Math.floor(st.s/DAY);if(days>st.dayMax){let g=0;const cl=TV('calendario',st.perm.calendario,0);for(let d=st.dayMax+1;d<=days;d++)g+=1+(cl&&d%cl===0?1:0);st.dayMax=days;st.pp+=g;st.ppRun+=g;snd('coin');floatAt($('presBox'),'+'+g+' de prestigio',false)}
  const gs=goldSec(),n=Math.floor(st.mAcc/gs);if(n>0){st.mAcc-=n*gs;award(n)}
 }
 function award(n,mult=1){unlock('oro');
@@ -625,7 +629,7 @@ function render(){
  $('sTotal').textContent=(st.s%DAY/DAY*100).toFixed(1).replace('.',',')+' %';$('sTotalL').textContent='para completar el día '+(Math.floor(st.s/DAY)+1)+(st.ppRun?' · llevas +'+st.ppRun+' de prestigio en este reloj':'');
  const hasC=st.perm.corrupto>0,cc=corrCost();$('corrBox').hidden=!hasC;$('corrBox').classList.toggle('on',st.corrOn);$('watch').classList.toggle('corrupt',st.corrOn);
  if(hasC){$('corrBtn').textContent=st.corrOn?'Desactivar':'Activar · '+short(cc)+' oro';$('corrBtn').disabled=!st.corrOn&&st.gold<cc;
-  $('corrL').textContent=st.corrOn?'Activo: cada clic retrocede el reloj · '+Math.ceil(goldSec()-st.cAcc)+' s para la siguiente paga ×'+CORR[st.perm.corrupto]:'Tus clics retroceden el reloj; cada minuto retrocedido da ×'+CORR[st.perm.corrupto]+' de oro. Cuesta el 20 % de tu oro (mín. 1.000)'}
+  $('corrL').textContent=st.corrOn?'Activo: cada clic retrocede el reloj · '+Math.ceil(goldSec()-st.cAcc)+' s para la siguiente paga ×'+fm(TV('corrupto',st.perm.corrupto,1)):'Tus clics retroceden el reloj; cada minuto retrocedido da ×'+fm(TV('corrupto',st.perm.corrupto,1))+' de oro. Cuesta el 20 % de tu oro (mín. 1.000)'}
  const canBreak=st.maxS>=DAY;$('hammer').disabled=!canBreak;$('hammerL').textContent=canBreak?'Rompe el reloj para empezar uno nuevo y visitar al Relojero':'Disponible al completar el primer día (1:00:00:00)';
  $('gold').textContent=short(st.gold);$('goldBox').setAttribute('aria-label',short(st.gold)+' de oro');
  $('gbar').style.width=(st.s%DAY/DAY*100)+'%';
@@ -638,7 +642,7 @@ function click(x,y){
  if(paused)return;lastClick=now;
  if(st.corrOn){// tiempo corrupto: el clic hace retroceder el reloj y cada minuto retrocedido paga ×5
   const v=Math.min(clickVal(),st.s);st.s-=v;st.cAcc+=v;st.clicks++;unlock('clic');
-  const gs=goldSec(),n=Math.floor(st.cAcc/gs);if(n>0){st.cAcc-=n*gs;award(n,CORR[st.perm.corrupto])}
+  const gs=goldSec(),n=Math.floor(st.cAcc/gs);if(n>0){st.cAcc-=n*gs;award(n,TV('corrupto',st.perm.corrupto,1))}
   const w=$('watch');snd('fail');floatAt(w,v?'−'+short(v)+' s':'0 s',true,x,y);w.classList.add('hit');setTimeout(()=>w.classList.remove('hit'),80);render();return}
  const v=clickVal(),ok=advance(v);st.clicks++;unlock('clic');
  const w=$('watch');snd(ok?'tick':'fail');floatAt(w,ok?'+'+short(v)+' s':'−1 s ¡falla!',!ok,x,y);
@@ -697,7 +701,7 @@ function buyPerm(i){const u=PERMS()[i];if(!st.inShop||!permOpen(i)||st.perm[u.id
 $('pwheel').addEventListener('click',e=>{const g=e.target.closest('.wn');if(!g)return;wsel=+g.dataset.i;snd('tick');renderWheel()});
 $('pwheel').addEventListener('keydown',e=>{const g=e.target.closest('.wn');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();wsel=+g.dataset.i;renderWheel()}});
 function openPerm(){{const ps=PERMS();let f=ps.findIndex((u,i)=>permOpen(i)&&st.perm[u.id]<u.max);wsel=f<0?0:f}paused=true;if(!$('bubble').textContent)say('hello');renderShop();render();$('permWin').classList.add('on');$('permWin').querySelector('.mbox').scrollTop=0;setTimeout(()=>$('permGo').focus(),50)}
-$('permGo').onclick=()=>{st.inShop=false;st.lv.cuerda=Math.min(10,2*st.perm.cuerdaP);st.lv.muelle=st.perm.muelleP;st.gold=5*T(st.perm.herencia);if(st.perm.reparar>=5)st.fixed=true;
+$('permGo').onclick=()=>{st.inShop=false;st.lv.cuerda=TV('cuerdaP',st.perm.cuerdaP,0);st.lv.muelle=TV('muelleP',st.perm.muelleP,0);st.gold=TV('herencia',st.perm.herencia,0);if(fixCost()<=0)st.fixed=true;
  $('permWin').classList.remove('on');paused=false;last=performance.now();save();renderShop();render()};
 
 function save(){try{localStorage.setItem('relojero-v6',JSON.stringify(st))}catch(e){$('saved').textContent='Este navegador no permite guardar la partida'}}
