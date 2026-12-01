@@ -495,7 +495,7 @@ const UPS=[
  {id:'ahorro',perm:1,max:5,name:'Regateo',icon:'scale',desc:'Rebaja las mejoras que se pagan con oro',fx:l=>'−'+fm(TV('ahorro',l,0))+' % de precio'},
  {id:'suerteP',perm:1,max:5,name:'Trébol de cuatro hojas',icon:'coin',desc:'Probabilidad de cobrar el doble de oro cada minuto',fx:l=>'+'+fm(TV('suerteP',l,0))+' % de oro doble'},
  {id:'muelleP',perm:1,max:5,name:'Metrónomo de serie',icon:'metro',desc:'Cada reloj nuevo trae el Metrónomo',fx:l=>'Metrónomo nv '+TV('muelleP',l,0)},
- {id:'calendario',perm:1,max:5,name:'Calendario perpetuo',icon:'cal',desc:'Prestigio extra al completar días',fx:l=>l?'+1 extra cada '+(TV('calendario',l)===1?'día':fm(TV('calendario',l))+' días'):'sin extra'},
+ {id:'calendario',perm:1,max:5,name:'Calendario perpetuo',icon:'cal',desc:'Prestigio extra cada cierto número de prestigios',fx:l=>l?'+1 extra cada '+(TV('calendario',l)===1?'prestigio':fm(TV('calendario',l))+' prestigios'):'sin extra'},
  {id:'maestro',perm:1,max:5,name:'Engranaje maestro',icon:'crono',desc:'Multiplica todo el tiempo que ganas',fx:l=>X(TV('maestro',l,1))},
  {id:'corrupto',perm:1,max:5,name:'Tiempo corrupto',icon:'corr',desc:'Modo prohibido: tus clics hacen retroceder el reloj, pero cada minuto retrocedido paga mucho más oro',fx:l=>l?'paga ×'+fm(TV('corrupto',l)):'bloqueado'}
 ];
@@ -503,7 +503,7 @@ for(const u of UPS)u.max=u.perm?5:20; // mejoras normales: 20 niveles; rueda del
 // Cofre: +2 % por nivel hasta el 10 (20 %), luego +1 % por nivel hasta el 20 (30 %)
 function cofrePct(l){return TV('cofre',l,0)}
 const L=u=>u.perm?st.perm:st.lv;
-const fresh=()=>({s:0,total:0,clicks:0,gold:0,gtotal:0,mAcc:0,fixed:false,inShop:false,p:0,done:false,pp:0,ppRun:0,dayMax:0,maxS:0,corrOn:false,cAcc:0,hAcc:0,lv:Object.fromEntries(UPS.filter(u=>!u.perm).map(u=>[u.id,0])),perm:Object.fromEntries(UPS.filter(u=>u.perm).map(u=>[u.id,0]))});
+const fresh=()=>({s:0,total:0,clicks:0,gold:0,gtotal:0,mAcc:0,fixed:false,inShop:false,p:0,done:false,pp:0,ppRun:0,pCount:0,pAcc:0,maxS:0,corrOn:false,cAcc:0,hAcc:0,lv:Object.fromEntries(UPS.filter(u=>!u.perm).map(u=>[u.id,0])),perm:Object.fromEntries(UPS.filter(u=>u.perm).map(u=>[u.id,0]))});
 let st=fresh();
 try{const raw=localStorage.getItem('relojero-v6');if(raw){const o=JSON.parse(raw);st={...fresh(),...o,lv:{...fresh().lv,...(o.lv||{})},perm:{...fresh().perm,...(o.perm||{})}};if(o.fixed==null)st.fixed=Object.values(st.lv).some(v=>v>0)}}catch(e){}
 // el Metrónomo ya no existe: se devuelve el prestigio gastado en su versión permanente
@@ -511,7 +511,9 @@ try{const raw=localStorage.getItem('relojero-v6');if(raw){const o=JSON.parse(raw
 if(!st.wheel){const o=st.perm;let r=0;for(const k of ['manos','motor','oroP','herencia','cuerdaP'])for(let l=0;l<(o[k]||0);l++)r+=Math.round(1.6**l);if(o.corrupto)r+=10;st.pp+=r;st.perm=fresh().perm;st.wheel=1;st.corrOn=false}
 if(st.perm.metroP){st.pp+=2*T(st.perm.metroP)}delete st.perm.metroP;delete st.lv.arena;delete st.lv.crono;delete st.lv.escape;delete st.lv.trebol;
 const DAY=86400;
-if(st.maxS<st.s)st.maxS=st.s;if(st.dayMax<Math.floor(st.total/DAY))st.dayMax=Math.floor(st.total/DAY);st.done=false;
+// tiempo generado que pide el prestigio nº n: 24 h el 1º, luego ×1,25 hasta el 10º, ×1,5 hasta el 60º y ×2 a partir de ahí
+function presReq(n){let r=DAY;for(let k=2;k<=n;k++)r*=k<=10?1.25:k<=60?1.5:2;return r}
+if(st.maxS<st.s)st.maxS=st.s;if(st.pCount==null){st.pCount=0;st.pAcc=0}delete st.dayMax;st.done=false;
 // cada reloj empieza roto; el nombre al repararlo depende de cuántos días llevas
 const TIERS=[['Reloj reparado','reparado'],['Reloj de plata','plata'],['Reloj de oro','oro'],['Reloj de maestro','maestro']];
 const tierOf=p=>p<TIERS.length?TIERS[p]:[TIERS[3][0]+' Nº '+(p-2),'Nº '+(p-2)];
@@ -600,7 +602,9 @@ function add(v){const real=v;st.s+=real;st.total+=real;st.mAcc+=real;if(st.s>st.
  if(st.s>=3600)unlock('hora');if(st.s>=365*DAY)unlock('anio');
  // cada día completo que alcanza el reloj da 1 de prestigio (solo la primera vez que se alcanza)
  // el prestigio sale del tiempo generado en este reloj (clics + avance), aunque luego se gaste
- const days=Math.floor(st.total/DAY);if(days>st.dayMax){let g=0;const cl=TV('calendario',st.perm.calendario,0);for(let d=st.dayMax+1;d<=days;d++)g+=1+(cl&&d%cl===0?1:0);st.dayMax=days;st.pp+=g;st.ppRun+=g;snd('coin');floatAt($('presBox'),'+'+g+' de prestigio',false)}
+ // prestigio: cada uno pide más tiempo generado que el anterior (cuenta toda la partida, no se reinicia al romper el reloj)
+ st.pAcc+=real;{let g=0,k=0;const cl=TV('calendario',st.perm.calendario,0);while(st.pAcc>=presReq(st.pCount+1)&&k<500){st.pAcc-=presReq(st.pCount+1);st.pCount++;g+=1+(cl&&st.pCount%cl===0?1:0);k++}
+  if(g){st.pp+=g;st.ppRun+=g;snd('coin');floatAt($('presBox'),'+'+g+' de prestigio',false)}}
  const gs=goldSec(),n=Math.floor(st.mAcc/gs);if(n>0){st.mAcc-=n*gs;award(n)}
 }
 function award(n,mult=1){unlock('oro');
@@ -632,13 +636,13 @@ function render(){
  $('sPass').textContent=auto()?'+'+short(passVal())+' s':'Parado';
  $('sPassL').textContent=auto()?'cada '+String(interval()).replace('.',',')+' s':'compra la Cuerda automática';
  // progreso hasta el siguiente prestigio: el siguiente día que el reloj aún no ha completado
- const pf=Math.max(0,Math.min(1,(st.total-st.dayMax*DAY)/DAY));$('pbar').style.width=(pf*100)+'%';
+ const rq=presReq(st.pCount+1),pf=Math.max(0,Math.min(1,st.pAcc/rq));$('pbar').style.width=(pf*100)+'%';
  // tiempo que falta por generar para el siguiente prestigio, en formato corto
- {const r=Math.max(0,Math.ceil((st.dayMax+1)*DAY-st.total)),hh=Math.floor(r/3600),mm=Math.floor(r%3600/60),ss=r%60;$('pnextL').textContent=hh?hh+'h '+p2(mm)+'m':mm?mm+'m '+p2(ss)+'s':ss+'s'}$('presBox').title='Siguiente prestigio al generar el día '+(st.dayMax+1)+(st.ppRun?' · llevas +'+st.ppRun+' en este reloj':'');
+ {const r=Math.max(0,Math.ceil(rq-st.pAcc)),hh=Math.floor(r/3600),mm=Math.floor(r%3600/60),ss=r%60;$('pnextL').textContent=hh>=48?short(Math.floor(hh/24))+'d '+(hh%24)+'h':hh?hh+'h '+p2(mm)+'m':mm?mm+'m '+p2(ss)+'s':ss+'s'}$('presBox').title='Prestigio nº '+(st.pCount+1)+': pide generar '+dur(rq)+(st.ppRun?' · llevas +'+st.ppRun+' en este reloj':'');
  const hasC=st.perm.corrupto>0,cc=corrCost();$('corrBox').hidden=!hasC;$('corrBox').classList.toggle('on',st.corrOn);$('watch').classList.toggle('corrupt',st.corrOn);
  if(hasC){$('corrBtn').textContent=st.corrOn?'Desactivar':'Activar · '+short(cc)+' oro';$('corrBtn').disabled=!st.corrOn&&st.gold<cc;
   $('corrL').textContent=st.corrOn?'Activo: cada clic retrocede el reloj · '+Math.ceil(goldSec()-st.cAcc)+' s para la siguiente paga ×'+fm(TV('corrupto',st.perm.corrupto,1)):'Tus clics retroceden el reloj; cada minuto retrocedido da ×'+fm(TV('corrupto',st.perm.corrupto,1))+' de oro. Cuesta el 20 % de tu oro (mín. '+short(CORR_MIN)+')'}
- const canBreak=st.dayMax>=1;$('hammer').disabled=!canBreak;$('hammerL').textContent=canBreak?'Rompe el reloj para empezar uno nuevo y visitar al Relojero':'Disponible al completar el primer día (1:00:00:00)';
+ const canBreak=st.total>=DAY;$('hammer').disabled=!canBreak;$('hammerL').textContent=canBreak?'Rompe el reloj para empezar uno nuevo y visitar al Relojero':'Disponible al completar el primer día (1:00:00:00)';
  $('gold').textContent=short(st.gold);$('goldBox').setAttribute('aria-label',short(st.gold)+' de oro');
 
  hands();refreshShop()}
@@ -664,7 +668,7 @@ const buy=e=>{const b=e.target.closest('.up');if(!b||b.disabled)return;if(UPS.fi
 $('shop').addEventListener('click',buy);$('gshop').addEventListener('click',buy);
 
 // el martillo: romper el reloj (solo tras la primera hora) y visitar al Relojero
-function askBreak(){if(st.dayMax<1)return;
+function askBreak(){if(st.total<DAY)return;
  $('pd').innerHTML=`Con el martillo rompes tu ${tier(st.p)[0].toLowerCase()} y empiezas de nuevo: pierdes los segundos, el oro y las mejoras de esta partida. Te quedas con tu prestigio (<b>${st.pp}</b>) y el Relojero te ofrecerá sus mejoras permanentes antes de darte un reloj nuevo (que vendrá roto otra vez).`;
  $('prest').classList.add('on');paused=true;setTimeout(()=>$('pno').focus(),50)}
 $('hammer').onclick=askBreak;
@@ -677,7 +681,7 @@ $('pno').onclick=()=>{$('prest').classList.remove('on');paused=false;last=perfor
 $('fixBtn').onclick=()=>{const fc=fixCost();if(st.fixed||st.gold<fc)return;st.gold-=fc;st.fixed=true;snd('coin');unlock('arreglo');
  const w=$('watch');floatAt(w,'¡Reparado!',false);renderShop();render();save()};
 // ventana intermedia: tras el prestigio se eligen las mejoras permanentes y luego empieza el siguiente reloj
-$('pgo').onclick=()=>{snd('fail');unlock('reinicio');const keep={p:st.p+1,pp:st.pp,perm:st.perm};st=fresh();Object.assign(st,keep);st.inShop=true;
+$('pgo').onclick=()=>{snd('fail');unlock('reinicio');const keep={p:st.p+1,pp:st.pp,perm:st.perm,pCount:st.pCount,pAcc:st.pAcc};st=fresh();Object.assign(st,keep);st.inShop=true;
  acc=0;$('prest').classList.remove('on');save();say('hello');openPerm()};
 const LINES={
  hello0:['¡Menudo martillazo! Tranquilo, de relojes rotos vivo yo. Sin prestigio poco te puedo ofrecer: vuelve cuando tu reloj haya dado alguna vuelta de 24 horas.','Vaya, otro reloj hecho trizas… Aún no tienes prestigio para mis piezas buenas. Llévate este nuevo y que corra el tiempo.'],
