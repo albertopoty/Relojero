@@ -96,6 +96,7 @@ h1{font:700 clamp(28px,5vw,44px)/1.05 Cinzel,serif;margin:0;text-align:center;co
 .toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,140%);background:var(--bg);border:2px solid var(--brass);border-radius:16px;padding:10px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 14px 30px rgba(0,0,0,.45);z-index:30;transition:transform .35s;max-width:calc(100vw - 32px)}
 .toast.on{transform:translate(-50%,0)}.toast svg{width:36px;height:36px;flex:none}.toast small{display:block;color:var(--soft);font-size:12px}.toast b{color:var(--brass)}
 .wsvg .mdl,.wsvg .hv,.wsvg .dc{display:none}
+.wsvg .dsq,.wsvg .gsq,.wsvg .rsq,.wsvg.m-smart .dround,.wsvg.m-smart .ground,.wsvg.m-smart .rg,.wsvg.m-smart .rg0{display:none}.wsvg.m-smart .dsq,.wsvg.m-smart .gsq,.wsvg.m-smart .rsq{display:inline}
 .wsvg.h-navidad .dc-navidad,.wsvg.h-primavera .dc-primavera,.wsvg.h-otono .dc-otono,.wsvg.h-otono .hv-otono{display:inline}.wsvg.m-smart .dc-round,.wsvg:not(.m-smart) .dc-rect{display:none}
 .wsvg.m-clasico .m-clasico,.wsvg.m-lujoso .m-lujoso,.wsvg.m-smart .m-smart,.wsvg.h-clasicas .hv-clasicas,.wsvg.h-navidad .hv-navidad,.wsvg.h-primavera .hv-primavera{display:inline}
 .wsvg.m-lujoso .dial{fill:url(#gDialLux)}.wsvg.m-lujoso .tk line{stroke:#cfd6de}.wsvg.m-lujoso .nm{fill:#e9edf2;font-size:15px}.wsvg.m-lujoso .sd{fill:#e9edf2}.wsvg.m-lujoso .sdc{stroke:#cfd6de;stroke-opacity:.8}
@@ -104,22 +105,22 @@ h1{font:700 clamp(28px,5vw,44px)/1.05 Cinzel,serif;margin:0;text-align:center;co
 .wsvg.m-smart .dial{fill:url(#gScreen)}.wsvg.m-smart .tk line{stroke:#5ee0ff}.wsvg.m-smart .nm{display:none}.wsvg.m-smart .sd{fill:#5ee0ff}.wsvg.m-smart .sdc{stroke:#5ee0ff}
 .wsvg.m-smart .tk,.wsvg.m-smart .hH,.wsvg.m-smart .hM,.wsvg.m-smart .hS,.wsvg.m-smart .hub,.wsvg.m-smart .sdc{display:none}
 .wsvg.m-smart .dT{fill:#e8fbff}.wsvg.m-smart .dS,.wsvg.m-smart .dD{fill:#5ee0ff}
-.wsvg.m-smart.h-navidad .dT{fill:#ff6b6b}.wsvg.m-smart.h-navidad .dS,.wsvg.m-smart.h-navidad .dD,.wsvg.m-smart.h-navidad .sd{fill:#7ddc95}.wsvg.m-smart.h-navidad .rg,.wsvg.m-smart.h-navidad .rg0{stroke:#7ddc95}
-.wsvg.m-smart.h-primavera .dT{fill:#ffb3d1}.wsvg.m-smart.h-primavera .dS,.wsvg.m-smart.h-primavera .dD,.wsvg.m-smart.h-primavera .sd{fill:#9be07a}.wsvg.m-smart.h-primavera .rg,.wsvg.m-smart.h-primavera .rg0{stroke:#9be07a}
+.wsvg.m-smart.h-navidad .dT{fill:#ff6b6b}.wsvg.m-smart.h-navidad .dS,.wsvg.m-smart.h-navidad .dD,.wsvg.m-smart.h-navidad .sd{fill:#7ddc95}.wsvg.m-smart.h-navidad .rg,.wsvg.m-smart.h-navidad .rg0,.wsvg.m-smart.h-navidad .rsq{stroke:#7ddc95}
+.wsvg.m-smart.h-primavera .dT{fill:#ffb3d1}.wsvg.m-smart.h-primavera .dS,.wsvg.m-smart.h-primavera .dD,.wsvg.m-smart.h-primavera .sd{fill:#9be07a}.wsvg.m-smart.h-primavera .rg,.wsvg.m-smart.h-primavera .rg0,.wsvg.m-smart.h-primavera .rsq{stroke:#9be07a}
 .wsvg.h-pascua .dc-pascua,.wsvg.h-pascua .hv-pascua{display:inline}
-.wsvg.m-smart.h-pascua .dT{fill:#c9a7ff}.wsvg.m-smart.h-pascua .dS,.wsvg.m-smart.h-pascua .dD,.wsvg.m-smart.h-pascua .sd{fill:#ffe27a}.wsvg.m-smart.h-pascua .rg,.wsvg.m-smart.h-pascua .rg0{stroke:#ffe27a}
+.wsvg.m-smart.h-pascua .dT{fill:#c9a7ff}.wsvg.m-smart.h-pascua .dS,.wsvg.m-smart.h-pascua .dD,.wsvg.m-smart.h-pascua .sd{fill:#ffe27a}.wsvg.m-smart.h-pascua .rg,.wsvg.m-smart.h-pascua .rg0,.wsvg.m-smart.h-pascua .rsq{stroke:#ffe27a}
 .wsvg.h-verano .dc-verano,.wsvg.h-verano .hv-verano{display:inline}
-.wsvg.m-smart.h-verano .dT{fill:#ffd34d}.wsvg.m-smart.h-verano .dS,.wsvg.m-smart.h-verano .dD,.wsvg.m-smart.h-verano .sd{fill:#4fd1e8}.wsvg.m-smart.h-verano .rg,.wsvg.m-smart.h-verano .rg0{stroke:#4fd1e8}
+.wsvg.m-smart.h-verano .dT{fill:#ffd34d}.wsvg.m-smart.h-verano .dS,.wsvg.m-smart.h-verano .dD,.wsvg.m-smart.h-verano .sd{fill:#4fd1e8}.wsvg.m-smart.h-verano .rg,.wsvg.m-smart.h-verano .rg0,.wsvg.m-smart.h-verano .rsq{stroke:#4fd1e8}
 .wsvg.h-halloween .dc-halloween,.wsvg.h-halloween .hv-halloween{display:inline}
-.wsvg.m-smart.h-halloween .dT{fill:#ff8c1a}.wsvg.m-smart.h-halloween .dS,.wsvg.m-smart.h-halloween .dD,.wsvg.m-smart.h-halloween .sd{fill:#b46cff}.wsvg.m-smart.h-halloween .rg,.wsvg.m-smart.h-halloween .rg0{stroke:#b46cff}
-.wsvg.m-smart.h-otono .dT{fill:#ffa64d}.wsvg.m-smart.h-otono .dS,.wsvg.m-smart.h-otono .dD,.wsvg.m-smart.h-otono .sd{fill:#e0a526}.wsvg.m-smart.h-otono .rg,.wsvg.m-smart.h-otono .rg0{stroke:#e0a526}
-.wsvg.m-smart .rg,.wsvg.m-smart .rg0{stroke:#5ee0ff}.wsvg.m-smart .hub{fill:#5ee0ff;stroke:#0a0c0f}
+.wsvg.m-smart.h-halloween .dT{fill:#ff8c1a}.wsvg.m-smart.h-halloween .dS,.wsvg.m-smart.h-halloween .dD,.wsvg.m-smart.h-halloween .sd{fill:#b46cff}.wsvg.m-smart.h-halloween .rg,.wsvg.m-smart.h-halloween .rg0,.wsvg.m-smart.h-halloween .rsq{stroke:#b46cff}
+.wsvg.m-smart.h-otono .dT{fill:#ffa64d}.wsvg.m-smart.h-otono .dS,.wsvg.m-smart.h-otono .dD,.wsvg.m-smart.h-otono .sd{fill:#e0a526}.wsvg.m-smart.h-otono .rg,.wsvg.m-smart.h-otono .rg0,.wsvg.m-smart.h-otono .rsq{stroke:#e0a526}
+.wsvg.m-smart .rg,.wsvg.m-smart .rg0,.wsvg.m-smart .rsq{stroke:#5ee0ff}.wsvg.m-smart .hub{fill:#5ee0ff;stroke:#0a0c0f}
 .wsvg.m-lujoso .hv-clasicas path,.wsvg.m-smart .hv-clasicas path{fill:#f4ead2}.wsvg.m-smart .hv-clasicas line,.wsvg.m-smart .hv-clasicas circle{stroke:#ff5a7a;fill:#ff5a7a}
 .wsvg.night.m-clasico .dial{fill:url(#gDialN)}.wsvg.night.m-clasico .tk line{stroke:#efe2c6}.wsvg.night.m-clasico .nm{fill:#efe2c6}.wsvg.night.m-clasico .sd{fill:#ffb3b3}.wsvg.night.m-clasico .sdc{stroke:#efe2c6}
 .wsvg.night.m-clasico .rg,.wsvg.night.m-clasico .rg0{stroke:#efe2c6}.wsvg.night.m-clasico .hv-clasicas path{fill:#efe2c6}.wsvg.night.m-clasico .hv-clasicas line,.wsvg.night.m-clasico .hv-clasicas circle{stroke:#ff6b6b;fill:#ff6b6b}
 .wsvg.day.m-lujoso .dial{fill:url(#gDialLuxDay)}.wsvg.day.m-lujoso .tk line{stroke:#4a5260}.wsvg.day.m-lujoso .nm,.wsvg.day.m-lujoso .sd{fill:#2b3340}.wsvg.day.m-lujoso .sdc{stroke:#4a5260}.wsvg.day.m-lujoso .rg,.wsvg.day.m-lujoso .rg0{stroke:#6f767e}
 .wsvg.day.m-lujoso .hv-clasicas path{fill:#1d2330}.wsvg.day.m-lujoso .luxsub circle[r="23"]{fill:#e9edf2}.wsvg.day.m-lujoso .luxsub text{fill:#3a4250}.wsvg.day.m-lujoso .sTk line,.wsvg.day.m-lujoso .hTk line{stroke:#6f767e}.wsvg.day.m-lujoso .lx24 path,.wsvg.day.m-lujoso .luxsub circle[r="2.2"]{fill:#2b3340}
-.wsvg.day.m-smart .dial{fill:url(#gScreenDay)}.wsvg.day.m-smart .dT{fill:#10161c}.wsvg.day.m-smart .dS,.wsvg.day.m-smart .dD,.wsvg.day.m-smart .sd{fill:#0a7fa0}.wsvg.day.m-smart .rg,.wsvg.day.m-smart .rg0{stroke:#0a7fa0}
+.wsvg.day.m-smart .dial{fill:url(#gScreenDay)}.wsvg.day.m-smart .dT{fill:#10161c}.wsvg.day.m-smart .dS,.wsvg.day.m-smart .dD,.wsvg.day.m-smart .sd{fill:#0a7fa0}.wsvg.day.m-smart .rg,.wsvg.day.m-smart .rg0,.wsvg.day.m-smart .rsq{stroke:#0a7fa0}
 .wsvg.day.m-smart.h-navidad .dT{fill:#c81e1e}.wsvg.day.m-smart.h-navidad .dS,.wsvg.day.m-smart.h-navidad .dD,.wsvg.day.m-smart.h-navidad .sd{fill:#1f7a3a}
 .wsvg.day.m-smart.h-primavera .dT{fill:#d6407e}.wsvg.day.m-smart.h-primavera .dS,.wsvg.day.m-smart.h-primavera .dD,.wsvg.day.m-smart.h-primavera .sd{fill:#3f8f3a}
 .wsvg.day.m-smart.h-otono .dT{fill:#c4501b}.wsvg.day.m-smart.h-otono .dS,.wsvg.day.m-smart.h-otono .dD,.wsvg.day.m-smart.h-otono .sd{fill:#9a6a10}
@@ -255,7 +256,9 @@ h2{font:700 26px/1.1 Cinzel,serif;color:var(--brass);margin:8px 0 4px}
         <g class="dc dc-pascua"><g class="dc-round" data-x="pascua-rim"></g><g class="dc-rect" data-x="pascua-cor"></g></g>
         <g class="dc dc-verano"><g class="dc-round" data-x="verano-rim"></g><g class="dc-rect" data-x="verano-cor"></g></g>
         <g class="dc dc-halloween"><g class="dc-round" data-x="halloween-rim"></g><g class="dc-rect" data-x="halloween-cor"></g></g>
-        <circle class="dial" cx="150" cy="186" r="128" fill="url(#gDial)"/>
+        <circle class="dial dround" cx="150" cy="186" r="128" fill="url(#gDial)"/>
+        <!-- inteligente: pantalla cuadrada con esquinas redondeadas -->
+        <rect class="dial dsq" x="32" y="62" width="236" height="248" rx="54" fill="url(#gScreen)"/>
         <g class="dc dc-navidad flakes"></g>
         <g class="dc dc-primavera petals"></g>
         <g class="dc dc-otono fallen"></g>
@@ -265,6 +268,8 @@ h2{font:700 26px/1.1 Cinzel,serif;color:var(--brass);margin:8px 0 4px}
         <!-- anillo de progreso del tic pasivo -->
         <circle class="rg0" cx="150" cy="186" r="122" fill="none" stroke="#6b1f2b" stroke-opacity=".12" stroke-width="5"/>
         <circle id="ring" class="rg" cx="150" cy="186" r="122" fill="none" stroke="#6b1f2b" stroke-width="5" stroke-linecap="round" transform="rotate(-90 150 186)" stroke-dasharray="766.5" stroke-dashoffset="766.5"/>
+        <rect class="rsq rsq0" x="38" y="68" width="224" height="236" rx="48" fill="none" stroke="#5ee0ff" stroke-opacity=".15" stroke-width="5"/>
+        <rect id="ringSq" class="rsq" x="38" y="68" width="224" height="236" rx="48" fill="none" stroke="#5ee0ff" stroke-width="5" stroke-linecap="round" pathLength="766.5" stroke-dasharray="766.5" stroke-dashoffset="766.5"/>
         <g id="ticks" class="tk"></g>
         <g id="nums" class="nm" font-family="Cinzel,serif" font-weight="700" font-size="19" fill="#2b1a12" text-anchor="middle" dominant-baseline="central"></g>
         <!-- lujoso: dos esferas pequeñas (segundero pequeño y 24 horas) -->
@@ -311,7 +316,8 @@ h2{font:700 26px/1.1 Cinzel,serif;color:var(--brass);margin:8px 0 4px}
         </g>
         <circle class="hub" cx="150" cy="186" r="7" fill="url(#gBrass)" stroke="#2b1a12" stroke-width="1.5"/>
         <!-- cristal -->
-        <circle cx="150" cy="186" r="128" fill="url(#gGlass)"/>
+        <circle class="glass ground" cx="150" cy="186" r="128" fill="url(#gGlass)"/>
+        <rect class="glass gsq" x="32" y="62" width="236" height="248" rx="54" fill="url(#gGlass)"/>
         <g id="crack" class="ck" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.6" stroke-linecap="round"><path d="M212 96l-22 34-18 6-14 26-4 22M190 130l26 14 30 2M172 136l-12-30-26-16M158 162l-30 6-26 20M216 144l6 30"/><path d="M212 96l-22 34-18 6-14 26" stroke="#2b1a12" stroke-opacity=".35" transform="translate(1.5 1.5)"/></g>
       </svg>
     </div>
@@ -701,7 +707,7 @@ const CIRC=766.5;
 function loop(now){
  const dt=Math.min(1,(now-last)/1000);last=now;if(paused){requestAnimationFrame(loop);return}acc+=dt;
  let ticked=false;if(!auto())acc=0;else while(acc>=interval()){acc-=interval();if(!advance(passVal())){snd('fail');floatAt($('watch'),'−1 s ¡falla!',true)}else snd('soft');ticked=true}
- $('ring').setAttribute('stroke-dashoffset',CIRC*(1-acc/interval()));
+ $('ring').setAttribute('stroke-dashoffset',CIRC*(1-acc/interval()));$('ringSq').setAttribute('stroke-dashoffset',CIRC*(1-acc/interval()));
  if(ticked)render();
  requestAnimationFrame(loop)}
 renderShop();render();
