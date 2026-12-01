@@ -435,6 +435,9 @@ const X=n=>'×'+fm(n);
 const CUERDA=[5,3,2,1,.85,.7,.55,.45,.35,.25];
 // el Péndulo acorta la recompensa de oro: de 1 minuto a 1 segundo, en curva
 const PEND=[60,48,38,30,23,17,12,8,5,2.5,1];
+// Muelle real (Orfebrería): multiplica los segundos de cada avance automático; se paga con tiempo (nivel 5 = 6 h)
+const MREAL=[1,2,5,10,25,50,100,250,500,1000,2500];
+const MREAL_COST=[267,800,2400,7200,21600,64800,194400,583200,1749600,5248800];
 const PEND_COST=[8,30,150,1200,7500,19000,48000,120000,300000,750000];
 const goldSec=()=>PEND[st.lv.pendulo]||60;
 const CUERDA_COST=[5,20,100,800,5000,12500,32000,80000,200000,500000]; // precio de cada nivel de la Cuerda
@@ -446,6 +449,7 @@ const UPS=[
  {id:'engranaje',t:1,cur:1,name:'Engranaje doble',icon:'gear',base:80,grow:8,desc:'Multiplica el valor del clic',fx:l=>X(P(l,.25))},
  {id:'pendulo',t:1,cur:1,name:'Péndulo de latón',icon:'pend',base:8,grow:7,costs:PEND_COST,desc:'Acorta el tiempo que hay que generar para cobrar cada recompensa de oro',fx:l=>'oro cada '+fm(PEND[l])+' s'},
  // Orfebrería: mejoran el oro y se pagan con segundos (todos los niveles caben en un día)
+ {id:'mreal',name:'Muelle real',icon:'gear',costs:MREAL_COST,need:'cuerda',desc:'Cada avance automático suma más segundos',fx:l=>'+'+fm(MREAL[l])+' s por avance'},
  {id:'bolsa',name:'Bolsa de cuero',icon:'bag',base:300,grow:2.5,desc:'Más monedas en cada recompensa de oro',fx:l=>fm(1+T(l))+' oro por recompensa'},
  {id:'balanza',name:'Balanza de joyero',icon:'scale',base:3000,grow:2.5,desc:'Multiplica el oro',fx:l=>X(P(l,.1))},
  {id:'trebol',name:'Moneda de la suerte',icon:'coin',base:2000,grow:2.2,desc:'Probabilidad de cobrar el doble en cada minuto',fx:l=>T(l)+' % de oro doble'},
@@ -514,7 +518,7 @@ function snd(kind){if(!cfg.sound||cfg.vol<=0)return;try{actx=actx||new (window.A
 const glob=()=>P(st.perm.maestro,.25);
 const clickVal=()=>(1+T(st.lv.muelle))*P(st.lv.engranaje,.25)*P(st.perm.manos,.4)*glob();
 const auto=()=>st.lv.cuerda>0;
-const passVal=()=>auto()?P(st.perm.motor,.4)*glob():0;
+const passVal=()=>auto()?MREAL[st.lv.mreal]*P(st.perm.motor,.4)*glob():0;
 const interval=()=>st.lv.cuerda?CUERDA[st.lv.cuerda-1]:5;
 const goldPerMin=()=>(1+T(st.lv.bolsa))*P(st.lv.balanza,.1)*P(st.lv.cofre,.2)*P(st.perm.oroP,.25);
 const luck=()=>Math.min(1,.01*T(st.lv.trebol)+.05*st.perm.suerteP);
@@ -524,7 +528,7 @@ const price=u=>u.perm?cost(u)+' de prestigio':u.cur?short(cost(u))+' oro':dur(co
 const ACC=1.35;
 const cost=u=>{const l=L(u)[u.id];
  if(u.perm)return Math.round((1+UPS.filter(x=>x.perm).indexOf(u)/2)*1.6**l); // la rueda: más caras cuanto más avanzada la hora                       // prestigio: 1, 2, 3, 4, 7, 10, 17…
- if(u.costs)return Math.floor(u.costs[l]*(1-.08*st.perm.ahorro));
+ if(u.costs)return Math.floor(u.costs[l]*(u.cur?1-.08*st.perm.ahorro:1));
  if(u.cur)return Math.floor(u.base*u.grow**l*ACC**(l*(l-1)/2)*(1-.08*st.perm.ahorro));  // oro: cada salto es ×1,35 mayor que el anterior
  return Math.floor(u.base*u.grow**l)};                              // segundos: subida fija por nivel (×2,2 a ×3)
 
