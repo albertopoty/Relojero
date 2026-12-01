@@ -449,12 +449,12 @@ const UPS=[
  // Taller del relojero: mejoran el tiempo y se pagan con oro
  {id:'cuerda',t:1,cur:1,name:'Cuerda automática',icon:'key',base:2,grow:7,costs:CUERDA_COST,desc:'El reloj avanza solo. Cada nivel le da más cuerda y avanza más a menudo',fx:l=>l?'cada '+fm(CUERDA[l-1])+' s':'parado'},
  {id:'muelle',t:1,cur:1,name:'Metrónomo',icon:'metro',base:5,grow:3,desc:'Más segundos por cada clic',fx:l=>'+'+fm(1+MET[l])+' s/clic'},
- {id:'engranaje',t:1,cur:1,name:'Engranaje doble',icon:'gear',base:80,grow:5,noacc:1,desc:'Duplica el valor de todos los clics en cada nivel',fx:l=>X(2**l)},
+ {id:'engranaje',t:1,cur:1,name:'Engranaje doble',icon:'gear',base:80,grow:5,noacc:1,desc:'Multiplica todos los clics: +×2 por nivel',fx:l=>X(l?2*l:1)},
  {id:'pendulo',t:1,cur:1,name:'Péndulo de latón',icon:'pend',base:8,grow:7,costs:PEND_COST,desc:'Acorta el tiempo que hay que generar para cobrar cada recompensa de oro',fx:l=>'oro cada '+fm(PEND[l])+' s'},
  // Orfebrería: mejoran el oro y se pagan con segundos (todos los niveles caben en un día)
  {id:'mreal',name:'Muelle real',icon:'spring',costs:MREAL_COST,need:'cuerda',desc:'Cada avance automático suma más segundos',fx:l=>'+'+fm(1+MREAL[l])+' s por avance'},
  {id:'bolsa',name:'Bolsa de cuero',icon:'bag',base:300,grow:2.5,desc:'Más monedas en cada recompensa de oro',fx:l=>fm(l?5*l:1)+' oro por recompensa'},
- {id:'balanza',name:'Balanza de joyero',icon:'scale',base:3000,grow:2.5,desc:'Duplica el oro en cada nivel',fx:l=>X(2**l)},
+ {id:'balanza',name:'Balanza de joyero',icon:'scale',base:3000,grow:2.5,desc:'Multiplica el oro: +×2 por nivel',fx:l=>X(l?2*l:1)},
  {id:'cofre',name:'Cofre del tesoro',icon:'chest',base:20000,grow:3,desc:'Cada hora que genera el reloj te da un porcentaje del oro que tienes',fx:l=>l?'+'+fm(cofrePct(l))+' % de tu oro cada hora':'nada'},
  // Mejoras permanentes: se pagan con prestigio (1 por cada día completado) y no se pierden al reiniciar
  // Rueda del Relojero: 12 mejoras permanentes (5 niveles), se desbloquean en orden de I a XII y se pagan con prestigio
@@ -520,11 +520,11 @@ function snd(kind){if(!cfg.sound||cfg.vol<=0)return;try{actx=actx||new (window.A
  let t=actx.currentTime;for(const [f,d,type,g] of S){const o=actx.createOscillator(),a=actx.createGain();o.type=type;o.frequency.value=f;a.gain.setValueAtTime(g*cfg.vol,t);a.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(a).connect(actx.destination);o.start(t);o.stop(t+d+.02);t+=d*.8}}catch(e){}}
 
 const glob=()=>P(st.perm.maestro,.25);
-const clickVal=()=>(1+MET[st.lv.muelle])*2**st.lv.engranaje*P(st.perm.manos,.4)*glob();
+const clickVal=()=>(1+MET[st.lv.muelle])*(st.lv.engranaje?2*st.lv.engranaje:1)*P(st.perm.manos,.4)*glob();
 const auto=()=>st.lv.cuerda>0;
 const passVal=()=>auto()?(1+MREAL[st.lv.mreal])*P(st.perm.motor,.4)*glob():0;
 const interval=()=>st.lv.cuerda?CUERDA[st.lv.cuerda-1]:5;
-const goldPerMin=()=>(st.lv.bolsa?5*st.lv.bolsa:1)*2**st.lv.balanza*P(st.perm.oroP,.25);
+const goldPerMin=()=>(st.lv.bolsa?5*st.lv.bolsa:1)*(st.lv.balanza?2*st.lv.balanza:1)*P(st.perm.oroP,.25);
 const luck=()=>Math.min(1,.05*st.perm.suerteP);
 const bal=u=>u.perm?st.pp:u.cur?st.gold:st.s;
 const price=u=>u.perm?cost(u)+' de prestigio':u.cur?short(cost(u))+' oro':dur(cost(u));
