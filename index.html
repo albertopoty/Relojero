@@ -38,10 +38,10 @@ h1{font:700 clamp(28px,5vw,44px)/1.05 Cinzel,serif;margin:0;text-align:center;co
 .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 .stat b{display:block;font-size:22px;color:var(--brass);white-space:nowrap}
 .stat span{font-size:13px;color:var(--soft)}
-.hud{display:flex!important;flex-wrap:wrap;justify-content:center;gap:12px;max-width:100%;margin:18px auto 0!important}
-.hud .hitem{padding:10px 22px;background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:999px;min-height:56px}
-.hud .hitem.pres{border-color:#8a6bb0;background:linear-gradient(135deg,rgba(185,150,224,.2),rgba(0,0,0,.18));border-radius:18px;padding:8px 18px}
-.hud .hitem.pres{flex-wrap:nowrap}.pbar{position:relative;flex:0 0 auto;width:clamp(110px,28vw,170px);height:18px;background:rgba(0,0,0,.35);border-radius:9px;overflow:hidden;margin-left:4px}.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8a6bb0,#d9c2f5);transition:width .3s}
+.hud{display:flex!important;flex-wrap:nowrap;justify-content:center;gap:8px;max-width:100%;margin:18px auto 0!important}
+.hud .hitem{padding:6px 14px;min-width:0;background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:999px;min-height:46px}
+.hud .hitem.pres{border-color:#8a6bb0;background:linear-gradient(135deg,rgba(185,150,224,.2),rgba(0,0,0,.18));border-radius:999px;padding:6px 14px}
+.hud .hitem.pres{flex-wrap:nowrap}.hud .hitem svg{width:26px;height:26px;flex:none}.hud .hitem b{font-size:clamp(18px,4.6vw,24px)}.hud .hitem{gap:7px}.pbar{position:relative;flex:0 1 auto;width:clamp(64px,22vw,150px);height:16px;background:rgba(0,0,0,.35);border-radius:9px;overflow:hidden;margin-left:4px}.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8a6bb0,#d9c2f5);transition:width .3s}
 .pbar small{position:absolute;inset:0;display:grid;place-items:center;font:700 11px Figtree,sans-serif;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}
 .hitem{position:relative;display:flex;align-items:center;gap:10px}.hitem svg{width:34px;height:34px;transition:transform .2s}.hitem b{font:700 28px/1 Cinzel,serif;color:#ffe29a;white-space:nowrap;font-variant-numeric:tabular-nums}.hitem.pres b{color:#f3e3ff}
 .hitem.pop svg{transform:scale(1.25) rotate(-12deg)}
@@ -568,7 +568,8 @@ const cost=u=>{const l=L(u)[u.id];
  if(u.cur)return Math.floor(u.base*u.grow**l*(u.noacc?1:ACC**(la*(la-1)/2))*(1-.08*st.perm.ahorro));  // oro: cada salto es ×1,35 mayor que el anterior
  return Math.floor(u.base*u.grow**l)};                              // segundos: subida fija por nivel (×2,2 a ×3)
 
-const short=n=>{n=Math.floor(n);if(n<1e4)return n.toLocaleString('es-ES');const k=['','k','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc'];let i=0;while(n>=1000&&i<k.length-1){n/=1000;i++}return n.toFixed(n<10?2:1).replace('.',',')+k[i]};
+// cifras abreviadas: k = miles, M = millones, B = mil millones, T = billones…
+const short=n=>{n=Math.floor(n);if(n<1e3)return String(n);const k=['','k','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc'];let i=0;while(n>=1000&&i<k.length-1){n/=1000;i++}return (Math.floor(n*(n<10?100:n<100?10:1)+1e-6)/(n<10?100:n<100?10:1)).toString().replace('.',',')+k[i]};
 const p2=n=>String(n).padStart(2,'0');
 function hms(sec){sec=Math.floor(sec);const d=Math.floor(sec/86400),h=Math.floor(sec%86400/3600),m=Math.floor(sec%3600/60),s=sec%60;return{d,txt:`${d}:${p2(h)}:${p2(m)}:${p2(s)}`}}
 function dur(sec){sec=Math.floor(sec);if(sec<60)return sec+' s';if(sec<3600)return Math.floor(sec/60)+' min '+(sec%60)+' s';if(sec<86400)return Math.floor(sec/3600)+' h '+Math.floor(sec%3600/60)+' min';return short(sec/86400)+' días'}
