@@ -74,6 +74,7 @@ h1{font:700 clamp(28px,5vw,44px)/1.05 Cinzel,serif;margin:0;text-align:center;co
 .btn.danger2{background:#c2544a;border-color:#c2544a;color:#fff}
 .warn{color:var(--soft);margin:0}
 .opt{display:flex;justify-content:space-between;align-items:center;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-height:48px;text-align:left}
+.opt select{font:inherit;font-size:15px;background:var(--bg);color:var(--ink);border:1px solid var(--brass2);border-radius:10px;padding:8px 10px;min-height:40px;max-width:60%}
 .opt input[type=checkbox]{width:22px;height:22px;accent-color:var(--brass)}.opt input[type=range]{width:50%;accent-color:var(--brass)}
 .still .watch svg,.still .up,.still .menu{transition:none;animation:none}.still .float{animation-duration:.01s}
 .float.bad{color:#ff9a8f}
@@ -114,6 +115,18 @@ h1{font:700 clamp(28px,5vw,44px)/1.05 Cinzel,serif;margin:0;text-align:center;co
 .wsvg.m-smart.h-otono .dT{fill:#ffa64d}.wsvg.m-smart.h-otono .dS,.wsvg.m-smart.h-otono .dD,.wsvg.m-smart.h-otono .sd{fill:#e0a526}.wsvg.m-smart.h-otono .rg,.wsvg.m-smart.h-otono .rg0{stroke:#e0a526}
 .wsvg.m-smart .rg,.wsvg.m-smart .rg0{stroke:#5ee0ff}.wsvg.m-smart .hub{fill:#5ee0ff;stroke:#0a0c0f}
 .wsvg.m-lujoso .hv-clasicas path,.wsvg.m-smart .hv-clasicas path{fill:#f4ead2}.wsvg.m-smart .hv-clasicas line,.wsvg.m-smart .hv-clasicas circle{stroke:#ff5a7a;fill:#ff5a7a}
+.wsvg.night.m-clasico .dial{fill:url(#gDialN)}.wsvg.night.m-clasico .tk line{stroke:#efe2c6}.wsvg.night.m-clasico .nm{fill:#efe2c6}.wsvg.night.m-clasico .sd{fill:#ffb3b3}.wsvg.night.m-clasico .sdc{stroke:#efe2c6}
+.wsvg.night.m-clasico .rg,.wsvg.night.m-clasico .rg0{stroke:#efe2c6}.wsvg.night.m-clasico .hv-clasicas path{fill:#efe2c6}.wsvg.night.m-clasico .hv-clasicas line,.wsvg.night.m-clasico .hv-clasicas circle{stroke:#ff6b6b;fill:#ff6b6b}
+.wsvg.day.m-lujoso .dial{fill:url(#gDialLuxDay)}.wsvg.day.m-lujoso .tk line{stroke:#4a5260}.wsvg.day.m-lujoso .nm,.wsvg.day.m-lujoso .sd{fill:#2b3340}.wsvg.day.m-lujoso .sdc{stroke:#4a5260}.wsvg.day.m-lujoso .rg,.wsvg.day.m-lujoso .rg0{stroke:#6f767e}
+.wsvg.day.m-lujoso .hv-clasicas path{fill:#1d2330}.wsvg.day.m-lujoso .luxsub circle[r="23"]{fill:#e9edf2}.wsvg.day.m-lujoso .luxsub text{fill:#3a4250}.wsvg.day.m-lujoso .sTk line,.wsvg.day.m-lujoso .hTk line{stroke:#6f767e}.wsvg.day.m-lujoso .lx24 path,.wsvg.day.m-lujoso .luxsub circle[r="2.2"]{fill:#2b3340}
+.wsvg.day.m-smart .dial{fill:url(#gScreenDay)}.wsvg.day.m-smart .dT{fill:#10161c}.wsvg.day.m-smart .dS,.wsvg.day.m-smart .dD,.wsvg.day.m-smart .sd{fill:#0a7fa0}.wsvg.day.m-smart .rg,.wsvg.day.m-smart .rg0{stroke:#0a7fa0}
+.wsvg.day.m-smart.h-navidad .dT{fill:#c81e1e}.wsvg.day.m-smart.h-navidad .dS,.wsvg.day.m-smart.h-navidad .dD,.wsvg.day.m-smart.h-navidad .sd{fill:#1f7a3a}
+.wsvg.day.m-smart.h-primavera .dT{fill:#d6407e}.wsvg.day.m-smart.h-primavera .dS,.wsvg.day.m-smart.h-primavera .dD,.wsvg.day.m-smart.h-primavera .sd{fill:#3f8f3a}
+.wsvg.day.m-smart.h-otono .dT{fill:#c4501b}.wsvg.day.m-smart.h-otono .dS,.wsvg.day.m-smart.h-otono .dD,.wsvg.day.m-smart.h-otono .sd{fill:#9a6a10}
+.wsvg.day.m-smart.h-pascua .dT{fill:#7a4fc4}.wsvg.day.m-smart.h-pascua .dS,.wsvg.day.m-smart.h-pascua .dD,.wsvg.day.m-smart.h-pascua .sd{fill:#a67c00}
+.wsvg.day.m-smart.h-verano .dT{fill:#d98a00}.wsvg.day.m-smart.h-verano .dS,.wsvg.day.m-smart.h-verano .dD,.wsvg.day.m-smart.h-verano .sd{fill:#0a8fa8}
+.wsvg.day.m-smart.h-halloween .dT{fill:#e06a00}.wsvg.day.m-smart.h-halloween .dS,.wsvg.day.m-smart.h-halloween .dD,.wsvg.day.m-smart.h-halloween .sd{fill:#6b3fa0}
+.wsvg.day.m-smart .tk line{stroke:#0a7fa0}
 .shopPrev{display:grid;place-items:center;background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:16px;padding:14px}.shopPrev svg{width:min(56vw,190px);height:auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.4))}
 .shopNote{font:500 12px Figtree,sans-serif;color:var(--soft)}
 .shopSec{font:700 18px Cinzel,serif;color:var(--brass);margin:12px 0 0;text-align:left}
@@ -198,6 +211,8 @@ h2{font:700 26px/1.1 Cinzel,serif;color:var(--brass);margin:8px 0 4px}
           <radialGradient id="gScreen" cx="40%" cy="30%" r="80%">
             <stop offset="0" stop-color="#18222c"/><stop offset="1" stop-color="#05080b"/>
           </radialGradient>
+          <radialGradient id="gDialLuxDay" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d5dbe2"/></radialGradient>
+          <radialGradient id="gScreenDay" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#f4f8fa"/><stop offset="1" stop-color="#c9d3da"/></radialGradient>
           <linearGradient id="gCase" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stop-color="#5a5f68"/><stop offset=".5" stop-color="#2b2e34"/><stop offset="1" stop-color="#15171a"/>
           </linearGradient>
@@ -379,6 +394,7 @@ h2{font:700 26px/1.1 Cinzel,serif;color:var(--brass);margin:8px 0 4px}
    <label class="opt"><span>Volumen</span><input type="range" id="oVol" min="0" max="1" step="0.05"></label>
    <label class="opt"><span>Números flotantes</span><input type="checkbox" id="oFloats"></label>
    <label class="opt"><span>Animaciones</span><input type="checkbox" id="oMotion"></label>
+   <label class="opt"><span>Modo</span><select id="oMode"><option value="auto">Automático (según la hora)</option><option value="dia">Día</option><option value="noche">Noche</option></select></label>
    <button class="btn wide" id="mSetBack">Volver</button>
   </div>
  </div>
@@ -492,7 +508,9 @@ const broken=()=>!st.fixed;
 const FAIL=.15;const fixCost=()=>Math.max(0,5-st.perm.reparar);
 
 let lastClick=0,acc=0,last=performance.now(),paused=true;
-let cfg={sound:true,vol:.5,floats:true,motion:true};
+let cfg={sound:true,vol:.5,floats:true,motion:true,mode:'auto'};let lookReady=false;
+// modo día / noche: automático según la hora local (de 7:00 a 20:59 es de día), o fijado en Ajustes
+const isNight=()=>cfg.mode==='noche'||(cfg.mode!=='dia'&&(()=>{const H=new Date().getHours();return H<7||H>=21})());
 try{const c=JSON.parse(localStorage.getItem('relojero-ajustes')||'{}');cfg={...cfg,...c}}catch(e){}
 // sonidos sintetizados (sin archivos)
 // ---- logros: se guardan aparte de la partida y no se borran con "Nueva partida" ----
@@ -690,11 +708,12 @@ renderShop();render();
 
 // ---- ajustes ----
 function saveCfg(){try{localStorage.setItem('relojero-ajustes',JSON.stringify(cfg))}catch(e){}}
-function applyCfg(){document.body.classList.toggle('still',!cfg.motion);$('oSound').checked=cfg.sound;$('oVol').value=cfg.vol;$('oVol').disabled=!cfg.sound;$('oFloats').checked=cfg.floats;$('oMotion').checked=cfg.motion}
+function applyCfg(){document.body.classList.toggle('still',!cfg.motion);$('oSound').checked=cfg.sound;$('oVol').value=cfg.vol;$('oVol').disabled=!cfg.sound;$('oFloats').checked=cfg.floats;$('oMotion').checked=cfg.motion;$('oMode').value=cfg.mode}
 $('oSound').onchange=e=>{cfg.sound=e.target.checked;applyCfg();saveCfg();snd('tick')};
 $('oVol').oninput=e=>{cfg.vol=+e.target.value;saveCfg()};$('oVol').onchange=()=>snd('tick');
 $('oFloats').onchange=e=>{cfg.floats=e.target.checked;saveCfg()};
 $('oMotion').onchange=e=>{cfg.motion=e.target.checked;applyCfg();saveCfg()};
+$('oMode').onchange=e=>{cfg.mode=e.target.value;saveCfg();snd('tick');menuClock()};
 applyCfg();
 
 // ---- menú de inicio ----
@@ -704,7 +723,8 @@ function menuClock(){const d=new Date(),H=d.getHours(),M=d.getMinutes(),S=d.getS
  $('mH').setAttribute('transform',`rotate(${(H%12+M/60)*30} 100 124)`);
  $('mM').setAttribute('transform',`rotate(${(M+S/60)*6} 100 124)`);
  $('mS').setAttribute('transform',`rotate(${S*6} 100 124)`);
- const day=H>=7&&H<21;document.querySelector('.mclock').classList.toggle('night',!day);
+ const day=!isNight();document.querySelector('.mclock').classList.toggle('night',!day);
+ document.documentElement.style.colorScheme=day?'light':'dark';if(lookReady)applyLook();
  $('mNow').textContent=(day?'De día · ':'De noche · ')+p2(H)+':'+p2(M)}
 menuClock();setInterval(menuClock,1000);
 const hasSave=()=>st.total>0||st.p>0||st.pp>0;
@@ -724,7 +744,7 @@ const SHOP={m:[{id:'clasico',name:'Clásico',desc:'Reloj de bolsillo de latón'}
  h:[{id:'clasicas',name:'Clásicas',desc:'Agujas negras y segundero rojo'},{id:'navidad',name:'Navideñas',desc:'Bastón de caramelo, abeto y estrella'},{id:'primavera',name:'Primaverales',desc:'Tallos, hojas y una flor en el segundero'},{id:'otono',name:'Otoñales',desc:'Ramas con hojas secas, una bellota y hojas caídas'},{id:'pascua',name:'Pascua',desc:'Colores pastel, huevos pintados y un pollito'},{id:'verano',name:'Verano',desc:'Sol, palmera, pelota de playa, estrellas de mar y conchas'},{id:'halloween',name:'Halloween',desc:'Calabaza, murciélago, fantasma y telaraña'}]};
 let look={own:{clasico:1,clasicas:1},m:'clasico',h:'clasicas'};try{look={...look,...JSON.parse(localStorage.getItem('relojero-tienda')||'{}')}}catch(e){}
 let prev={m:look.m,h:look.h};
-const lookCls=(m,h)=>'wsvg m-'+m+' h-'+h;
+const lookCls=(m,h)=>'wsvg m-'+m+' h-'+h+(isNight()?' night':' day');
 function applyLook(){$('wsvg').setAttribute('class',lookCls(look.m,look.h))}
 (function seasonal(){const W=$('wsvg'),q=s=>W.querySelector(s),R=d=>d*Math.PI/180,pt=(r,a)=>[150+r*Math.sin(R(a)),186-r*Math.cos(R(a))];
  // nieve: casquete sobre la parte alta de la caja, con goterones irregulares
@@ -812,7 +832,7 @@ function shopClick(e){const li=e.target.closest('li');if(!li)return;const k=li.d
  try{localStorage.setItem('relojero-tienda',JSON.stringify(look))}catch(e){}applyLook();renderShopLook()}
 $('shopM').onclick=shopClick;$('shopH').onclick=shopClick;
 $('mShop').onclick=()=>{snd('tick');prev={m:look.m,h:look.h};renderShopLook();view('mTienda')};$('mShopBack').onclick=()=>view('mMain');
-applyLook();
+applyLook();lookReady=true;
 $('mLog').onclick=()=>{snd('tick');renderLogs();view('mLogros')};$('mLogBack').onclick=()=>view('mMain');$('mSetBack').onclick=()=>view('mMain');
 $('toMenu').onclick=openMenu;$('toMenu2').onclick=openMenu;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('menu').classList.contains('on')){if(!$('mMain').hidden)hasSave()&&closeMenu();else view('mMain')}else openMenu()}});
