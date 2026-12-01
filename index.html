@@ -38,7 +38,11 @@ h1{font:700 clamp(28px,5vw,44px)/1.05 Cinzel,serif;margin:0;text-align:center;co
 .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 .stat b{display:block;font-size:22px;color:var(--brass);white-space:nowrap}
 .stat span{font-size:13px;color:var(--soft)}
-.hud{display:flex!important;justify-content:center;gap:clamp(20px,6vw,48px);width:fit-content;max-width:100%;margin:18px auto 0!important;padding:10px 26px;background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:999px}
+.hud{display:flex!important;flex-wrap:wrap;justify-content:center;gap:12px;max-width:100%;margin:18px auto 0!important}
+.hud .hitem{padding:10px 22px;background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:999px;min-height:56px}
+.hud .hitem.pres{border-color:#8a6bb0;background:linear-gradient(135deg,rgba(185,150,224,.2),rgba(0,0,0,.18));border-radius:18px;padding:8px 18px}
+.pnext{display:grid;gap:3px;min-width:120px;margin-left:4px}.pbar{height:8px;background:rgba(0,0,0,.35);border-radius:5px;overflow:hidden}.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#b996e0,#f3e3ff);transition:width .3s}
+.pnext small{font-size:12px;color:var(--soft);white-space:nowrap}
 .hitem{position:relative;display:flex;align-items:center;gap:10px}.hitem svg{width:34px;height:34px;transition:transform .2s}.hitem b{font:700 28px/1 Cinzel,serif;color:#ffe29a;white-space:nowrap;font-variant-numeric:tabular-nums}.hitem.pres b{color:#f3e3ff}
 .hitem.pop svg{transform:scale(1.25) rotate(-12deg)}
 .stat.wide2{grid-column:1/-1}
@@ -188,7 +192,7 @@ h2{font:700 26px/1.1 Cinzel,serif;color:var(--brass);margin:8px 0 4px}
 
   <section class="hud" aria-label="Oro y prestigio">
     <div class="hitem" id="goldBox" title="Oro"><svg class="coin" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#a8822f"/><circle cx="20" cy="18.5" r="16" fill="#e8c565"/><circle cx="20" cy="18.5" r="11.5" fill="none" stroke="#a8822f" stroke-width="2"/><path d="M20 11v15M16 14.5h6a3 3 0 0 1 0 4h-4a3 3 0 0 0 0 4h6" fill="none" stroke="#7d5c1c" stroke-width="2.2" stroke-linecap="round"/></svg><b id="gold">0</b></div>
-    <div class="hitem pres" id="presBox" title="Prestigio"><svg class="star" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3l4.6 10.4 11.3 1.1-8.5 7.5 2.5 11.1L20 27.4l-9.9 5.7 2.5-11.1-8.5-7.5 11.3-1.1z" fill="#f3e3ff" stroke="#b996e0" stroke-width="2" stroke-linejoin="round"/></svg><b id="ppBig">0</b></div>
+    <div class="hitem pres" id="presBox" title="Prestigio"><svg class="star" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3l4.6 10.4 11.3 1.1-8.5 7.5 2.5 11.1L20 27.4l-9.9 5.7 2.5-11.1-8.5-7.5 11.3-1.1z" fill="#f3e3ff" stroke="#b996e0" stroke-width="2" stroke-linejoin="round"/></svg><b id="ppBig">0</b><div class="pnext"><div class="pbar" aria-hidden="true"><i id="pbar"></i></div><small id="pnextL">0 % para el siguiente</small></div></div>
   </section>
   <section class="stage">
     <div class="watch" id="watch" tabindex="0" role="button" aria-label="Pulsar el reloj">
@@ -330,7 +334,6 @@ h2{font:700 26px/1.1 Cinzel,serif;color:var(--brass);margin:8px 0 4px}
       <div class="stats">
         <div class="stat"><b id="sClick">+1 s</b><span>por clic</span></div>
         <div class="stat"><b id="sPass">+1 s</b><span id="sPassL">cada 5 s</span></div>
-        <div class="stat wide2"><b id="sTotal">0 %</b><span id="sTotalL">para completar el día 1</span><div class="gbar" aria-hidden="true"><i id="gbar"></i></div></div>
       </div>
       <p class="hint">El tiempo se mejora con oro y el oro con tiempo. Cada día completo te da 1 de prestigio, que se gasta con el Relojero al romper el reloj.</p>
       <div class="corr" id="corrBox" hidden><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="28" r="20" fill="#2a1638" stroke="#9b6bd6" stroke-width="3"/><path d="M26 28V14M26 28l-9 5" stroke="#d7b6ff" stroke-width="3" stroke-linecap="round"/><path d="M8 10l6 5-6 4 7 4" fill="none" stroke="#7ee0a1" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 30a12 12 0 0 1 22-7" fill="none" stroke="#9b6bd6" stroke-width="2" stroke-dasharray="3 3"/></svg><div><b>Tiempo corrupto</b><span id="corrL"></span></div><button class="btn" id="corrBtn"></button></div>
@@ -626,13 +629,15 @@ function render(){
  $('sClick').textContent='+'+short(clickVal())+' s';
  $('sPass').textContent=auto()?'+'+short(passVal())+' s':'Parado';
  $('sPassL').textContent=auto()?'cada '+String(interval()).replace('.',',')+' s':'compra la Cuerda automática';
- $('sTotal').textContent=(st.s%DAY/DAY*100).toFixed(1).replace('.',',')+' %';$('sTotalL').textContent='para completar el día '+(Math.floor(st.s/DAY)+1)+(st.ppRun?' · llevas +'+st.ppRun+' de prestigio en este reloj':'');
+ // progreso hasta el siguiente prestigio: el siguiente día que el reloj aún no ha completado
+ const pf=Math.max(0,Math.min(1,(st.s-st.dayMax*DAY)/DAY));$('pbar').style.width=(pf*100)+'%';
+ $('pnextL').textContent=(pf*100).toFixed(1).replace('.',',')+' % para el siguiente';$('presBox').title='Siguiente prestigio al llegar al día '+(st.dayMax+1)+(st.ppRun?' · llevas +'+st.ppRun+' en este reloj':'');
  const hasC=st.perm.corrupto>0,cc=corrCost();$('corrBox').hidden=!hasC;$('corrBox').classList.toggle('on',st.corrOn);$('watch').classList.toggle('corrupt',st.corrOn);
  if(hasC){$('corrBtn').textContent=st.corrOn?'Desactivar':'Activar · '+short(cc)+' oro';$('corrBtn').disabled=!st.corrOn&&st.gold<cc;
   $('corrL').textContent=st.corrOn?'Activo: cada clic retrocede el reloj · '+Math.ceil(goldSec()-st.cAcc)+' s para la siguiente paga ×'+fm(TV('corrupto',st.perm.corrupto,1)):'Tus clics retroceden el reloj; cada minuto retrocedido da ×'+fm(TV('corrupto',st.perm.corrupto,1))+' de oro. Cuesta el 20 % de tu oro (mín. 1.000)'}
  const canBreak=st.maxS>=DAY;$('hammer').disabled=!canBreak;$('hammerL').textContent=canBreak?'Rompe el reloj para empezar uno nuevo y visitar al Relojero':'Disponible al completar el primer día (1:00:00:00)';
  $('gold').textContent=short(st.gold);$('goldBox').setAttribute('aria-label',short(st.gold)+' de oro');
- $('gbar').style.width=(st.s%DAY/DAY*100)+'%';
+
  hands();refreshShop()}
 
 const COOL=100; // anti-autoclic: como mucho un clic cada 0,1 s reales
