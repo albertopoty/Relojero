@@ -217,23 +217,7 @@ html,body{height:100%}body{overflow:hidden}
 </style>
 </head>
 <body>
-<div class="app" id="app">
-  <header class="bar">
-    <button class="ibtn" id="toMenu" aria-label="Menú de inicio" title="Menú de inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5L12 4l9 7.5M5.5 9.5V20h4.5v-6h4v6h4.5V9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <h1 class="ttl">El Relojero</h1>
-    <button class="ibtn" id="toUp" aria-label="Mejoras" title="Mejoras"><svg class="i-up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-4M12 16V8M17 16V5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M14.5 6.5L17 4l2.5 2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="i-clock" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9v4l3 2M10 3h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-  </header>
-  <section class="hud" aria-label="Oro y prestigio">
-    <div class="hitem" id="goldBox" title="Oro"><svg class="coin" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#a8822f"/><circle cx="20" cy="18.5" r="16" fill="#e8c565"/><circle cx="20" cy="18.5" r="11.5" fill="none" stroke="#a8822f" stroke-width="2"/><path d="M20 11v15M16 14.5h6a3 3 0 0 1 0 4h-4a3 3 0 0 0 0 4h6" fill="none" stroke="#7d5c1c" stroke-width="2.2" stroke-linecap="round"/></svg><b id="gold">0</b></div>
-    <div class="hitem pres" id="presBox" title="Prestigio"><svg class="star" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3l4.6 10.4 11.3 1.1-8.5 7.5 2.5 11.1L20 27.4l-9.9 5.7 2.5-11.1-8.5-7.5 11.3-1.1z" fill="#f3e3ff" stroke="#b996e0" stroke-width="2" stroke-linejoin="round"/></svg><b id="ppBig">0</b><div class="pbar" aria-label="Progreso hacia el siguiente prestigio"><i id="pbar"></i><small id="pnextL">24h 00m</small></div></div>
-  </section>
-
-  <!-- pantalla 1: el reloj -->
-  <section class="scr" id="scrGame">
-    <div class="wwrap">
-    <div class="watch" id="watch" tabindex="0" role="button" aria-label="Pulsar el reloj">
-      <svg class="wsvg m-clasico h-clasicas" id="wsvg" viewBox="0 0 300 336" aria-hidden="true">
-        <defs>
+<svg class="sdefs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
           <radialGradient id="gBrass" cx="35%" cy="30%" r="80%">
             <stop offset="0" stop-color="#ffe7a3"/><stop offset=".45" stop-color="#d9b45a"/><stop offset="1" stop-color="#7d5c1c"/>
           </radialGradient>
@@ -261,7 +245,24 @@ html,body{height:100%}body{overflow:hidden}
             <stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/>
           </linearGradient>
           <pattern id="pCane" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><rect width="10" height="10" fill="#fff"/><rect width="5" height="10" fill="#d0202e"/></pattern>
-        </defs>
+        <radialGradient id="gDialN" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#2a3350"/><stop offset="1" stop-color="#0c1020"/></radialGradient></defs></svg>
+<div class="app" id="app">
+  <header class="bar">
+    <button class="ibtn" id="toMenu" aria-label="Menú de inicio" title="Menú de inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5L12 4l9 7.5M5.5 9.5V20h4.5v-6h4v6h4.5V9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <h1 class="ttl">El Relojero</h1>
+    <button class="ibtn" id="toUp" aria-label="Mejoras" title="Mejoras"><svg class="i-up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-4M12 16V8M17 16V5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M14.5 6.5L17 4l2.5 2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="i-clock" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9v4l3 2M10 3h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  </header>
+  <section class="hud" aria-label="Oro y prestigio">
+    <div class="hitem" id="goldBox" title="Oro"><svg class="coin" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#a8822f"/><circle cx="20" cy="18.5" r="16" fill="#e8c565"/><circle cx="20" cy="18.5" r="11.5" fill="none" stroke="#a8822f" stroke-width="2"/><path d="M20 11v15M16 14.5h6a3 3 0 0 1 0 4h-4a3 3 0 0 0 0 4h6" fill="none" stroke="#7d5c1c" stroke-width="2.2" stroke-linecap="round"/></svg><b id="gold">0</b></div>
+    <div class="hitem pres" id="presBox" title="Prestigio"><svg class="star" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3l4.6 10.4 11.3 1.1-8.5 7.5 2.5 11.1L20 27.4l-9.9 5.7 2.5-11.1-8.5-7.5 11.3-1.1z" fill="#f3e3ff" stroke="#b996e0" stroke-width="2" stroke-linejoin="round"/></svg><b id="ppBig">0</b><div class="pbar" aria-label="Progreso hacia el siguiente prestigio"><i id="pbar"></i><small id="pnextL">24h 00m</small></div></div>
+  </section>
+
+  <!-- pantalla 1: el reloj -->
+  <section class="scr" id="scrGame">
+    <div class="wwrap">
+    <div class="watch" id="watch" tabindex="0" role="button" aria-label="Pulsar el reloj">
+      <svg class="wsvg m-clasico h-clasicas" id="wsvg" viewBox="0 0 300 336" aria-hidden="true">
+        
         <!-- modelo clásico: reloj de bolsillo de latón -->
         <g class="mdl m-clasico">
           <circle cx="150" cy="22" r="16" fill="none" stroke="url(#gBrass)" stroke-width="7"/>
@@ -396,7 +397,7 @@ html,body{height:100%}body{overflow:hidden}
  <div class="mcard">
   <svg class="mclock" viewBox="0 0 200 224" aria-hidden="true">
    <circle cx="100" cy="16" r="11" fill="none" stroke="url(#gBrass)" stroke-width="5"/><rect x="90" y="24" width="20" height="13" rx="3" fill="url(#gBrass)"/>
-   <circle cx="100" cy="124" r="96" fill="url(#gBrass)"/><circle cx="100" cy="124" r="86" fill="#8d6a24"/><defs><radialGradient id="gDialN" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#2a3350"/><stop offset="1" stop-color="#0c1020"/></radialGradient></defs><circle id="mDial" cx="100" cy="124" r="82" fill="url(#gDial)"/>
+   <circle cx="100" cy="124" r="96" fill="url(#gBrass)"/><circle cx="100" cy="124" r="86" fill="#8d6a24"/><circle id="mDial" cx="100" cy="124" r="82" fill="url(#gDial)"/>
    <g id="mTicks"></g>
    <path id="mH" d="M97 124 L99 80 L100 74 L101 80 L103 124 Z" fill="#2b1a12"/>
    <path id="mM" d="M98 124 L99.5 56 L100 50 L100.5 56 L102 124 Z" fill="#2b1a12"/>
@@ -420,7 +421,7 @@ html,body{height:100%}body{overflow:hidden}
   </div>
   <div class="mview" id="mTienda" hidden>
    <div class="shopPrev" id="shopPrev"></div>
-   <p class="warn">Por ahora todo es gratis, para ir probando.</p>
+   <p class="warn">Los diseños son gratis; algunos se desbloquean con logros.</p>
    <h4 class="shopSec">Relojes</h4><ul class="items" id="shopM"></ul>
    <h4 class="shopSec">Agujas <small class="shopNote">(en el inteligente cambian los colores de la pantalla)</small></h4><ul class="items" id="shopH"></ul>
    <button class="btn wide" id="mShopBack">Volver</button>
@@ -891,7 +892,7 @@ function applyLook(){$('wsvg').setAttribute('class',lookCls(look.m,look.h))}
  W.querySelector('.links').innerHTML=l.join('')})();
 (function stones(){const s=[];for(let i=0;i<24;i++){const a=i*15*Math.PI/180;s.push(`<circle cx="${150+140*Math.sin(a)}" cy="${186-140*Math.cos(a)}" r="${i%2?2.4:3.4}" fill="${i%2?'#fff8e0':'#e9f6ff'}" stroke="#9fc7e0" stroke-width=".6"/>`)}$('wsvg').querySelector('.stones').innerHTML=s.join('')})();
 function renderShopLook(){
- const c=$('wsvg').cloneNode(true);c.removeAttribute('id');c.querySelectorAll('[id]').forEach(e=>{if(!e.closest('defs'))e.removeAttribute('id')});c.querySelector('defs').remove();
+ const c=$('wsvg').cloneNode(true);c.removeAttribute('id');c.querySelectorAll('[id]').forEach(e=>{if(!e.closest('defs'))e.removeAttribute('id')});c.querySelector('defs')?.remove();
  c.setAttribute('class',lookCls(prev.m,prev.h));c.querySelector('.hH').setAttribute('transform','rotate(305 150 186)');c.querySelector('.hM').setAttribute('transform','rotate(60 150 186)');c.querySelector('.hS').setAttribute('transform','rotate(200 150 186)');c.querySelector('.ck').style.display='none';
  $('shopPrev').replaceChildren(c);
  const row=(k,it)=>{const own=look.own[it.id],eq=look[k]===it.id,sel=prev[k]===it.id,lock=it.req&&!logros[it.req]&&!own,lg=it.req&&LOGROS.find(x=>x.id===it.req);
