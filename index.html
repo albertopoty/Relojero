@@ -355,7 +355,7 @@ h2{font:700 26px/1.1 Cinzel,serif;color:var(--brass);margin:8px 0 4px}
   <p class="hint">Mejoras de oro. Se pagan con segundos: el reloj retrocede, pero el oro sigue saliendo de cada minuto que generes.</p>
   <div class="shop" id="gshop"></div>
   <div class="foot">
-    <span id="saved">La partida se guarda en este navegador</span>
+    <span><span id="playTime">Tiempo de partida: 0 min</span> · <span id="saved">La partida se guarda en este navegador</span></span>
     <button class="btn" id="toMenu2">Volver al menú</button>
   </div>
 </section>
@@ -513,7 +513,7 @@ if(st.perm.metroP){st.pp+=2*T(st.perm.metroP)}delete st.perm.metroP;delete st.lv
 const DAY=86400;
 // tiempo generado que pide el prestigio nº n: 24 h el 1º, luego ×1,25 hasta el 10º, ×1,5 hasta el 60º y ×2 a partir de ahí
 function presReq(n){let r=DAY;for(let k=2;k<=n;k++)r*=k<=10?1.25:k<=60?1.5:2;return r}
-if(st.maxS<st.s)st.maxS=st.s;if(st.pCount==null){st.pCount=0;st.pAcc=0}
+if(st.maxS<st.s)st.maxS=st.s;if(st.pCount==null){st.pCount=0;st.pAcc=0}if(!st.startedAt)st.startedAt=Date.now();
 // el Calendario perpetuo ya no existe: se devuelve el prestigio gastado en él
 if(st.perm.calendario){for(let l=0;l<st.perm.calendario;l++)st.pp+=[6,9,14,23,36][l]||0}delete st.perm.calendario;delete st.dayMax;st.done=false;
 // cada reloj empieza roto; el nombre al repararlo depende de cuántos días llevas
@@ -675,6 +675,10 @@ function askBreak(){if(st.total<DAY)return;
  $('pd').innerHTML=`Con el martillo rompes tu ${tier(st.p)[0].toLowerCase()} y empiezas de nuevo: pierdes los segundos, el oro y las mejoras de esta partida. Te quedas con tu prestigio (<b>${st.pp}</b>) y el Relojero te ofrecerá sus mejoras permanentes antes de darte un reloj nuevo (que vendrá roto otra vez).`;
  $('prest').classList.add('on');paused=true;setTimeout(()=>$('pno').focus(),50)}
 $('hammer').onclick=askBreak;
+// tiempo real de partida desde "Nueva partida" (no se reinicia al romper el reloj)
+function playTime(){const s=Math.max(0,Math.floor((Date.now()-(st.startedAt||Date.now()))/1000)),d=Math.floor(s/86400),hh=Math.floor(s%86400/3600),mm=Math.floor(s%3600/60);
+ $('playTime').textContent='Tiempo de partida: '+(d?d+' d '+hh+' h '+mm+' min':hh?hh+' h '+mm+' min':mm+' min '+(s%60)+' s')}
+setInterval(playTime,1000);playTime();
 const CORR_MIN=1e6;const corrCost=()=>Math.max(CORR_MIN,Math.floor(st.gold*.2));
 $('corrBtn').onclick=()=>{if(!st.perm.corrupto)return;
  if(st.corrOn){st.corrOn=false;snd('tick')}
@@ -684,7 +688,7 @@ $('pno').onclick=()=>{$('prest').classList.remove('on');paused=false;last=perfor
 $('fixBtn').onclick=()=>{const fc=fixCost();if(st.fixed||st.gold<fc)return;st.gold-=fc;st.fixed=true;snd('coin');unlock('arreglo');
  const w=$('watch');floatAt(w,'¡Reparado!',false);renderShop();render();save()};
 // ventana intermedia: tras el prestigio se eligen las mejoras permanentes y luego empieza el siguiente reloj
-$('pgo').onclick=()=>{snd('fail');unlock('reinicio');const keep={p:st.p+1,pp:st.pp,perm:st.perm,pCount:st.pCount,pAcc:st.pAcc};st=fresh();Object.assign(st,keep);st.inShop=true;
+$('pgo').onclick=()=>{snd('fail');unlock('reinicio');const keep={p:st.p+1,pp:st.pp,perm:st.perm,pCount:st.pCount,pAcc:st.pAcc,startedAt:st.startedAt};st=fresh();Object.assign(st,keep);st.inShop=true;
  acc=0;$('prest').classList.remove('on');save();say('hello');openPerm()};
 const LINES={
  hello0:['¡Menudo martillazo! Tranquilo, de relojes rotos vivo yo. Sin prestigio poco te puedo ofrecer: vuelve cuando tu reloj haya dado alguna vuelta de 24 horas.','Vaya, otro reloj hecho trizas… Aún no tienes prestigio para mis piezas buenas. Llévate este nuevo y que corra el tiempo.'],
@@ -759,7 +763,7 @@ function openMenu(){paused=true;save();$('mLogN').textContent=LOGROS.filter(l=>l
  c.classList.toggle('big',hasSave());$('mNew').classList.toggle('big',!hasSave());
  $('menu').classList.add('on');view('mMain')}
 function closeMenu(){$('menu').classList.remove('on');paused=false;last=performance.now();renderShop();render();if(st.inShop)openPerm()}
-function newGame(){st=fresh();acc=0;lastClick=0;$('prest').classList.remove('on');save();closeMenu()}
+function newGame(){st=fresh();st.startedAt=Date.now();acc=0;lastClick=0;$('prest').classList.remove('on');save();closeMenu()}
 $('mCont').onclick=()=>{snd('tick');closeMenu()};
 $('mNew').onclick=()=>{snd('tick');hasSave()?view('mConfirm'):newGame()};
 $('mNewYes').onclick=()=>{snd('tick');newGame()};$('mNewNo').onclick=()=>view('mMain');
