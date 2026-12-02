@@ -139,6 +139,7 @@ h1{font:700 clamp(28px,5vw,44px)/1.05 Cinzel,serif;margin:0;text-align:center;co
 .items li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
 .items li.sel{border-color:var(--brass);box-shadow:0 0 0 1px var(--brass) inset}
 .items b{display:block;color:var(--ink)}.items span{font-size:13px;color:var(--soft)}.items .btn{padding:8px 12px;min-height:40px;font-size:14px;color:var(--ink);border-color:var(--brass2)}
+.items li.locked b{color:var(--soft)}.items em{font-style:normal;color:var(--brass);font-size:12px}
 .items .btn.eq{background:var(--brass);color:#2b1a12;border-color:var(--brass)}
 .mrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .shopkeep{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:end;margin-bottom:18px}.relojero{width:150px;height:auto}
@@ -541,7 +542,8 @@ const LOGROS=[
  {id:'hora',name:'El tiempo vuela',desc:'Alcanza 1 hora en el reloj'},
  {id:'reinicio',name:'Regreso al futuro',desc:'Reinicia el reloj con el martillo'},
  {id:'gasto',name:'Pérdida de tiempo',desc:'Gasta tiempo en una mejora'},
- {id:'anio',name:'¡Feliz año nuevo!',desc:'Alcanza 365 días sin reiniciar'}
+ {id:'anio',name:'¡Feliz año nuevo!',desc:'Alcanza 365 días sin reiniciar'},
+ {id:'millon',name:'Tiempo de oro',desc:'Reúne 1 millón de monedas'}
 ];
 let logros={};try{logros=JSON.parse(localStorage.getItem('relojero-logros')||'{}')}catch(e){}
 const MEDAL=on=>`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M13 2h6l3 10h-6zM27 2h-6l-3 10h6z" fill="${on?'#a3202f':'#6b5a5a'}"/><circle cx="20" cy="25" r="13" fill="${on?'#e8c565':'#8a8080'}" stroke="${on?'#a8822f':'#5f5656'}" stroke-width="3"/>${on?'<path d="M14 25l4 4 8-8" fill="none" stroke="#7d5c1c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>':'<rect x="15.5" y="23" width="9" height="8" rx="1.5" fill="#5f5656"/><path d="M17 23v-2.5a3 3 0 0 1 6 0V23" fill="none" stroke="#5f5656" stroke-width="2"/>'}</svg>`;
@@ -641,6 +643,7 @@ function render(){
  $('ppBig').textContent=st.pp;$('presBox').setAttribute('aria-label',st.pp+' de prestigio');
  $('pts').textContent=st.pp;
  $('crack').style.opacity=broken()?1:0;$('crack2').style.opacity=st.dmg>1?1:0;
+ if(st.gold>=1e6)unlock('millon');
  $('sClick').textContent='+'+short(clickVal())+' s';
  $('sPass').textContent=auto()?'+'+short(passVal())+' s':'Parado';
  $('sPassL').textContent=auto()?'cada '+String(interval()).replace('.',',')+' s':'compra la Cuerda automática';
@@ -775,9 +778,11 @@ $('mNew').onclick=()=>{snd('tick');hasSave()?view('mConfirm'):newGame()};
 $('mNewYes').onclick=()=>{snd('tick');newGame()};$('mNewNo').onclick=()=>view('mMain');
 $('mSet').onclick=()=>{snd('tick');view('mSettings')};
 // ---- tienda de aspecto: se guarda aparte de la partida ----
-const SHOP={m:[{id:'clasico',name:'Clásico',desc:'Reloj de bolsillo de latón'},{id:'lujoso',name:'Lujoso',desc:'Plata con brillantes, correa de eslabones y dos esferas pequeñas: segundero y 24 horas'},{id:'smart',name:'Inteligente',desc:'Digital: pantalla con el día y la hora del juego, caja negra y correa'}],
- h:[{id:'clasicas',name:'Clásicas',desc:'Agujas negras y segundero rojo'},{id:'navidad',name:'Navideñas',desc:'Bastón de caramelo, abeto y estrella'},{id:'primavera',name:'Primaverales',desc:'Tallos, hojas y una flor en el segundero'},{id:'otono',name:'Otoñales',desc:'Ramas con hojas secas, una bellota y hojas caídas'},{id:'pascua',name:'Pascua',desc:'Colores pastel, huevos pintados y un pollito'},{id:'verano',name:'Verano',desc:'Sol, palmera, pelota de playa, estrellas de mar y conchas'},{id:'halloween',name:'Halloween',desc:'Calabaza, murciélago, fantasma y telaraña'}]};
-let look={own:{clasico:1,clasicas:1},m:'clasico',h:'clasicas'};try{look={...look,...JSON.parse(localStorage.getItem('relojero-tienda')||'{}')}}catch(e){}
+const SHOP={m:[{id:'clasico',name:'Clásico',desc:'Reloj de bolsillo de latón'},{id:'lujoso',req:'millon',name:'Lujoso',desc:'Plata con brillantes, correa de eslabones y dos esferas pequeñas: segundero y 24 horas'},{id:'smart',name:'Inteligente',desc:'Digital: pantalla con el día y la hora del juego, caja negra y correa'}],
+ h:[{id:'clasicas',name:'Clásicas',desc:'Agujas negras y segundero rojo'},{id:'navidad',req:'anio',name:'Navideñas',desc:'Bastón de caramelo, abeto y estrella'},{id:'primavera',req:'anio',name:'Primaverales',desc:'Tallos, hojas y una flor en el segundero'},{id:'otono',req:'anio',name:'Otoñales',desc:'Ramas con hojas secas, una bellota y hojas caídas'},{id:'pascua',name:'Pascua',desc:'Colores pastel, huevos pintados y un pollito'},{id:'verano',req:'anio',name:'Verano',desc:'Sol, palmera, pelota de playa, estrellas de mar y conchas'},{id:'halloween',name:'Halloween',desc:'Calabaza, murciélago, fantasma y telaraña'}]};
+// tienda reiniciada (v2): el lujoso y los diseños de temporada se desbloquean con logros
+const LOOK_KEY='relojero-tienda-v2';
+let look={own:{clasico:1,clasicas:1},m:'clasico',h:'clasicas'};try{look={...look,...JSON.parse(localStorage.getItem(LOOK_KEY)||'{}')}}catch(e){}
 let prev={m:look.m,h:look.h};
 const lookCls=(m,h)=>'wsvg m-'+m+' h-'+h+(isNight()?' night':' day');
 function applyLook(){$('wsvg').setAttribute('class',lookCls(look.m,look.h))}
@@ -859,12 +864,12 @@ function renderShopLook(){
  const c=$('wsvg').cloneNode(true);c.removeAttribute('id');c.querySelectorAll('[id]').forEach(e=>{if(!e.closest('defs'))e.removeAttribute('id')});c.querySelector('defs').remove();
  c.setAttribute('class',lookCls(prev.m,prev.h));c.querySelector('.hH').setAttribute('transform','rotate(305 150 186)');c.querySelector('.hM').setAttribute('transform','rotate(60 150 186)');c.querySelector('.hS').setAttribute('transform','rotate(200 150 186)');c.querySelector('.ck').style.display='none';
  $('shopPrev').replaceChildren(c);
- const row=(k,it)=>{const own=look.own[it.id],eq=look[k]===it.id,sel=prev[k]===it.id;
-  return `<li class="${sel?'sel':''}" data-k="${k}" data-id="${it.id}"><div><b>${it.name}</b><span>${it.desc}</span></div><button class="btn${eq?' eq':''}" data-act="${eq?'':own?'equip':'buy'}" ${eq?'disabled':''}>${eq?'Equipado':own?'Equipar':'Conseguir · Gratis'}</button></li>`};
+ const row=(k,it)=>{const own=look.own[it.id],eq=look[k]===it.id,sel=prev[k]===it.id,lock=it.req&&!logros[it.req]&&!own,lg=it.req&&LOGROS.find(x=>x.id===it.req);
+  return `<li class="${sel?'sel':''}${lock?' locked':''}" data-k="${k}" data-id="${it.id}"><div><b>${it.name}</b><span>${it.desc}${lock?'<br><em>Se desbloquea con el logro «'+lg.name+'»: '+lg.desc.toLowerCase()+'</em>':''}</span></div><button class="btn${eq?' eq':''}" data-act="${eq||lock?'':own?'equip':'buy'}" ${eq||lock?'disabled':''}>${eq?'Equipado':lock?'Bloqueado':own?'Equipar':'Conseguir · Gratis'}</button></li>`};
  $('shopM').innerHTML=SHOP.m.map(it=>row('m',it)).join('');$('shopH').innerHTML=SHOP.h.map(it=>row('h',it)).join('')}
 function shopClick(e){const li=e.target.closest('li');if(!li)return;const k=li.dataset.k,id=li.dataset.id,act=e.target.closest('button')?.dataset.act;
  prev[k]=id;if(act==='buy'){look.own[id]=1;look[k]=id;snd('coin')}else if(act==='equip'){look[k]=id;snd('tick')}
- try{localStorage.setItem('relojero-tienda',JSON.stringify(look))}catch(e){}applyLook();renderShopLook()}
+ try{localStorage.setItem(LOOK_KEY,JSON.stringify(look))}catch(e){}applyLook();renderShopLook()}
 $('shopM').onclick=shopClick;$('shopH').onclick=shopClick;
 $('mShop').onclick=()=>{snd('tick');prev={m:look.m,h:look.h};renderShopLook();view('mTienda')};$('mShopBack').onclick=()=>view('mMain');
 applyLook();lookReady=true;
