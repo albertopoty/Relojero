@@ -781,7 +781,7 @@ $('pno').onclick=()=>{$('prest').classList.remove('on');paused=false;last=perfor
 $('fixBtn').onclick=()=>{const fc=fixCost();if(st.fixed||st.gold<fc)return;st.gold-=fc;st.dmg--;st.fixed=st.dmg===0;snd('coin');if(st.fixed)unlock('arreglo');
  const w=$('watch');floatAt(w,st.fixed?'¡Arreglado!':'Ahora solo está roto',false);renderShop();render();save()};
 // ventana intermedia: tras el prestigio se eligen las mejoras permanentes y luego empieza el siguiente reloj
-$('pgo').onclick=()=>{snd('fail');unlock('reinicio');const keep={p:st.p+1,pp:st.pp,perm:st.perm,pCount:st.pCount,pAcc:st.pAcc,startedAt:st.startedAt,auto:st.auto,saved:AU('ardilla')?Math.floor(st.gold*.1):0};st=fresh();Object.assign(st,keep);st.inShop=true;
+$('pgo').onclick=()=>{snd('fail');unlock('reinicio');const keep={p:st.p+1,pp:st.pp,perm:st.perm,pCount:st.pCount,pAcc:st.pAcc,startedAt:st.startedAt,auto:null,saved:AU('ardilla')?Math.floor(st.gold*.1):0};st=fresh();Object.assign(st,keep);st.inShop=true;
  acc=0;$('prest').classList.remove('on');save();say('hello');openPerm()};
 const LINES={
  hello0:['¡Menudo martillazo! Tranquilo, de relojes rotos vivo yo. Sin prestigio poco te puedo ofrecer: vuelve cuando tu reloj haya dado alguna vuelta de 24 horas.','Vaya, otro reloj hecho trizas… Aún no tienes prestigio para mis piezas buenas. Llévate este nuevo y que corra el tiempo.'],
