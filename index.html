@@ -204,7 +204,7 @@ html,body{height:100%}body{overflow:hidden}
 .info .corr{padding:8px 12px}.info .corr>svg{width:34px;height:34px}.info .hamrow span{font-size:12px}
 @media(max-width:600px){.info .repair{grid-template-columns:36px minmax(0,1fr)}.info .repair .btn{grid-column:1/-1}}
 @media(min-width:820px) and (min-aspect-ratio:1/1){#scrGame{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-items:center}#scrGame[hidden]{display:none}.wwrap{height:100%;min-height:0;align-items:center}#scrGame .watch{height:100%;max-height:100%;width:auto;max-width:100%}.info{align-content:center}}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;flex:none}
 .tab{font:700 15px Cinzel,serif;color:var(--soft);background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:12px;padding:8px;min-height:48px;cursor:pointer}
 .tab small{display:block;font:500 11px Figtree,sans-serif;margin-top:2px}.tab.on{color:var(--brass);border-color:var(--brass);background:var(--card)}
 .tpanel{flex:1;min-height:0;overflow-y:auto}
@@ -214,6 +214,15 @@ html,body{height:100%}body{overflow:hidden}
 .scr .foot{margin:0;flex:none;justify-content:center;font-size:12px}
 .toast:not(.on){transform:translate(-50%,calc(100% + 40px));visibility:hidden}
 @media(max-height:720px){.tpanel .up .d{display:none}.info .hamrow span,.info .repair p,.info .tlab{display:none}.info .time{font-size:26px}.info .stat{padding:6px 10px}}
+.afig{position:absolute;right:max(0px,calc(50% - 48vw));top:4px;width:clamp(52px,14vw,76px);height:clamp(52px,14vw,76px);padding:4px;border-radius:50%;border:2px solid var(--brass);background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.18),rgba(0,0,0,.25));cursor:pointer;z-index:2;animation:bob 2.4s ease-in-out infinite}
+.afig svg{width:100%;height:100%}.afig[hidden]{display:none}
+@keyframes bob{50%{transform:translateY(-4px) rotate(-3deg)}}
+.wwrap{position:relative}
+.autos .up.auto{cursor:default}.autos .up.auto.on{border-color:#7ee0a1;box-shadow:0 0 0 1px #7ee0a1 inset}.autos .up.lock .n{color:var(--soft)}
+.autos .ab{margin-top:6px;padding:6px 12px;min-height:36px;font-size:14px;color:var(--ink);border-color:var(--brass2)}.autos .up.on .ab{border-color:#7ee0a1}
+.anote{grid-column:1/-1;margin:0 0 4px;font-size:13px;color:var(--soft)}.anote b{color:var(--brass)}
+@media(prefers-reduced-motion:reduce){.afig{animation:none}}
+.still .afig{animation:none}
 </style>
 </head>
 <body>
@@ -259,7 +268,7 @@ html,body{height:100%}body{overflow:hidden}
 
   <!-- pantalla 1: el reloj -->
   <section class="scr" id="scrGame">
-    <div class="wwrap">
+    <div class="wwrap"><button class="afig" id="afig" hidden aria-label="Autómata activo"></button>
     <div class="watch" id="watch" tabindex="0" role="button" aria-label="Pulsar el reloj">
       <svg class="wsvg m-clasico h-clasicas" id="wsvg" viewBox="0 0 300 336" aria-hidden="true">
         
@@ -387,8 +396,9 @@ html,body{height:100%}body{overflow:hidden}
     <div class="tabs" role="tablist">
       <button class="tab on" role="tab" data-t="shop" aria-selected="true">Taller del relojero<small>se paga con oro</small></button>
       <button class="tab" role="tab" data-t="gshop" aria-selected="false">Orfebrería<small>se paga con tiempo</small></button>
+      <button class="tab" role="tab" data-t="ashop" aria-selected="false">Autómatas<small>uno activo</small></button>
     </div>
-    <div class="tpanel"><div class="shop" id="shop"></div><div class="shop" id="gshop" hidden></div></div>
+    <div class="tpanel"><div class="shop" id="shop"></div><div class="shop" id="gshop" hidden></div><div class="shop autos" id="ashop" hidden></div></div>
     <div class="foot"><span id="playTime">Tiempo de partida: 0 min</span><span id="saved" hidden></span></div>
   </section>
 </div>
@@ -506,6 +516,7 @@ const CORR=[0,5,6,7,8,10];
 // valores y costes de cada nivel, sacados de Relojero_mejoras.xlsx (v = lo que da el nivel, c = lo que cuesta)
 const TBL={"muelle":{"v":[1.5,2,5,10,25,75,150,350,800,1500,2500,5000,8888,12500,25000,50000,80000,125000,300000,500000],"c":[3,10,50,250,2000,25000,325000,6000000,145000000,4800000000,200000000000,650000000000,2000000000000,6000000000000,17500000000000,50000000000000,150000000000000,475000000000000,1500000000000000,4250000000000000]},"engranaje":{"v":[1.5,2,4,6,8,10,15,20,25,30,35,40,48,55,60,70,80,90,100,150],"c":[200,1500,6000,25000,200000,1000000,3500000,10000000,32000000,150000000,750000000,4000000000,20000000000,100000000000,500000000000,1125000000000,7500000000000,25000000000000,150000000000000,500000000000000]},"cuerda":{"v":[5,4.5,4,3.5,3,2.7,2.5,2.2,2,1.7,1.5,1.3,1.2,1.1,1,0.9,0.8,0.7,0.6,0.5],"c":[5,30,200,1500,8000,20000,75000,200000,850000,1750000,4000000,10000000,35000000,75000000,200000000,555555555,1250000000,3750000000,9999999999,15000000000]},"pendulo":{"v":[55,50,45,40,35,30,25,22,18,15,13,10,8,6,4,3,2,1.5,1.2,1],"c":[10,50,150,1200,7500,20000,50000,120000,300000,750000,2000000,4500000,12500000,30000000,75000000,185000000,450000000,1125000000,3000000000,7777777777]},"mreal":{"v":[2,4,8,15,35,50,100,200,500,750,1200,2000,3500,7500,10000,15000,25000,50000,75000,100000],"c":[180,400,1000,2600,8800,21000,60000,177000,600000,2250000,7250000,25600000,100000000,450000000,2000000000,6666666666,20000000000,62500000000,220000000000,810000000000]},"bolsa":{"v":[2,4,8,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,90,100],"c":[250,450,800,1500,3000,6666,16000,42000,121000,400000,1400000,5500000,25000000,135000000,800000000,6000000000,55000000000,650000000000,1000000000000,15000000000000]},"balanza":{"v":[1.5,2,2.5,3,5,7,10,13,16,18,20,22,25,28,30,32,34,36,38,40],"c":[3000,13000,80000,750000,5500000,55000000,800000000,6200000000,60000000000,700000000000,10101010101010,200000000000000,2700000000000000,45000000000000000,960000000000000000,1750000000000000000,30000000000000000000,280000000000000000000,3000000000000000000000,20259999999999998951424]},"cofre":{"v":[2,3,5,7,8.5,10,12,14,15.5,17,19,20.5,22,23.5,25,26,27,28,29,30],"c":[10000,17000,30000,55000,105000,210000,430000,1000000,2300000,5555555,14100000,37500000,100000000,300000000,967676767,3333333333,12500000000,50000000000,200000000000,950000000000]},"manos":{"v":[1.5,3,8,20,50],"c":[1,3,9,27,81]},"herencia":{"v":[2,5,10,50,200],"c":[3,5,7,9,11]},"oroP":{"v":[1.25,1.75,3,5,10],"c":[2,5,10,50,500]},"cuerdaP":{"v":[2,4,7,10,15],"c":[5,15,60,180,360]},"motor":{"v":[1.2,1.8,2.5,5.5,10],"c":[10,30,100,350,1000]},"reparar":{"v":[80,60,40,20,0],"c":[15,75,200,1000,3000]},"ahorro":{"v":[5,15,25,35,45],"c":[25,50,75,100,125]},"suerteP":{"v":[5,10,15,20,25],"c":[5,7,12,18,29]},"muelleP":{"v":[1,3,5,7,10],"c":[50,125,400,1000,2500]},"fragmento":{"v":[1],"c":[25]},"maestro":{"v":[1.25,1.875,3.28125,6.5625,14.765625],"c":[6,10,15,25,39]},"corrupto":{"v":[3,6,9,12,15],"c":[67,67,67,67,67]}};
 const TV=(id,l,base)=>l?TBL[id].v[l-1]:base;
+const DAYS_=86400;
 const UPS=[
  // Taller del relojero: mejoran el tiempo y se pagan con oro
  {id:'cuerda',t:1,cur:1,name:'Cuerda automática',icon:'key',base:2,grow:7,costs:CUERDA_COST,desc:'El reloj avanza solo. Cada nivel le da más cuerda y avanza más a menudo',fx:l=>l?'cada '+fm(TV('cuerda',l))+' s':'parado'},
@@ -536,7 +547,26 @@ for(const u of UPS)u.max=u.max||(u.perm?5:20); // mejoras normales: 20 niveles; 
 // Cofre: +2 % por nivel hasta el 10 (20 %), luego +1 % por nivel hasta el 20 (30 %)
 function cofrePct(l){return TV('cofre',l,0)}
 const L=u=>u.perm?st.perm:st.lv;
-const fresh=()=>({s:0,total:0,clicks:0,gold:0,gtotal:0,mAcc:0,fixed:false,dmg:2,inShop:false,p:0,done:false,pp:0,ppRun:0,pCount:0,pAcc:0,maxS:0,corrOn:false,cAcc:0,hAcc:0,lv:Object.fromEntries(UPS.filter(u=>!u.perm).map(u=>[u.id,0])),perm:Object.fromEntries(UPS.filter(u=>u.perm).map(u=>[u.id,0]))});
+// ---- autómatas: uno por cada mejora de la rueda; se desbloquea al completarla y solo puede haber uno activo ----
+const AUTOS=[
+ {id:'colibri',perm:'manos',name:'Colibrí',fx:'Clics ×3'},
+ {id:'ardilla',perm:'herencia',name:'Ardilla',fx:'Al romper el reloj guarda el 10 % de tu oro'},
+ {id:'urraca',perm:'oroP',name:'Urraca',fx:'Oro ×2'},
+ {id:'grillo',perm:'cuerdaP',name:'Grillo',fx:'Avance automático el doble de rápido'},
+ {id:'tortuga',perm:'motor',name:'Tortuga',fx:'Avance automático ×3'},
+ {id:'castor',perm:'reparar',name:'Castor',fx:'El reloj roto no falla'},
+ {id:'hormiga',perm:'ahorro',name:'Hormiga',fx:'Mejoras de oro −30 %'},
+ {id:'conejo',perm:'suerteP',name:'Conejo',fx:'Oro doble el doble de veces (mín. 10 %)'},
+ {id:'carpintero',perm:'muelleP',name:'Pájaro carpintero',fx:'Cada 10.º clic vale ×10'},
+ {id:'buho',perm:'fragmento',name:'Búho',fx:'Progreso hacia el prestigio +25 %'},
+ {id:'topo',perm:'maestro',name:'Topo',fx:'Todo el tiempo ×2'},
+ {id:'gato',perm:'corrupto',name:'Gato negro',fx:'Tiempo corrupto paga el doble'}];
+const AU=id=>st.auto===id;
+const autoOpen=a=>{const u=UPS.find(x=>x.id===a.perm);return st.perm[a.perm]>=u.max};
+// cambiar de autómata cuesta 1M de oro y 1 día de reloj; cada cambio eleva el precio a la 1,2 (se reinicia con cada reloj nuevo)
+const autoCost=()=>{const e=1.2**(st.autoN||0);return{g:Math.round(1e6**e),s:Math.round(DAY**e)}};
+
+const fresh=()=>({s:0,total:0,clicks:0,gold:0,gtotal:0,mAcc:0,fixed:false,dmg:2,inShop:false,p:0,done:false,pp:0,ppRun:0,pCount:0,pAcc:0,maxS:0,auto:null,autoN:0,saved:0,corrOn:false,cAcc:0,hAcc:0,lv:Object.fromEntries(UPS.filter(u=>!u.perm).map(u=>[u.id,0])),perm:Object.fromEntries(UPS.filter(u=>u.perm).map(u=>[u.id,0]))});
 let st=fresh();
 try{const raw=localStorage.getItem('relojero-v6');if(raw){const o=JSON.parse(raw);st={...fresh(),...o,lv:{...fresh().lv,...(o.lv||{})},perm:{...fresh().perm,...(o.perm||{})}};if(o.fixed==null)st.fixed=Object.values(st.lv).some(v=>v>0)}}catch(e){}
 // el Metrónomo ya no existe: se devuelve el prestigio gastado en su versión permanente
@@ -574,10 +604,26 @@ const LOGROS=[
  {id:'reinicio',name:'Regreso al futuro',desc:'Reinicia el reloj con el martillo'},
  {id:'gasto',name:'Pérdida de tiempo',desc:'Gasta tiempo en una mejora'},
  {id:'anio',name:'¡Feliz año nuevo!',desc:'Alcanza 365 días sin reiniciar'},
- {id:'millon',name:'Tiempo de oro',desc:'Reúne 1 millón de monedas'}
+ {id:'millon',name:'Tiempo de oro',desc:'Reúne 1 millón de monedas'},
+ {id:'automata0',name:'Taller abierto',desc:'Desbloquea tu primer autómata'},
+ {id:'automata',name:'Cobra vida',desc:'Activa un autómata'}
 ];
 let logros={};try{logros=JSON.parse(localStorage.getItem('relojero-logros')||'{}')}catch(e){}
 const MEDAL=on=>`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M13 2h6l3 10h-6zM27 2h-6l-3 10h6z" fill="${on?'#a3202f':'#6b5a5a'}"/><circle cx="20" cy="25" r="13" fill="${on?'#e8c565':'#8a8080'}" stroke="${on?'#a8822f':'#5f5656'}" stroke-width="3"/>${on?'<path d="M14 25l4 4 8-8" fill="none" stroke="#7d5c1c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>':'<rect x="15.5" y="23" width="9" height="8" rx="1.5" fill="#5f5656"/><path d="M17 23v-2.5a3 3 0 0 1 6 0V23" fill="none" stroke="#5f5656" stroke-width="2"/>'}</svg>`;
+const B='fill="#d9b45a" stroke="#7d5c1c" stroke-width="1.6" stroke-linejoin="round"',C='fill="#b98a3a" stroke="#7d5c1c" stroke-width="1.4"',E='<circle r="1.8" fill="#2b1a12"/>',K=(x,y,r=4)=>`<g transform="translate(${x} ${y})"><circle r="${r}" fill="none" stroke="#7d5c1c" stroke-width="1.6" stroke-dasharray="1.6 1.2"/><circle r="${r/2.4}" fill="#7d5c1c"/></g>`;
+const FIGS={
+ colibri:`<path d="M10 26c6-8 16-10 22-6l12-6-9 9c1 7-6 12-14 11-5 0-9-3-11-8z" ${B}/><path d="M22 20c-2-8 2-14 10-16-1 8-4 13-10 16z" ${C}/><g transform="translate(33 22)">${E}</g>${K(20,29,3.5)}<path d="M12 33l-6 8M16 35l-4 9" stroke="#7d5c1c" stroke-width="1.6"/>`,
+ ardilla:`<path d="M30 40c10-2 14-12 10-22-3-8-12-8-12 0 0 6 6 8 6 14" ${C}/><path d="M10 40c0-10 4-18 12-18s10 6 10 12-2 6-6 6z" ${B}/><circle cx="16" cy="20" r="7" ${B}/><path d="M12 14l-1-5 4 3M18 13l2-5 1 5" ${B}/><g transform="translate(14 19)">${E}</g>${K(23,32)}`,
+ urraca:`<path d="M8 30c4-10 16-14 26-10l8-4-4 8c0 8-8 14-18 12-6-1-10-3-12-6z" fill="#2b2f36" stroke="#7d5c1c" stroke-width="1.4"/><path d="M18 30c6-2 12-2 16 2-6 4-12 4-16-2z" fill="#f1ebe0"/><path d="M38 22l7-1-6 4z" fill="#d9b45a"/><g transform="translate(35 21)"><circle r="1.8" fill="#d9b45a"/></g><circle cx="12" cy="40" r="4" fill="#ffe29a" stroke="#a8822f"/>${K(24,24,3)}`,
+ grillo:`<ellipse cx="22" cy="28" rx="14" ry="7" ${B}/><circle cx="36" cy="24" r="6" ${B}/><path d="M38 19c4-8 6-12 8-14M36 18c0-8-1-12-2-15" stroke="#7d5c1c" stroke-width="1.4" fill="none"/><path d="M18 30l-6 10M26 32l2 9M14 24c-6-8-10-6-12 0" stroke="#7d5c1c" stroke-width="2" fill="none" stroke-linecap="round"/><g transform="translate(38 23)">${E}</g>${K(20,27)}`,
+ tortuga:`<path d="M8 32c0-10 8-16 16-16s16 6 16 16z" ${B}/><path d="M14 32l4-10h12l4 10M24 16v16" stroke="#7d5c1c" stroke-width="1.4" fill="none"/><circle cx="42" cy="28" r="5" ${C}/><path d="M10 32v6h5v-6M33 32v6h5v-6" ${C}/><g transform="translate(43 27)">${E}</g>${K(24,26,3)}`,
+ castor:`<path d="M6 36c2-4 8-6 12-4-2 6-8 8-12 4z" ${C}/><ellipse cx="24" cy="30" rx="12" ry="10" ${B}/><circle cx="34" cy="20" r="7" ${B}/><rect x="36" y="24" width="4" height="4" fill="#fff" stroke="#7d5c1c" stroke-width=".8"/><g transform="translate(35 18)">${E}</g><path d="M12 36l18-12" stroke="#7d5c1c" stroke-width="3" stroke-linecap="round"/>${K(22,32,3)}`,
+ hormiga:`<circle cx="12" cy="30" r="6" ${B}/><circle cx="23" cy="27" r="5" ${B}/><circle cx="35" cy="23" r="6" ${B}/><path d="M38 17c2-6 6-8 8-8M34 17c0-6-2-9-4-11M20 30l-4 10M24 31l2 10M28 30l6 9M18 25l-6-6" stroke="#7d5c1c" stroke-width="1.6" fill="none" stroke-linecap="round"/><g transform="translate(37 22)">${E}</g><rect x="28" y="6" width="10" height="7" rx="1.5" fill="#ffe29a" stroke="#a8822f"/>`,
+ conejo:`<ellipse cx="22" cy="32" rx="13" ry="9" ${B}/><circle cx="34" cy="24" r="7" ${B}/><path d="M32 18c-2-10 0-14 3-14s3 6 1 14M37 18c1-9 4-12 6-11s0 7-3 12" ${B}/><circle cx="9" cy="30" r="3.5" fill="#f1ebe0" stroke="#7d5c1c"/><g transform="translate(36 23)">${E}</g>${K(20,32)}`,
+ carpintero:`<path d="M14 40c-2-12 0-24 10-26 6-1 10 3 10 8l10 2-10 3c-2 8-8 14-20 13z" ${B}/><path d="M22 10c4-4 10-4 12 2-4-1-8 0-12-2z" fill="#a3202f"/><g transform="translate(29 20)">${E}</g><path d="M14 40l-4 6M20 40l2 6" stroke="#7d5c1c" stroke-width="1.6"/>${K(20,30,3.5)}<rect x="40" y="4" width="5" height="40" rx="2" fill="#8a5a33"/>`,
+ buho:`<path d="M10 40c-2-14 2-26 14-26s16 12 14 26z" ${B}/><path d="M12 14l4 6M36 14l-4 6" stroke="#7d5c1c" stroke-width="2"/><circle cx="18" cy="24" r="6" fill="#fff8e0" stroke="#7d5c1c"/><circle cx="30" cy="24" r="6" fill="#fff8e0" stroke="#7d5c1c"/><circle cx="18" cy="24" r="2.5" fill="#2b1a12"/><circle cx="30" cy="24" r="2.5" fill="#2b1a12"/><path d="M22 29l2 4 2-4z" fill="#a8822f"/>${K(24,36,3.5)}`,
+ topo:`<path d="M6 38c0-12 8-20 18-20s16 8 16 14l6 2-6 2c-2 4-8 6-14 6H8z" fill="#6b5a4e" stroke="#3a2c22" stroke-width="1.4"/><circle cx="44" cy="34" r="2.5" fill="#ff9cc8"/><path d="M14 38l-4 4M22 38l-2 5" stroke="#3a2c22" stroke-width="2" stroke-linecap="round"/><circle cx="34" cy="26" r="4.5" fill="none" stroke="#d9b45a" stroke-width="2"/><g transform="translate(34 26)"><circle r="1.4" fill="#2b1a12"/></g><path d="M30 14l2-6 3 5 3-4" fill="none" stroke="#d9b45a" stroke-width="1.6"/>`,
+ gato:`<path d="M12 40c-2-10 2-18 10-20l-2-10 6 6h6l6-6-2 10c6 4 6 14 2 20z" fill="#1d1a22" stroke="#9b6bd6" stroke-width="1.4"/><circle cx="23" cy="24" r="2.4" fill="#7ee0a1"/><circle cx="33" cy="24" r="2.4" fill="#7ee0a1"/><path d="M28 28l-1.5 2h3z" fill="#ff9cc8"/><path d="M38 38c6 0 8-6 4-10" fill="none" stroke="#1d1a22" stroke-width="3" stroke-linecap="round"/>${K(28,35,3.5)}`};
 let toastT=0;
 function unlock(id){if(logros[id])return;logros[id]=Date.now();try{localStorage.setItem('relojero-logros',JSON.stringify(logros))}catch(e){}
  const l=LOGROS.find(x=>x.id===id);const t=document.getElementById('toast');if(!t||!l)return;
@@ -591,19 +637,19 @@ function snd(kind){if(!cfg.sound||cfg.vol<=0)return;try{actx=actx||new (window.A
  let t=actx.currentTime;for(const [f,d,type,g] of S){const o=actx.createOscillator(),a=actx.createGain();o.type=type;o.frequency.value=f;a.gain.setValueAtTime(g*cfg.vol,t);a.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(a).connect(actx.destination);o.start(t);o.stop(t+d+.02);t+=d*.8}}catch(e){}}
 
 // Engranaje maestro y Fragmento temporal (+1 % por cada prestigio sin gastar)
-const glob=()=>TV('maestro',st.perm.maestro,1)*(st.perm.fragmento?1+st.pp*TV('fragmento',1)/100:1);
-const clickVal=()=>TV('muelle',st.lv.muelle,1)*TV('engranaje',st.lv.engranaje,1)*TV('manos',st.perm.manos,1)*glob();
+const glob=()=>(AU('topo')?2:1)*TV('maestro',st.perm.maestro,1)*(st.perm.fragmento?1+st.pp*TV('fragmento',1)/100:1);
+const clickVal=()=>(AU('colibri')?3:1)*TV('muelle',st.lv.muelle,1)*TV('engranaje',st.lv.engranaje,1)*TV('manos',st.perm.manos,1)*glob();
 const auto=()=>st.lv.cuerda>0;
-const passVal=()=>auto()?TV('mreal',st.lv.mreal,1)*TV('motor',st.perm.motor,1)*glob():0;
-const interval=()=>TV('cuerda',st.lv.cuerda,5);
-const goldPerMin=()=>TV('bolsa',st.lv.bolsa,1)*TV('balanza',st.lv.balanza,1)*TV('oroP',st.perm.oroP,1);
-const luck=()=>Math.min(1,TV('suerteP',st.perm.suerteP,0)/100);
+const passVal=()=>auto()?(AU('tortuga')?3:1)*TV('mreal',st.lv.mreal,1)*TV('motor',st.perm.motor,1)*glob():0;
+const interval=()=>TV('cuerda',st.lv.cuerda,5)/(AU('grillo')?2:1);
+const goldPerMin=()=>(AU('urraca')?2:1)*TV('bolsa',st.lv.bolsa,1)*TV('balanza',st.lv.balanza,1)*TV('oroP',st.perm.oroP,1);
+const luck=()=>{const b=TV('suerteP',st.perm.suerteP,0)/100;return Math.min(1,AU('conejo')?Math.max(.1,b*2):b)};
 const bal=u=>u.perm?st.pp:u.cur?st.gold:st.s;
 const price=u=>u.perm?cost(u)+' de prestigio':u.cur?short(cost(u))+' oro':dur(cost(u));
 // precios: el nivel 1 cuesta lo mismo que antes, pero cada salto es mayor que el anterior
 const ACC=1.35;
 const cost=u=>{const l=L(u)[u.id];
- if(TBL[u.id])return Math.floor(TBL[u.id].c[l]*(u.cur?1-TV('ahorro',st.perm.ahorro,0)/100:1)); // precios de la hoja; el Regateo rebaja lo que se paga con oro
+ if(TBL[u.id])return Math.floor(TBL[u.id].c[l]*(u.cur?(1-TV('ahorro',st.perm.ahorro,0)/100)*(AU('hormiga')?.7:1):1)); // precios de la hoja; el Regateo rebaja lo que se paga con oro
  if(u.perm)return Math.round((1+UPS.filter(x=>x.perm).indexOf(u)/2)*1.6**l); // la rueda: más caras cuanto más avanzada la hora                       // prestigio: 1, 2, 3, 4, 7, 10, 17…
  if(u.costs)return Math.floor(u.costs[l]*(u.cur?1-.08*st.perm.ahorro:1));
  const la=Math.min(l,10);
@@ -614,7 +660,7 @@ const cost=u=>{const l=L(u)[u.id];
 const short=n=>{n=Math.floor(n);if(n<1e3)return String(n);const k=['','k','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc'];let i=0;while(n>=1000&&i<k.length-1){n/=1000;i++}return (Math.floor(n*(n<10?100:n<100?10:1)+1e-6)/(n<10?100:n<100?10:1)).toString().replace('.',',')+k[i]};
 const p2=n=>String(n).padStart(2,'0');
 function hms(sec){sec=Math.floor(sec);const d=Math.floor(sec/86400),h=Math.floor(sec%86400/3600),m=Math.floor(sec%3600/60),s=sec%60;return{d,txt:`${d}:${p2(h)}:${p2(m)}:${p2(s)}`}}
-function dur(sec){sec=Math.floor(sec);if(sec<60)return sec+' s';if(sec<3600)return Math.floor(sec/60)+' min '+(sec%60)+' s';if(sec<86400)return Math.floor(sec/3600)+' h '+Math.floor(sec%3600/60)+' min';return short(sec/86400)+' días'}
+function dur(sec){sec=Math.floor(sec);if(sec<60)return sec+' s';if(sec<3600)return Math.floor(sec/60)+' min '+(sec%60)+' s';if(sec<86400)return Math.floor(sec/3600)+' h '+Math.floor(sec%3600/60)+' min';{const d=short(sec/86400);return d+(d==='1'?' día':' días')}}
 
 // esfera
 const ticks=[],nums=[],R=['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];
@@ -634,7 +680,7 @@ function hands(){const t=st.s;const sec=t%60,min=t/60%60,hr=t/3600%12;
 
 function floatAt(el,txt,bad,x,y){if(!cfg.floats)return;const f=document.createElement('div');f.className='float'+(bad?' bad':'');f.textContent=txt;const r=el.getBoundingClientRect();f.style.left=((x??r.width/2)-24)+'px';f.style.top=((y??r.height*.3)-20)+'px';el.appendChild(f);setTimeout(()=>f.remove(),950)}
 // devuelve false si el reloj roto ha fallado y ha restado 1 s
-function advance(v){if(broken()&&Math.random()<DMG[st.dmg].fail){st.s=Math.max(0,st.s-1);return false}add(v);return true}
+function advance(v){if(broken()&&!AU('castor')&&Math.random()<DMG[st.dmg].fail){st.s=Math.max(0,st.s-1);return false}add(v);return true}
 // el oro sale de cada minuto generado (clics + avance automático), aunque luego gastes ese tiempo
 function add(v){const real=v;st.s+=real;st.total+=real;st.mAcc+=real;if(st.s>st.maxS)st.maxS=st.s;
  // Cofre del tesoro: cada hora generada da un % del oro que tengas (+2 % por nivel)
@@ -643,7 +689,7 @@ function add(v){const real=v;st.s+=real;st.total+=real;st.mAcc+=real;if(st.s>st.
  // cada día completo que alcanza el reloj da 1 de prestigio (solo la primera vez que se alcanza)
  // el prestigio sale del tiempo generado en este reloj (clics + avance), aunque luego se gaste
  // prestigio: cada uno pide más tiempo generado que el anterior (cuenta toda la partida, no se reinicia al romper el reloj)
- st.pAcc+=real;{let g=0,k=0;while(st.pAcc>=presReq(st.pCount+1)&&k<500){st.pAcc-=presReq(st.pCount+1);st.pCount++;g+=1;k++}
+ st.pAcc+=real*(AU('buho')?1.25:1);{let g=0,k=0;while(st.pAcc>=presReq(st.pCount+1)&&k<500){st.pAcc-=presReq(st.pCount+1);st.pCount++;g+=1;k++}
   if(g){st.pp+=g;st.ppRun+=g;snd('coin');floatAt($('presBox'),'+'+g+' de prestigio',false)}}
  const gs=goldSec(),n=Math.floor(st.mAcc/gs);if(n>0){st.mAcc-=n*gs;award(n)}
 }
@@ -655,12 +701,19 @@ function award(n,mult=1){unlock('oro');
  const f=document.createElement('div');f.className='float';f.textContent='+'+short(g)+' oro'+(lucky?' ¡suerte!':'');f.style.right='16px';f.style.top='-6px';b.style.position='relative';b.appendChild(f);setTimeout(()=>f.remove(),950)}
 
 const lockMsg=u=>!u.perm&&!st.fixed?'Arregla el reloj primero':u.need&&!st.lv[u.need]?'Necesita '+UPS.find(x=>x.id===u.need).name:'';
+function renderAutos(){const n=AUTOS.filter(autoOpen).length,c=autoCost();
+ $('ashop').innerHTML=`<p class="anote">${n} de 12 desbloqueados. Cambiar de autómata cuesta <b>${short(c.g)} oro</b> y <b>${dur(c.s)}</b> de reloj; cada cambio sube el precio y vuelve al inicial con cada reloj nuevo. Quitarlo es gratis.</p>`+
+  AUTOS.map((a,i)=>{const open=autoOpen(a),on=AU(a.id),u=UPS.find(x=>x.id===a.perm);
+   return `<div class="up auto${on?' on':''}${open?'':' lock'}"><svg viewBox="0 0 48 48">${open?FIGS[a.id]:'<g opacity=".25">'+FIGS[a.id]+'</g>'}</svg><div><div class="n">${a.name}<em>${ROM[i]}</em></div><div class="fx">${open?a.fx:'Completa «'+u.name+'» en la rueda'}</div>
+   <button class="btn ab" data-a="${a.id}" ${!open||(!on&&(st.gold<c.g||st.s<c.s))?'disabled':''}>${on?'Quitar':open?'Activar':'Bloqueado'}</button></div></div>`}).join('')}
+function setAuto(id){if(id&&!AU(id)){const a=AUTOS.find(x=>x.id===id),c=autoCost();if(!a||!autoOpen(a)||st.gold<c.g||st.s<c.s)return;st.gold-=c.g;st.s-=c.s;st.autoN=(st.autoN||0)+1;st.auto=id;snd('coin');unlock('automata')}else{st.auto=null;snd('tick')}renderShop();render();save()}
+function showFig(){const a=AUTOS.find(x=>x.id===st.auto),f=$('afig');f.hidden=!a;if(a){f.innerHTML=`<svg viewBox="0 0 48 48">${FIGS[a.id]}</svg>`;f.title=a.name+': '+a.fx}}
 function renderShop(){
 const card=u=>{const lv=L(u)[u.id],maxed=u.max&&lv>=u.max,locked=lockMsg(u);
   return `<button class="up${u.perm?' pp':u.cur?' g':''}" id="up-${u.id}" data-id="${u.id}"><svg viewBox="0 0 52 52">${ICON[u.icon]}</svg><div><div class="n">${u.name}<em>nv ${lv}${u.max?'/'+u.max:''}</em></div><div class="d">${u.desc}</div><div class="fx">${maxed?'Ahora '+u.fx(lv):(lv?u.fx(lv)+' → ':'')+'<b>'+u.fx(lv+1)+'</b>'}</div><div class="c" id="c-${u.id}">${maxed?(u.max===1?'Comprada':'Nivel máximo'):locked?locked:'Cuesta '+price(u)}</div></div></button>`};
  $('shop').innerHTML=UPS.filter(u=>u.t).map(card).join('');
  $('gshop').innerHTML=UPS.filter(u=>!u.t&&!u.perm).map(card).join('');
- renderWheel();
+ renderWheel();renderAutos();showFig();
  refreshShop()}
 function refreshShop(){for(const u of UPS){const b=$('up-'+u.id);if(!b)continue;const maxed=u.max&&L(u)[u.id]>=u.max,locked=lockMsg(u);b.disabled=!!(maxed||locked)||bal(u)<cost(u)}
  $('repair').hidden=st.fixed;if(!st.fixed){const nx=DMG[st.dmg-1];$('repT').textContent='Tu reloj está '+DMG[st.dmg].short;
@@ -697,9 +750,9 @@ function click(x,y){
  if(paused)return;lastClick=now;
  if(st.corrOn){// tiempo corrupto: el clic hace retroceder el reloj y cada minuto retrocedido paga ×5
   const v=Math.min(clickVal(),st.s);st.s-=v;st.cAcc+=v;st.clicks++;unlock('clic');
-  const gs=goldSec(),n=Math.floor(st.cAcc/gs);if(n>0){st.cAcc-=n*gs;award(n,TV('corrupto',st.perm.corrupto,1))}
+  const gs=goldSec(),n=Math.floor(st.cAcc/gs);if(n>0){st.cAcc-=n*gs;award(n,TV('corrupto',st.perm.corrupto,1)*(AU('gato')?2:1))}
   const w=$('watch');snd('fail');floatAt(w,v?'−'+short(v)+' s':'0 s',true,x,y);w.classList.add('hit');setTimeout(()=>w.classList.remove('hit'),80);render();return}
- const v=clickVal(),ok=advance(v);st.clicks++;unlock('clic');
+ const v=clickVal()*(AU('carpintero')&&(st.clicks+1)%10===0?10:1),ok=advance(v);st.clicks++;unlock('clic');
  const w=$('watch');snd(ok?'tick':'fail');floatAt(w,ok?'+'+short(v)+' s':'−1 s ¡falla!',!ok,x,y);
  w.classList.add('hit');setTimeout(()=>w.classList.remove('hit'),80);
  render()}
@@ -728,7 +781,7 @@ $('pno').onclick=()=>{$('prest').classList.remove('on');paused=false;last=perfor
 $('fixBtn').onclick=()=>{const fc=fixCost();if(st.fixed||st.gold<fc)return;st.gold-=fc;st.dmg--;st.fixed=st.dmg===0;snd('coin');if(st.fixed)unlock('arreglo');
  const w=$('watch');floatAt(w,st.fixed?'¡Arreglado!':'Ahora solo está roto',false);renderShop();render();save()};
 // ventana intermedia: tras el prestigio se eligen las mejoras permanentes y luego empieza el siguiente reloj
-$('pgo').onclick=()=>{snd('fail');unlock('reinicio');const keep={p:st.p+1,pp:st.pp,perm:st.perm,pCount:st.pCount,pAcc:st.pAcc,startedAt:st.startedAt};st=fresh();Object.assign(st,keep);st.inShop=true;
+$('pgo').onclick=()=>{snd('fail');unlock('reinicio');const keep={p:st.p+1,pp:st.pp,perm:st.perm,pCount:st.pCount,pAcc:st.pAcc,startedAt:st.startedAt,auto:st.auto,saved:AU('ardilla')?Math.floor(st.gold*.1):0};st=fresh();Object.assign(st,keep);st.inShop=true;
  acc=0;$('prest').classList.remove('on');save();say('hello');openPerm()};
 const LINES={
  hello0:['¡Menudo martillazo! Tranquilo, de relojes rotos vivo yo. Sin prestigio poco te puedo ofrecer: vuelve cuando tu reloj haya dado alguna vuelta de 24 horas.','Vaya, otro reloj hecho trizas… Aún no tienes prestigio para mis piezas buenas. Llévate este nuevo y que corra el tiempo.'],
@@ -756,11 +809,11 @@ function renderWheel(){const ps=PERMS(),C=150,Rr=112;let last=-1;ps.forEach((u,i
  $('pdetail').querySelector('b').textContent=u.name;$('pdetail').querySelector('.wdd').textContent=u.desc;
  $('wbuy').onclick=()=>buyPerm(wsel)}
 function buyPerm(i){const u=PERMS()[i];if(!st.inShop||!permOpen(i)||st.perm[u.id]>=u.max)return;const c=cost(u);if(st.pp<c)return;
- st.pp-=c;st.perm[u.id]++;snd('coin');say(PERMS().some((x,k)=>permOpen(k)&&st.perm[x.id]<x.max&&cost(x)<=st.pp)?'buy':'broke');save();renderShop();render()}
+ st.pp-=c;st.perm[u.id]++;snd('coin');{const au=AUTOS.find(x=>x.perm===u.id);if(au&&st.perm[u.id]>=u.max){unlock('automata0');const t=$('toast');t.innerHTML=`<svg viewBox="0 0 48 48">${FIGS[au.id]}</svg><div><small>¡Nuevo autómata!</small><b></b></div>`;t.querySelector('b').textContent=au.name+' · '+au.fx;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3500)}}say(PERMS().some((x,k)=>permOpen(k)&&st.perm[x.id]<x.max&&cost(x)<=st.pp)?'buy':'broke');save();renderShop();render()}
 $('pwheel').addEventListener('click',e=>{const g=e.target.closest('.wn');if(!g)return;wsel=+g.dataset.i;snd('tick');renderWheel()});
 $('pwheel').addEventListener('keydown',e=>{const g=e.target.closest('.wn');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();wsel=+g.dataset.i;renderWheel()}});
 function openPerm(){{const ps=PERMS();let f=ps.findIndex((u,i)=>permOpen(i)&&st.perm[u.id]<u.max);wsel=f<0?0:f}paused=true;if(!$('bubble').textContent)say('hello');renderShop();render();$('permWin').classList.add('on');$('permWin').querySelector('.mbox').scrollTop=0;setTimeout(()=>$('permGo').focus(),50)}
-$('permGo').onclick=()=>{st.inShop=false;st.lv.cuerda=TV('cuerdaP',st.perm.cuerdaP,0);st.lv.muelle=TV('muelleP',st.perm.muelleP,0);st.gold=TV('herencia',st.perm.herencia,0);if(TV('reparar',st.perm.reparar,REPAIR_BASE)<=0){st.dmg=0;st.fixed=true}
+$('permGo').onclick=()=>{st.inShop=false;st.lv.cuerda=TV('cuerdaP',st.perm.cuerdaP,0);st.lv.muelle=TV('muelleP',st.perm.muelleP,0);st.gold=TV('herencia',st.perm.herencia,0)+(st.saved||0);st.saved=0;if(TV('reparar',st.perm.reparar,REPAIR_BASE)<=0){st.dmg=0;st.fixed=true}
  $('permWin').classList.remove('on');paused=false;last=performance.now();save();renderShop();render()};
 
 function save(){try{localStorage.setItem('relojero-v6',JSON.stringify(st))}catch(e){$('saved').textContent='Este navegador no permite guardar la partida'}}
@@ -909,6 +962,8 @@ $('toMenu').onclick=openMenu;
 // navegación: el icono de la derecha cambia entre el reloj y las mejoras
 function showScr(up){$('scrGame').hidden=up;$('scrUp').hidden=!up;$('app').classList.toggle('onup',up);$('toUp').setAttribute('aria-label',up?'Volver al reloj':'Mejoras');$('toUp').title=up?'Volver al reloj':'Mejoras'}
 $('toUp').onclick=()=>{snd('tick');showScr($('scrUp').hidden)};
+$('ashop').addEventListener('click',e=>{const b=e.target.closest('.ab');if(!b||b.disabled)return;setAuto(AU(b.dataset.a)?null:b.dataset.a)});
+$('afig').onclick=e=>{e.stopPropagation();const a=AUTOS.find(x=>x.id===st.auto);if(a)floatAt($('watch'),a.name+': '+a.fx,false)};
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{snd('tick');document.querySelectorAll('.tab').forEach(x=>{const on=x===t;x.classList.toggle('on',on);x.setAttribute('aria-selected',on);$(x.dataset.t).hidden=!on})});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('menu').classList.contains('on')){if(!$('mMain').hidden)hasSave()&&closeMenu();else view('mMain')}else openMenu()}});
 openMenu();
