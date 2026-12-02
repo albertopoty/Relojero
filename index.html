@@ -499,7 +499,7 @@ const UPS=[
  {id:'maestro',perm:1,max:5,name:'Engranaje maestro',icon:'crono',desc:'Multiplica todo el tiempo que ganas',fx:l=>X(TV('maestro',l,1))},
  {id:'corrupto',perm:1,max:5,name:'Tiempo corrupto',icon:'corr',desc:'Modo prohibido: tus clics hacen retroceder el reloj, pero cada minuto retrocedido paga mucho más oro',fx:l=>l?'paga ×'+fm(TV('corrupto',l)):'bloqueado'}
 ];
-for(const u of UPS)u.max=u.perm?5:20; // mejoras normales: 20 niveles; rueda del Relojero: 5
+for(const u of UPS)u.max=u.max||(u.perm?5:20); // mejoras normales: 20 niveles; rueda del Relojero: 5
 // Cofre: +2 % por nivel hasta el 10 (20 %), luego +1 % por nivel hasta el 20 (30 %)
 function cofrePct(l){return TV('cofre',l,0)}
 const L=u=>u.perm?st.perm:st.lv;
