@@ -183,19 +183,54 @@ h2{font:700 26px/1.1 Cinzel,serif;color:var(--brass);margin:8px 0 4px}
 .btn.danger{border-color:#e0806f;color:#ffd2c8}
 @media(max-width:700px){.stage{grid-template-columns:minmax(0,1fr)}.time{text-align:center}.days{text-align:center}.tlab{text-align:center}.watch{width:min(100%,320px)}}
 @media(prefers-reduced-motion:reduce){.watch.cool svg{animation:none}.float{animation-duration:.01s}.watch svg,.up{transition:none}}
+
+/* ---- pantallas fijas, sin desplazamiento vertical ---- */
+html,body{height:100%}body{overflow:hidden}
+.app{height:100vh;height:100dvh;display:flex;flex-direction:column;max-width:1100px;margin:0 auto;padding:max(8px,env(safe-area-inset-top)) 12px max(8px,env(safe-area-inset-bottom))}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ttl{font-size:clamp(20px,5.5vw,30px)!important;margin:0}
+.ibtn{width:44px;height:44px;flex:none;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.22);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.ibtn svg{width:24px;height:24px}.ibtn:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.ibtn .i-clock,.app.onup .ibtn .i-up{display:none}.app.onup .ibtn .i-clock{display:block}
+.app .hud{margin:8px auto 0!important;flex:none}
+.scr{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding-top:8px}.scr[hidden]{display:none}
+.wwrap{flex:1 1 auto;min-height:120px;display:flex;justify-content:center}
+#scrGame .watch{width:auto;height:100%;max-width:100%;margin:0}
+.info{flex:none;display:grid;gap:8px}
+.info .time{font-size:clamp(26px,7vw,42px);text-align:center}.info .tlab,.info .days{text-align:center}
+.info .stats{gap:8px}.info .stat{padding:8px 12px}.info .stat b{font-size:18px}
+.info .repair{margin:0;padding:10px 12px;gap:10px;grid-template-columns:36px minmax(0,1fr) auto}.info .repair svg{width:36px;height:36px}.info .repair h3{font-size:17px}.info .repair p{font-size:12px}
+.info .repair .btn{padding:10px 14px;font-size:15px}
+.info .corr{padding:8px 12px}.info .corr>svg{width:34px;height:34px}.info .hamrow span{font-size:12px}
+@media(max-width:600px){.info .repair{grid-template-columns:36px minmax(0,1fr)}.info .repair .btn{grid-column:1/-1}}
+@media(min-width:820px) and (min-aspect-ratio:1/1){#scrGame{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-items:center}#scrGame[hidden]{display:none}.wwrap{height:100%;min-height:0;align-items:center}#scrGame .watch{height:100%;max-height:100%;width:auto;max-width:100%}.info{align-content:center}}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none}
+.tab{font:700 15px Cinzel,serif;color:var(--soft);background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:12px;padding:8px;min-height:48px;cursor:pointer}
+.tab small{display:block;font:500 11px Figtree,sans-serif;margin-top:2px}.tab.on{color:var(--brass);border-color:var(--brass);background:var(--card)}
+.tpanel{flex:1;min-height:0;overflow-y:auto}
+.tpanel .shop{margin:0;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}.tpanel .shop[hidden]{display:none}
+.tpanel .up{padding:10px 12px;grid-template-columns:40px minmax(0,1fr);gap:10px}.tpanel .up svg{width:40px;height:40px}
+.tpanel .up .d{font-size:12px}.tpanel .up .fx{font-size:13px;margin-top:2px}.tpanel .up .c{margin-top:2px}
+.scr .foot{margin:0;flex:none;justify-content:center;font-size:12px}
+.toast:not(.on){transform:translate(-50%,calc(100% + 40px));visibility:hidden}
+@media(max-height:720px){.tpanel .up .d{display:none}.info .hamrow span,.info .repair p,.info .tlab{display:none}.info .time{font-size:26px}.info .stat{padding:6px 10px}}
 </style>
 </head>
 <body>
-<main class="band">
-  <div class="top"><button class="btn" id="toMenu">Menú</button></div>
-  <h1>El Relojero</h1>
-  <p class="sub" id="sub">Toca el reloj para adelantar el tiempo</p>
-
+<div class="app" id="app">
+  <header class="bar">
+    <button class="ibtn" id="toMenu" aria-label="Menú de inicio" title="Menú de inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5L12 4l9 7.5M5.5 9.5V20h4.5v-6h4v6h4.5V9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <h1 class="ttl">El Relojero</h1>
+    <button class="ibtn" id="toUp" aria-label="Mejoras" title="Mejoras"><svg class="i-up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-4M12 16V8M17 16V5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M14.5 6.5L17 4l2.5 2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="i-clock" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9v4l3 2M10 3h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  </header>
   <section class="hud" aria-label="Oro y prestigio">
     <div class="hitem" id="goldBox" title="Oro"><svg class="coin" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#a8822f"/><circle cx="20" cy="18.5" r="16" fill="#e8c565"/><circle cx="20" cy="18.5" r="11.5" fill="none" stroke="#a8822f" stroke-width="2"/><path d="M20 11v15M16 14.5h6a3 3 0 0 1 0 4h-4a3 3 0 0 0 0 4h6" fill="none" stroke="#7d5c1c" stroke-width="2.2" stroke-linecap="round"/></svg><b id="gold">0</b></div>
     <div class="hitem pres" id="presBox" title="Prestigio"><svg class="star" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3l4.6 10.4 11.3 1.1-8.5 7.5 2.5 11.1L20 27.4l-9.9 5.7 2.5-11.1-8.5-7.5 11.3-1.1z" fill="#f3e3ff" stroke="#b996e0" stroke-width="2" stroke-linejoin="round"/></svg><b id="ppBig">0</b><div class="pbar" aria-label="Progreso hacia el siguiente prestigio"><i id="pbar"></i><small id="pnextL">24h 00m</small></div></div>
   </section>
-  <section class="stage">
+
+  <!-- pantalla 1: el reloj -->
+  <section class="scr" id="scrGame">
+    <div class="wwrap">
     <div class="watch" id="watch" tabindex="0" role="button" aria-label="Pulsar el reloj">
       <svg class="wsvg m-clasico h-clasicas" id="wsvg" viewBox="0 0 300 336" aria-hidden="true">
         <defs>
@@ -327,8 +362,8 @@ h2{font:700 26px/1.1 Cinzel,serif;color:var(--brass);margin:8px 0 4px}
         <g id="crack" class="ck" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.6" stroke-linecap="round"><path d="M212 96l-22 34-18 6-14 26-4 22M190 130l26 14 30 2M172 136l-12-30-26-16M158 162l-30 6-26 20M216 144l6 30"/><path d="M212 96l-22 34-18 6-14 26" stroke="#2b1a12" stroke-opacity=".35" transform="translate(1.5 1.5)"/></g>
       </svg>
     </div>
-
-    <div class="board">
+    </div>
+    <div class="info">
       <div>
         <div class="time" id="time">0:00:00:00</div><div class="tlab">día : hora : minuto : segundo</div>
         <div class="days"><span class="tier" id="tier">Reloj roto</span> <span id="days"></span></div>
@@ -337,30 +372,25 @@ h2{font:700 26px/1.1 Cinzel,serif;color:var(--brass);margin:8px 0 4px}
         <div class="stat"><b id="sClick">+1 s</b><span>por clic</span></div>
         <div class="stat"><b id="sPass">+1 s</b><span id="sPassL">cada 5 s</span></div>
       </div>
-      <p class="hint">El tiempo se mejora con oro y el oro con tiempo. Cada día completo te da 1 de prestigio, que se gasta con el Relojero al romper el reloj.</p>
-      <div class="corr" id="corrBox" hidden><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="28" r="20" fill="#2a1638" stroke="#9b6bd6" stroke-width="3"/><path d="M26 28V14M26 28l-9 5" stroke="#d7b6ff" stroke-width="3" stroke-linecap="round"/><path d="M8 10l6 5-6 4 7 4" fill="none" stroke="#7ee0a1" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 30a12 12 0 0 1 22-7" fill="none" stroke="#9b6bd6" stroke-width="2" stroke-dasharray="3 3"/></svg><div><b>Tiempo corrupto</b><span id="corrL"></span></div><button class="btn" id="corrBtn"></button></div>
-      <div class="hamrow"><button class="btn hammer" id="hammer" disabled><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="6" width="22" height="11" rx="2" fill="#c9ccd1" stroke="#6d717a" stroke-width="2" transform="rotate(-30 17 11)"/><rect x="17" y="14" width="6" height="24" rx="2" fill="#8a5a33" stroke="#5c3a1f" stroke-width="1.5" transform="rotate(-30 20 26)"/></svg>Romper el reloj</button><span id="hammerL"></span></div>
-    </div>
-  </section>
-</main>
-
-<section class="band" style="padding-top:0">
   <div class="repair" id="repair">
     <svg viewBox="0 0 52 52" aria-hidden="true"><path d="M34 6a11 11 0 0 0-10 15L8 37a4 4 0 0 0 6 6l16-16A11 11 0 0 0 45 17l-6 6-6-2-2-6 6-6a11 11 0 0 0-3-3z" fill="#d9b45a" stroke="#7d5c1c" stroke-width="2" stroke-linejoin="round"/></svg>
     <div><h3 id="repT">Tu reloj está muy roto</h3><p id="repP"></p></div>
     <button class="btn big" id="fixBtn">Reparar · 5 oro</button>
   </div>
-  <h2>Taller del relojero</h2>
-  <p class="hint">Mejoras de tiempo. Se pagan con monedas de oro. Lo que compres aquí se pierde al estrenar un reloj nuevo.</p>
-  <div class="shop" id="shop"></div>
-  <h2 style="margin-top:28px">Orfebrería</h2>
-  <p class="hint">Mejoras de oro. Se pagan con segundos: el reloj retrocede, pero el oro sigue saliendo de cada minuto que generes.</p>
-  <div class="shop" id="gshop"></div>
-  <div class="foot">
-    <span><span id="playTime">Tiempo de partida: 0 min</span> · <span id="saved">La partida se guarda en este navegador</span></span>
-    <button class="btn" id="toMenu2">Volver al menú</button>
-  </div>
-</section>
+      <div class="corr" id="corrBox" hidden><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="28" r="20" fill="#2a1638" stroke="#9b6bd6" stroke-width="3"/><path d="M26 28V14M26 28l-9 5" stroke="#d7b6ff" stroke-width="3" stroke-linecap="round"/><path d="M8 10l6 5-6 4 7 4" fill="none" stroke="#7ee0a1" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 30a12 12 0 0 1 22-7" fill="none" stroke="#9b6bd6" stroke-width="2" stroke-dasharray="3 3"/></svg><div><b>Tiempo corrupto</b><span id="corrL"></span></div><button class="btn" id="corrBtn"></button></div>
+      <div class="hamrow"><button class="btn hammer" id="hammer" disabled><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="6" width="22" height="11" rx="2" fill="#c9ccd1" stroke="#6d717a" stroke-width="2" transform="rotate(-30 17 11)"/><rect x="17" y="14" width="6" height="24" rx="2" fill="#8a5a33" stroke="#5c3a1f" stroke-width="1.5" transform="rotate(-30 20 26)"/></svg>Romper el reloj</button><span id="hammerL"></span></div>
+    </div>
+  </section>
+  <!-- pantalla 2: las mejoras, en dos pestañas -->
+  <section class="scr" id="scrUp" hidden>
+    <div class="tabs" role="tablist">
+      <button class="tab on" role="tab" data-t="shop" aria-selected="true">Taller del relojero<small>se paga con oro</small></button>
+      <button class="tab" role="tab" data-t="gshop" aria-selected="false">Orfebrería<small>se paga con tiempo</small></button>
+    </div>
+    <div class="tpanel"><div class="shop" id="shop"></div><div class="shop" id="gshop" hidden></div></div>
+    <div class="foot"><span id="playTime">Tiempo de partida: 0 min</span><span id="saved" hidden></span></div>
+  </section>
+</div>
 
 <div class="menu on" id="menu" role="dialog" aria-modal="true" aria-labelledby="mTitle">
  <div class="mcard">
@@ -874,7 +904,11 @@ $('shopM').onclick=shopClick;$('shopH').onclick=shopClick;
 $('mShop').onclick=()=>{snd('tick');prev={m:look.m,h:look.h};renderShopLook();view('mTienda')};$('mShopBack').onclick=()=>view('mMain');
 applyLook();lookReady=true;
 $('mLog').onclick=()=>{snd('tick');renderLogs();view('mLogros')};$('mLogBack').onclick=()=>view('mMain');$('mSetBack').onclick=()=>view('mMain');
-$('toMenu').onclick=openMenu;$('toMenu2').onclick=openMenu;
+$('toMenu').onclick=openMenu;
+// navegación: el icono de la derecha cambia entre el reloj y las mejoras
+function showScr(up){$('scrGame').hidden=up;$('scrUp').hidden=!up;$('app').classList.toggle('onup',up);$('toUp').setAttribute('aria-label',up?'Volver al reloj':'Mejoras');$('toUp').title=up?'Volver al reloj':'Mejoras'}
+$('toUp').onclick=()=>{snd('tick');showScr($('scrUp').hidden)};
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{snd('tick');document.querySelectorAll('.tab').forEach(x=>{const on=x===t;x.classList.toggle('on',on);x.setAttribute('aria-selected',on);$(x.dataset.t).hidden=!on})});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('menu').classList.contains('on')){if(!$('mMain').hidden)hasSave()&&closeMenu();else view('mMain')}else openMenu()}});
 openMenu();
 requestAnimationFrame(loop);
