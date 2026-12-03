@@ -238,6 +238,7 @@ html,body{height:100%}body{overflow:hidden}
 @keyframes tutHi{0%,100%{box-shadow:0 0 0 0 rgba(255,226,154,.9)}50%{box-shadow:0 0 0 8px rgba(255,226,154,0)}}
 body.still .tutHi{animation:none;box-shadow:0 0 0 3px #ffe29a}
 #oTut{font-size:15px;padding:10px}
+.awL{list-style:none;padding:0;margin:4px 0 16px;display:grid;gap:6px}.awL li{background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-weight:800;color:#ffe29a;font-size:18px}
 </style>
 </head>
 <body>
@@ -468,6 +469,7 @@ body.still .tutHi{animation:none;box-shadow:0 0 0 3px #ffe29a}
   </div>
  </div>
 </div>
+<div class="modal" id="awayWin" role="dialog" aria-modal="true" aria-labelledby="awT"><div class="mbox"><h3 id="awT" data-i="away.t">Mientras no estabas</h3><p id="awP"></p><ul class="awL" id="awL"></ul><div class="mrow"><button class="btn big" id="awOk" data-i="away.ok">¡Genial!</button></div></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="tut" id="tut" role="status" aria-live="polite" hidden><p id="tutTx"></p><div class="tutB"><button class="tutSkip" id="tutSkip"></button><button class="btn" id="tutOk" hidden></button></div><i class="tutA" id="tutA"></i></div>
 <div class="modal" id="permWin" role="dialog" aria-modal="true" aria-labelledby="permT"><div class="mbox wide">
@@ -541,6 +543,7 @@ es:{
  'tut.pres':'La estrella es tu prestigio. La barra muestra cuánto tiempo falta por generar para conseguir el siguiente.',
  'tut.ham':'¡Primer día completado! Ya puedes romper el reloj: pierdes el oro y las mejoras, pero el Relojero te venderá mejoras permanentes con tu prestigio.',
  'tut.ok':'Entendido','tut.skip':'Saltar tutorial',
+ 'away.t':'Mientras no estabas','away.p':'Has estado fuera {d}. Tu Tiempo real ha seguido moviendo el reloj:','away.s':'+{d} de reloj','away.g':'+{g} de oro','away.pp':'+{n} de prestigio','away.ok':'¡Genial!',
  LINES:{
   hello0:['¡Menudo martillazo! Tranquilo, de relojes rotos vivo yo. Sin prestigio poco te puedo ofrecer: vuelve cuando tu reloj haya dado alguna vuelta de 24 horas.','Vaya, otro reloj hecho trizas… Aún no tienes prestigio para mis piezas buenas. Llévate este nuevo y que corra el tiempo.'],
   hello:['¡Menudo martillazo! Tranquilo, de relojes rotos vivo yo. Tienes {pp} de prestigio: elige algo de mi taller y te doy un reloj nuevo.','Ah, ya estás aquí otra vez. Mira mis piezas: con {pp} de prestigio algo bueno te llevas.','Cada día que has completado vale oro para mí. Tienes {pp} de prestigio, ¿qué te monto en el próximo reloj?'],
@@ -589,6 +592,7 @@ en:{
  'tut.pres':'The star is your prestige. The bar shows how much time is left to generate for the next one.',
  'tut.ham':'First day complete! You can now break the clock: you lose gold and upgrades, but the Watchmaker will sell you permanent upgrades for your prestige.',
  'tut.ok':'Got it','tut.skip':'Skip tutorial',
+ 'away.t':'While you were away','away.p':'You were away for {d}. Your Real time kept the clock moving:','away.s':'+{d} of clock time','away.g':'+{g} gold','away.pp':'+{n} prestige','away.ok':'Great!',
  LINES:{
   hello0:["What a smash! Don't worry, broken clocks are my trade. Without prestige I can't offer you much: come back when your clock has gone round 24 hours.","Another clock in pieces… You don't have the prestige for my good parts yet. Take this new one and let time run."],
   hello:["What a smash! Don't worry, broken clocks are my trade. You have {pp} prestige: pick something from my workshop and I'll give you a new clock.","Ah, back again. Have a look at my parts: with {pp} prestige you'll get something good.","Every day you've completed is worth gold to me. You have {pp} prestige, what shall I fit in your next clock?"],
@@ -596,7 +600,7 @@ en:{
   broke:['You have {pp} prestige left; not enough for more. Off you go for another day!']},
  // nombres y descripciones de los datos del juego (en español están junto a cada dato)
  DATA:{
-  ups:{cuerda:['Automatic winder','The clock advances on its own. Each level winds it tighter so it ticks more often'],muelle:['Metronome','More seconds per click'],engranaje:['Double gear','Multiplies every click: +×2 per level'],treal:['Real time','The clock also advances with real time while you play'],pendulo:['Brass pendulum','Shortens the time you need to generate for each gold reward'],
+  ups:{cuerda:['Automatic winder','The clock advances on its own. Each level winds it tighter so it ticks more often'],muelle:['Metronome','More seconds per click'],engranaje:['Double gear','Multiplies every click: +×2 per level'],treal:['Real time','The clock also advances with real time even while the game is closed'],pendulo:['Brass pendulum','Shortens the time you need to generate for each gold reward'],
    mreal:['Mainspring','Each automatic tick adds more seconds'],bolsa:['Leather pouch','More coins in each gold reward'],balanza:["Jeweller's scale",'Multiplies gold: +×2 per level'],cofre:['Treasure chest','Every hour the clock generates gives you a percentage of your gold'],
    manos:["Watchmaker's hands",'Multiplies your click'],herencia:['Inheritance','Each new clock starts with gold'],oroP:['Old gold','Multiplies gold'],cuerdaP:['Built-in winder','Each new clock comes with the Automatic winder'],motor:['Eternal motor','Multiplies the automatic tick'],reparar:['Quick repair','Makes clock repairs cheaper; at max level it arrives fixed'],
    ahorro:['Haggling','Discounts upgrades paid with gold'],suerteP:['Four-leaf clover','Chance to collect double gold each minute'],muelleP:['Built-in metronome','Each new clock comes with the Metronome'],fragmento:['Time shard','All the time you generate increases by 1% for each unspent prestige point'],maestro:['Master gear','Multiplies all the time you gain'],corrupto:['Corrupted time','Forbidden mode: your clicks wind the clock back, but every minute rewound pays much more gold']},
@@ -654,7 +658,7 @@ const UPS=[
  {id:'cuerda',t:1,cur:1,name:'Cuerda automática',icon:'key',base:2,grow:7,costs:CUERDA_COST,desc:'El reloj avanza solo. Cada nivel le da más cuerda y avanza más a menudo',fx:l=>l?tx('fx.every',{v:fm(TV('cuerda',l))}):tx('fx.stopped')},
  {id:'muelle',t:1,cur:1,name:'Metrónomo',icon:'metro',base:5,grow:3,desc:'Más segundos por cada clic',fx:l=>tx('fx.perclick',{v:fm(TV('muelle',l,1))})},
  {id:'engranaje',t:1,cur:1,name:'Engranaje doble',icon:'gear',base:80,grow:5,noacc:1,desc:'Multiplica todos los clics: +×2 por nivel',fx:l=>X(TV('engranaje',l,1))},
- {id:'treal',t:1,cur:1,name:'Tiempo real',icon:'crono',base:100,grow:2.2,desc:'El reloj avanza también con el tiempo real mientras juegas',fx:l=>l?tx('fx.treal',{v:fm(TV('treal',l,0))}):tx('fx.none')},
+ {id:'treal',t:1,cur:1,name:'Tiempo real',icon:'crono',base:100,grow:2.2,desc:'El reloj avanza también con el tiempo real incluso con el juego cerrado',fx:l=>l?tx('fx.treal',{v:fm(TV('treal',l,0))}):tx('fx.none')},
  {id:'pendulo',t:1,cur:1,name:'Péndulo de latón',icon:'pend',base:8,grow:7,costs:PEND_COST,desc:'Acorta el tiempo que hay que generar para cobrar cada recompensa de oro',fx:l=>tx('fx.goldEvery',{v:fm(TV('pendulo',l,60))})},
  // Orfebrería: mejoran el oro y se pagan con segundos (todos los niveles caben en un día)
  {id:'mreal',name:'Muelle real',icon:'spring',costs:MREAL_COST,need:'cuerda',desc:'Cada avance automático suma más segundos',fx:l=>tx('fx.perTick',{v:fm(TV('mreal',l,1))})},
@@ -990,7 +994,7 @@ function tutCur(){if(tut.off)return null;
  for(const s of TUT){if(tut.done[s.id])continue;if(s.done&&s.done()){tutFlag(s.id);continue}if(s.when&&!s.when())return null;return s}return null}
 let tutEl=null;
 function tutTick(){const box=$('tut');if(!box)return;
- const blocked=$('menu').classList.contains('on')||$('prest').classList.contains('on')||$('permWin').classList.contains('on');
+ const blocked=$('menu').classList.contains('on')||$('awayWin').classList.contains('on')||$('prest').classList.contains('on')||$('permWin').classList.contains('on');
  const s=blocked?null:tutCur(),el=s?s.el():null,vis=!!(el&&el.offsetParent!==null&&el.getClientRects().length);
  if(tutEl&&tutEl!==el)tutEl.classList.remove('tutHi');
  if(!vis){box.hidden=true;tutEl=null;return}
@@ -1010,7 +1014,7 @@ $('oTut').onclick=()=>{tut={done:{},off:false};tutSave();snd('tick');$('oTut').t
 addEventListener('resize',tutTick);setInterval(tutTick,500);
 
 
-function save(){try{localStorage.setItem('relojero-v6',JSON.stringify(st))}catch(e){$('saved').textContent=tx('noSave')}}
+function save(){if(!document.hidden)st.lastSeen=Date.now();try{localStorage.setItem('relojero-v6',JSON.stringify(st))}catch(e){$('saved').textContent=tx('noSave')}}
 setInterval(save,5000);
 
 const CIRC=766.5;
@@ -1052,7 +1056,7 @@ function menuInfo(){$('mLogN').textContent=LOGROS.filter(l=>logros[l.id]).length
 function openMenu(){paused=true;save();menuInfo();const c=$('mCont');c.disabled=!hasSave();
  c.classList.toggle('big',hasSave());$('mNew').classList.toggle('big',!hasSave());
  $('menu').classList.add('on');view('mMain')}
-function closeMenu(){$('menu').classList.remove('on');paused=false;last=performance.now();renderShop();render();if(st.inShop)openPerm();tutTick()}
+function closeMenu(){$('menu').classList.remove('on');paused=false;last=performance.now();renderShop();render();if(st.inShop)openPerm();else showAway();tutTick()}
 function newGame(){st=fresh();st.startedAt=Date.now();acc=0;lastClick=0;$('prest').classList.remove('on');save();closeMenu()}
 $('mCont').onclick=()=>{snd('tick');closeMenu()};
 $('mNew').onclick=()=>{snd('tick');hasSave()?view('mConfirm'):newGame()};
@@ -1175,6 +1179,20 @@ $('ashop').addEventListener('click',e=>{const b=e.target.closest('.ab');if(!b||b
 $('afig').onclick=e=>{e.stopPropagation();const a=AUTOS.find(x=>x.id===st.auto);if(a)floatAt($('watch'),a.name+': '+a.fx,false)};
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{snd('tick');document.querySelectorAll('.tab').forEach(x=>{const on=x===t;x.classList.toggle('on',on);x.setAttribute('aria-selected',on);$(x.dataset.t).hidden=!on})});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('menu').classList.contains('on')){if(!$('mMain').hidden)hasSave()&&closeMenu();else view('mMain')}else openMenu()}});
+// ---- progreso offline: con el juego cerrado o en segundo plano solo avanza el Tiempo real ----
+let away=null;
+function offline(){const now=Date.now(),ls=st.lastSeen;st.lastSeen=now;
+ if(!ls||!st.lv.treal||st.inShop)return;const secs=Math.floor((now-ls)/1000);if(secs<2)return;
+ const s0=st.total,g0=st.gtotal,p0=st.pp;add(secs*TV('treal',st.lv.treal,0));
+ if(secs>=60)away={secs,s:st.total-s0,g:st.gtotal-g0,pp:st.pp-p0};save()}
+function showAway(){if(!away||$('menu').classList.contains('on')||st.inShop)return;const a=away;away=null;
+ $('awP').textContent=tx('away.p',{d:dur(a.secs)});
+ $('awL').innerHTML=[tx('away.s',{d:dur(a.s)}),a.g>=1?tx('away.g',{g:short(a.g)}):'',a.pp?tx('away.pp',{n:a.pp}):''].filter(Boolean).map(x=>'<li>'+x+'</li>').join('');
+ $('awayWin').classList.add('on');tutTick();setTimeout(()=>$('awOk').focus(),50)}
+$('awOk').onclick=()=>{$('awayWin').classList.remove('on');snd('tick');tutTick()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){st.lastSeen=Date.now();try{localStorage.setItem('relojero-v6',JSON.stringify(st))}catch(e){}}else{offline();renderShop();render();showAway()}});
+addEventListener('pagehide',()=>{st.lastSeen=Date.now();try{localStorage.setItem('relojero-v6',JSON.stringify(st))}catch(e){}});
+offline();
 relocalize();
 openMenu();
 requestAnimationFrame(loop);
