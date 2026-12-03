@@ -567,7 +567,7 @@ const autoOpen=a=>{const u=UPS.find(x=>x.id===a.perm);return st.perm[a.perm]>=u.
 // cambiar de autómata cuesta 1M de oro y 1 día de reloj; cada cambio eleva el precio a la 1,2 (se reinicia con cada reloj nuevo)
 const autoCost=()=>{const e=1.2**(st.autoN||0);return{g:Math.round(1e6**e),s:Math.round(DAY**e)}};
 
-const fresh=()=>({s:0,total:0,clicks:0,gold:0,gtotal:0,mAcc:0,fixed:false,dmg:2,inShop:false,p:0,done:false,pp:0,ppRun:0,pCount:0,pAcc:0,maxS:0,auto:null,autoN:0,saved:0,corrOn:false,cAcc:0,hAcc:0,lv:Object.fromEntries(UPS.filter(u=>!u.perm).map(u=>[u.id,0])),perm:Object.fromEntries(UPS.filter(u=>u.perm).map(u=>[u.id,0]))});
+const fresh=()=>({s:0,total:0,clicks:0,gold:0,gtotal:0,mAcc:0,fixed:false,dmg:2,wear:1500,inShop:false,p:0,done:false,pp:0,ppRun:0,pCount:0,pAcc:0,maxS:0,auto:null,autoN:0,saved:0,corrOn:false,cAcc:0,hAcc:0,lv:Object.fromEntries(UPS.filter(u=>!u.perm).map(u=>[u.id,0])),perm:Object.fromEntries(UPS.filter(u=>u.perm).map(u=>[u.id,0]))});
 let st=fresh();
 try{const raw=localStorage.getItem('relojero-v6');if(raw){const o=JSON.parse(raw);st={...fresh(),...o,lv:{...fresh().lv,...(o.lv||{})},perm:{...fresh().perm,...(o.perm||{})}};if(o.fixed==null)st.fixed=Object.values(st.lv).some(v=>v>0)}}catch(e){}
 // el Metrónomo ya no existe: se devuelve el prestigio gastado en su versión permanente
@@ -577,7 +577,7 @@ if(st.perm.metroP){st.pp+=2*T(st.perm.metroP)}delete st.perm.metroP;delete st.lv
 const DAY=86400;
 // tiempo generado que pide el prestigio nº n: 24 h el 1º, luego ×1,25 hasta el 10º, ×1,5 hasta el 60º y ×2 a partir de ahí
 function presReq(n){let r=DAY;for(let k=2;k<=n;k++)r*=k<=10?1.25:k<=60?1.5:2;return r}
-if(st.maxS<st.s)st.maxS=st.s;if(st.pCount==null){st.pCount=0;st.pAcc=0}if(st.fixed)st.dmg=0;if(!st.startedAt)st.startedAt=Date.now();
+if(st.maxS<st.s)st.maxS=st.s;if(st.pCount==null){st.pCount=0;st.pAcc=0}if(st.fixed)st.dmg=0;if(st.wear==null)st.wear=WEAR[st.dmg];if(!st.startedAt)st.startedAt=Date.now();
 // el Calendario perpetuo ya no existe: se devuelve el prestigio gastado en él
 if(st.perm.calendario){for(let l=0;l<st.perm.calendario;l++)st.pp+=[6,9,14,23,36][l]||0}delete st.perm.calendario;delete st.dayMax;st.done=false;
 // cada reloj empieza roto; el nombre al repararlo depende de cuántos días llevas
@@ -588,7 +588,14 @@ const DMG=[{name:'Reloj arreglado',fail:0},{name:'Reloj roto',short:'roto',fail:
 const tier=p=>p===st.p&&st.dmg>0?[DMG[st.dmg].name,DMG[st.dmg].short]:tierOf(p);
 const broken=()=>st.dmg>0;
 // la Reparación rápida rebaja el coste de cada reparación (su valor es el % del precio que se paga) y al máximo el reloj llega arreglado
-const REPAIR_BASE=100;const fixCost=()=>st.dmg>0?Math.ceil(DMG[st.dmg].fix*TV('reparar',st.perm.reparar,REPAIR_BASE)/REPAIR_BASE):0;
+const REPAIR_BASE=100;
+// desgaste: 1.000 clics desde la última reparación completa lo dejan roto y 1.500 muy roto
+const WEAR=[0,1000,1500];
+// ritmo de oro: lo ganado en los últimos 5 minutos reales (para que reparar cueste "minutos de oro")
+const gBuf=[];setInterval(()=>{gBuf.push([Date.now(),st.gtotal]);while(gBuf.length>301)gBuf.shift()},1000);
+const goldRate=()=>{if(gBuf.length<2)return 0;const a=gBuf[0],b=gBuf[gBuf.length-1];return Math.max(0,(b[1]-a[1])/((b[0]-a[0])/1000))};
+// reparar: muy roto → roto = 2 minutos de oro; roto → arreglado = 5 minutos de oro (mínimo 2 y 5 monedas)
+const fixCost=()=>{if(st.dmg<=0)return 0;const m=st.dmg>1?2:5,c=Math.max(DMG[st.dmg].fix,goldRate()*60*m);return Math.ceil(c*TV('reparar',st.perm.reparar,REPAIR_BASE)/REPAIR_BASE)};
 
 let lastClick=0,acc=0,last=performance.now(),paused=true;
 let cfg={sound:true,vol:.5,floats:true,motion:true,mode:'auto'};let lookReady=false;
@@ -681,6 +688,8 @@ function hands(){const t=st.s;const sec=t%60,min=t/60%60,hr=t/3600%12;
 
 function floatAt(el,txt,bad,x,y){if(!cfg.floats)return;const f=document.createElement('div');f.className='float'+(bad?' bad':'');f.textContent=txt;const r=el.getBoundingClientRect();f.style.left=((x??r.width/2)-24)+'px';f.style.top=((y??r.height*.3)-20)+'px';el.appendChild(f);setTimeout(()=>f.remove(),950)}
 // devuelve false si el reloj roto ha fallado y ha restado 1 s
+// cada clic desgasta el reloj; al pasar 1.000 se rompe y al pasar 1.500 queda muy roto
+function wearClick(){if(st.dmg>=2)return;st.wear++;if(st.wear>=WEAR[st.dmg+1]){st.dmg++;st.fixed=false;const w=$('watch');floatAt(w,st.dmg>1?'¡Ahora está muy roto!':'¡Lo has forzado! Está roto',true);snd('fail');renderShop()}}
 function advance(v){if(broken()&&!AU('castor')&&Math.random()<DMG[st.dmg].fail){st.s=Math.max(0,st.s-1);return false}add(v);return true}
 // el oro sale de cada minuto generado (clics + avance automático), aunque luego gastes ese tiempo
 function add(v){const real=v;st.s+=real;st.total+=real;st.mAcc+=real;if(st.s>st.maxS)st.maxS=st.s;
@@ -701,7 +710,7 @@ function award(n,mult=1){unlock('oro');
  snd('coin');if(!cfg.floats)return;
  const f=document.createElement('div');f.className='float';f.textContent='+'+short(g)+' oro'+(lucky?' ¡suerte!':'');f.style.right='16px';f.style.top='-6px';b.style.position='relative';b.appendChild(f);setTimeout(()=>f.remove(),950)}
 
-const lockMsg=u=>!u.perm&&!st.fixed?'Arregla el reloj primero':u.need&&!st.lv[u.need]?'Necesita '+UPS.find(x=>x.id===u.need).name:'';
+const lockMsg=u=>u.need&&!st.lv[u.need]?'Necesita '+UPS.find(x=>x.id===u.need).name:'';
 function renderAutos(){const n=AUTOS.filter(autoOpen).length,c=autoCost();
  $('ashop').innerHTML=`<p class="anote">${n} de 12 desbloqueados. Cambiar de autómata cuesta <b>${short(c.g)} oro</b> y <b>${dur(c.s)}</b> de reloj; cada cambio sube el precio y vuelve al inicial con cada reloj nuevo. Quitarlo es gratis.</p>`+
   AUTOS.map((a,i)=>{const open=autoOpen(a),on=AU(a.id),u=UPS.find(x=>x.id===a.perm);
@@ -718,13 +727,13 @@ const card=u=>{const lv=L(u)[u.id],maxed=u.max&&lv>=u.max,locked=lockMsg(u);
  refreshShop()}
 function refreshShop(){for(const u of UPS){const b=$('up-'+u.id);if(!b)continue;const maxed=u.max&&L(u)[u.id]>=u.max,locked=lockMsg(u);b.disabled=!!(maxed||locked)||bal(u)<cost(u)}
  $('repair').hidden=st.fixed;if(!st.fixed){const nx=DMG[st.dmg-1];$('repT').textContent='Tu reloj está '+DMG[st.dmg].short;
-  $('repP').textContent='El '+Math.round(DMG[st.dmg].fail*100)+' % de las veces retrocede 1 s en vez de avanzar. Repáralo para dejarlo '+(st.dmg>1?'solo roto ('+Math.round(nx.fail*100)+' % de fallo)':'arreglado y desbloquear las mejoras')+'.'}
+  $('repP').textContent='El '+Math.round(DMG[st.dmg].fail*100)+' % de las veces retrocede 1 s en vez de avanzar. Repararlo cuesta '+(st.dmg>1?'2':'5')+' minutos de oro y lo deja '+(st.dmg>1?'solo roto ('+Math.round(nx.fail*100)+' % de fallo)':'arreglado')+'.'}
  $('fixBtn').disabled=st.gold<fixCost();$('fixBtn').textContent='Reparar · '+fixCost()+' oro'}
 
 function render(){
  const t=hms(st.s);$('time').textContent=t.txt;
  const tr=tier(st.p);$('tier').textContent=tr[0];$('subDays').textContent=tr[1];
- $('days').textContent=broken()?'· '+Math.round(DMG[st.dmg].fail*100)+' % de fallo':'';
+ $('days').textContent=(broken()?'· '+Math.round(DMG[st.dmg].fail*100)+' % de fallo ':'')+(st.dmg<2?'· desgaste '+short(st.wear)+'/'+short(WEAR[st.dmg+1]):'');
  $('ppBig').textContent=st.pp;$('presBox').setAttribute('aria-label',st.pp+' de prestigio');
  $('pts').textContent=st.pp;
  $('crack').style.opacity=broken()?1:0;$('crack2').style.opacity=st.dmg>1?1:0;
@@ -750,10 +759,10 @@ function click(x,y){
  if(now-lastClick<COOL){const w=$('watch');w.classList.remove('cool');void w.offsetWidth;w.classList.add('cool');return}
  if(paused)return;lastClick=now;
  if(st.corrOn){// tiempo corrupto: el clic hace retroceder el reloj y cada minuto retrocedido paga ×5
-  const v=Math.min(clickVal(),st.s);st.s-=v;st.cAcc+=v;st.clicks++;unlock('clic');
+  const v=Math.min(clickVal(),st.s);st.s-=v;st.cAcc+=v;st.clicks++;unlock('clic');wearClick();
   const gs=goldSec(),n=Math.floor(st.cAcc/gs);if(n>0){st.cAcc-=n*gs;award(n,TV('corrupto',st.perm.corrupto,1)*(AU('gato')?2:1))}
   const w=$('watch');snd('fail');floatAt(w,v?'−'+short(v)+' s':'0 s',true,x,y);w.classList.add('hit');setTimeout(()=>w.classList.remove('hit'),80);render();return}
- const v=clickVal()*(AU('carpintero')&&(st.clicks+1)%10===0?10:1),ok=advance(v);st.clicks++;unlock('clic');
+ const v=clickVal()*(AU('carpintero')&&(st.clicks+1)%10===0?10:1),ok=advance(v);st.clicks++;unlock('clic');wearClick();
  const w=$('watch');snd(ok?'tick':'fail');floatAt(w,ok?'+'+short(v)+' s':'−1 s ¡falla!',!ok,x,y);
  w.classList.add('hit');setTimeout(()=>w.classList.remove('hit'),80);
  render()}
@@ -779,7 +788,7 @@ $('corrBtn').onclick=()=>{if(!st.perm.corrupto)return;
  else{const c=corrCost();if(st.gold<c)return;st.gold-=c;st.corrOn=true;snd('fail')}
  render();save()};
 $('pno').onclick=()=>{$('prest').classList.remove('on');paused=false;last=performance.now()};
-$('fixBtn').onclick=()=>{const fc=fixCost();if(st.fixed||st.gold<fc)return;st.gold-=fc;st.dmg--;st.fixed=st.dmg===0;snd('coin');if(st.fixed)unlock('arreglo');
+$('fixBtn').onclick=()=>{const fc=fixCost();if(st.fixed||st.gold<fc)return;st.gold-=fc;st.dmg--;st.fixed=st.dmg===0;st.wear=WEAR[st.dmg];snd('coin');if(st.fixed)unlock('arreglo');
  const w=$('watch');floatAt(w,st.fixed?'¡Arreglado!':'Ahora solo está roto',false);renderShop();render();save()};
 // ventana intermedia: tras el prestigio se eligen las mejoras permanentes y luego empieza el siguiente reloj
 $('pgo').onclick=()=>{snd('fail');unlock('reinicio');const keep={p:st.p+1,pp:st.pp,perm:st.perm,pCount:st.pCount,pAcc:st.pAcc,startedAt:st.startedAt,auto:null,saved:AU('ardilla')?Math.floor(st.gold*.1):0};st=fresh();Object.assign(st,keep);st.inShop=true;
@@ -814,7 +823,7 @@ function buyPerm(i){const u=PERMS()[i];if(!st.inShop||!permOpen(i)||st.perm[u.id
 $('pwheel').addEventListener('click',e=>{const g=e.target.closest('.wn');if(!g)return;wsel=+g.dataset.i;snd('tick');renderWheel()});
 $('pwheel').addEventListener('keydown',e=>{const g=e.target.closest('.wn');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();wsel=+g.dataset.i;renderWheel()}});
 function openPerm(){{const ps=PERMS();let f=ps.findIndex((u,i)=>permOpen(i)&&st.perm[u.id]<u.max);wsel=f<0?0:f}paused=true;if(!$('bubble').textContent)say('hello');renderShop();render();$('permWin').classList.add('on');$('permWin').querySelector('.mbox').scrollTop=0;setTimeout(()=>$('permGo').focus(),50)}
-$('permGo').onclick=()=>{st.inShop=false;st.lv.cuerda=TV('cuerdaP',st.perm.cuerdaP,0);st.lv.muelle=TV('muelleP',st.perm.muelleP,0);st.gold=TV('herencia',st.perm.herencia,0)+(st.saved||0);st.saved=0;if(TV('reparar',st.perm.reparar,REPAIR_BASE)<=0){st.dmg=0;st.fixed=true}
+$('permGo').onclick=()=>{st.inShop=false;st.lv.cuerda=TV('cuerdaP',st.perm.cuerdaP,0);st.lv.muelle=TV('muelleP',st.perm.muelleP,0);st.gold=TV('herencia',st.perm.herencia,0)+(st.saved||0);st.saved=0;if(TV('reparar',st.perm.reparar,REPAIR_BASE)<=0){st.dmg=0;st.fixed=true;st.wear=0}
  $('permWin').classList.remove('on');paused=false;last=performance.now();save();renderShop();render()};
 
 function save(){try{localStorage.setItem('relojero-v6',JSON.stringify(st))}catch(e){$('saved').textContent='Este navegador no permite guardar la partida'}}
