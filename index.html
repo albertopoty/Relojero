@@ -1228,7 +1228,7 @@ document.addEventListener('visibilitychange',()=>{if(noSave)return;if(document.h
 addEventListener('pagehide',()=>{if(noSave)return;st.lastSeen=Date.now();try{localStorage.setItem('relojero-v6',JSON.stringify(st))}catch(e){}});
 // ---- cuenta y guardado en la nube (Supabase). Es opcional: sin sesión se juega como invitado y todo sigue en este dispositivo ----
 // Para activarlo, rellena NUBE con la URL y la clave pública (anon) de tu proyecto de Supabase. Vacío = no aparece nada.
-const NUBE={url:'',key:''};
+const NUBE={url:'https://fehgazfbtgcxchroolof.supabase.co',key:'sb_publishable_f4r7qSDzmuuAkFOKSCMWpA_NQcd0-my'};
 const NUBE_LIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js';
 // lo que se sube a la nube: partida, logros, tutorial y tienda (los ajustes son de cada dispositivo)
 const NUBE_KEYS=['relojero-v6','relojero-logros','relojero-tutorial','relojero-tienda-v2'];
