@@ -143,6 +143,13 @@ h1{font:700 clamp(28px,5vw,44px)/1.05 Cinzel,serif;margin:0;text-align:center;co
 .sw{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.swc{width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,.35);cursor:pointer;padding:0}.swc.on{border-color:#fff;box-shadow:0 0 0 2px var(--brass)}.swc:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
 .items .btn.eq{background:var(--brass);color:#2b1a12;border-color:var(--brass)}
 .mrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.acct{display:grid;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;text-align:left}.acct[hidden]{display:none}.acct b{color:var(--ink)}.acct small{color:var(--soft);font-size:13px}.acct .mrow{justify-content:flex-start}
+.aform{display:grid;gap:10px;text-align:left;margin:0 0 14px}.aform[hidden]{display:none}.aform input{font:inherit;font-size:17px;background:var(--card);color:var(--ink);border:1px solid var(--brass2);border-radius:10px;padding:10px 12px;min-height:44px;width:100%;box-sizing:border-box}
+.aform input.code{letter-spacing:.4em;text-align:center;font-size:22px}.anote{font-size:13px!important;color:var(--soft)}.aerr{color:#ff9a8f!important;font-size:14px!important;min-height:1em}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#1f1f1f;border-color:#dadce0;font-weight:700;width:100%}.gbtn svg{width:20px;height:20px}
+.sor{display:flex;align-items:center;gap:10px;color:var(--soft);font-size:13px}.sor:before,.sor:after{content:"";flex:1;border-top:1px solid var(--line)}
+#acctWin,#syncWin{z-index:25}
+.syncL{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:10px;text-align:left}.syncL li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}.syncL b{display:block;color:var(--ink)}.syncL span{font-size:13px;color:var(--soft)}
 .shopkeep{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:end;margin-bottom:18px}.relojero{width:150px;height:auto}
 .shopkeep h3{text-align:left!important}
 .bubble{position:relative;background:var(--dial,#f8f2e4);color:#2b1a12;border-radius:16px;padding:14px 16px;font-size:16px;line-height:1.45;margin:6px 0 10px}
@@ -464,12 +471,36 @@ body.still .tutHi{animation:none;box-shadow:0 0 0 3px #ffe29a}
    <label class="opt"><span data-i="set.motion">Animaciones</span><input type="checkbox" id="oMotion"></label>
    <label class="opt"><span data-i="set.mode">Modo</span><select id="oMode"><option value="auto" data-i="set.auto">Automático (según la hora)</option><option value="dia" data-i="set.day">Día</option><option value="noche" data-i="set.night">Noche</option></select></label>
    <label class="opt"><span data-i="set.lang">Idioma</span><select id="oLang"><option value="es">Español</option><option value="en">English</option></select></label>
+   <div class="acct" id="acct" hidden><b data-i="acc.t">Cuenta</b><small id="acctL"></small><div class="mrow" id="acctB"></div></div>
    <button class="btn wide" id="oTut" data-i="set.tut">Ver el tutorial de nuevo</button>
    <button class="btn wide" id="mSetBack" data-i="back">Volver</button>
   </div>
  </div>
 </div>
 <div class="modal" id="awayWin" role="dialog" aria-modal="true" aria-labelledby="awT"><div class="mbox"><h3 id="awT" data-i="away.t">Mientras no estabas</h3><p id="awP"></p><ul class="awL" id="awL"></ul><div class="mrow"><button class="btn big" id="awOk" data-i="away.ok">¡Genial!</button></div></div></div>
+<div class="modal" id="acctWin" role="dialog" aria-modal="true" aria-labelledby="acT"><div class="mbox"><h3 id="acT" data-i="acc.in">Iniciar sesión</h3>
+ <p data-i="acc.why">Guarda tu partida en la nube y sigue jugando en cualquier dispositivo. Es opcional: puedes jugar como invitado.</p>
+ <div class="aform" id="aStep1">
+  <button class="btn gbtn" id="aGoogle"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.2l7.9 6.2C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C1 16.6 0 20.2 0 24s1 7.4 2.7 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.8l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg><span data-i="acc.google">Continuar con Google</span></button>
+  <div class="sor" id="aOr"><span data-i="acc.or">o con tu correo</span></div>
+  <input type="email" id="aMail" autocomplete="email" inputmode="email" data-ip="acc.mail" placeholder="tu@correo.com">
+  <button class="btn big" id="aSend" data-i="acc.send">Enviarme un código</button>
+ </div>
+ <div class="aform" id="aStep2" hidden>
+  <p class="anote" id="aSent"></p>
+  <input class="code" id="aCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="······">
+  <button class="btn big" id="aVerify" data-i="acc.verify">Entrar</button>
+  <button class="btn" id="aBack" data-i="acc.other">Usar otro correo</button>
+ </div>
+ <p class="aerr" id="aErr" role="alert"></p>
+ <p class="anote" data-i="acc.privacy">Solo guardamos tu correo y tu partida. Si tienes menos de 14 años, pide permiso a tu madre, padre o tutor.</p>
+ <div class="mrow"><button class="btn" id="aClose" data-i="acc.guest">Seguir como invitado</button></div>
+</div></div>
+<div class="modal" id="syncWin" role="dialog" aria-modal="true" aria-labelledby="syT"><div class="mbox"><h3 id="syT" data-i="sync.t">¿Qué partida conservamos?</h3>
+ <p data-i="sync.p">Tu cuenta ya tiene una partida guardada y en este dispositivo hay otra distinta. La que no elijas se perderá.</p>
+ <ul class="syncL"><li><b data-i="sync.cloud">En la nube</b><span id="syC"></span></li><li><b data-i="sync.here">En este dispositivo</b><span id="syH"></span></li></ul>
+ <div class="mrow"><button class="btn big" id="syUseC" data-i="sync.useC">Usar la de la nube</button><button class="btn" id="syUseH" data-i="sync.useH">Usar la de este dispositivo</button></div>
+</div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="tut" id="tut" role="status" aria-live="polite" hidden><p id="tutTx"></p><div class="tutB"><button class="tutSkip" id="tutSkip"></button><button class="btn" id="tutOk" hidden></button></div><i class="tutA" id="tutA"></i></div>
 <div class="modal" id="permWin" role="dialog" aria-modal="true" aria-labelledby="permT"><div class="mbox wide">
@@ -511,6 +542,7 @@ es:{
  'm.day':'De día · {t}','m.night':'De noche · {t}','m.none':'No hay partida guardada',
  'shop.free':'Los diseños son gratis; algunos se desbloquean con logros.','shop.clocks':'Relojes','shop.hands':'Agujas','shop.handsNote':'(en el inteligente cambian los colores de la pantalla)',
  'shop.req':'Se desbloquea con el logro «{n}»: {d}','eq':'Equipado','equip':'Equipar','get':'Conseguir · Gratis',
+ 'acc.t':'Cuenta','acc.in':'Iniciar sesión','acc.why':'Guarda tu partida en la nube y sigue jugando en cualquier dispositivo. Es opcional: puedes jugar como invitado.','acc.google':'Continuar con Google','acc.or':'o con tu correo','acc.send':'Enviarme un código','acc.verify':'Entrar','acc.other':'Usar otro correo','acc.guest':'Seguir como invitado','acc.privacy':'Solo guardamos tu correo y tu partida. Si tienes menos de 14 años, pide permiso a tu madre, padre o tutor.','acc.mail':'tu@correo.com','acc.sent':'Te hemos enviado un código a {m}. Escríbelo aquí (mira también en spam).','acc.badMail':'Escribe un correo válido.','acc.badCode':'El código no es correcto o ha caducado.','acc.err':'No se ha podido conectar. Inténtalo de nuevo.','acc.guestL':'Juegas como invitado: tu partida solo está en este dispositivo.','acc.login':'Iniciar sesión o crear cuenta','acc.as':'Conectado como {m}','acc.synced':'Guardada en la nube {t}','acc.never':'Aún sin guardar en la nube','acc.syncing':'Guardando…','acc.now':'Guardar ahora','acc.out':'Cerrar sesión','acc.del':'Borrar cuenta','acc.delSure':'Pulsa otra vez para borrar tu cuenta y la partida de la nube. La de este dispositivo se queda.','acc.deleted':'Cuenta borrada','acc.outOk':'Sesión cerrada. Sigues jugando como invitado.','acc.ago':'hace {d}','acc.justNow':'ahora mismo','acc.welcome':'Sesión iniciada: tu partida se guarda en la nube','sync.t':'¿Qué partida conservamos?','sync.p':'Tu cuenta ya tiene una partida guardada y en este dispositivo hay otra distinta. La que no elijas se perderá.','sync.cloud':'En la nube','sync.here':'En este dispositivo','sync.useC':'Usar la de la nube','sync.useH':'Usar la de este dispositivo','sync.sum':'{pp} de prestigio · {s} de reloj · {g} de oro · guardada {t}',
  'set.sound':'Sonido','set.vol':'Volumen','set.floats':'Números flotantes','set.motion':'Animaciones','set.mode':'Modo','set.auto':'Automático (según la hora)','set.day':'Día','set.night':'Noche','set.lang':'Idioma','set.tut':'Ver el tutorial de nuevo','set.tutOk':'El tutorial volverá a aparecer en la partida',
  'perm.t':'El taller del Relojero','perm.have':'Tienes {pp} de prestigio. Lo que le compres se queda para siempre.','perm.go':'Llevarme el reloj nuevo',
  'brk.t':'¿Romper el reloj?','cancel':'Cancelar',
@@ -560,6 +592,7 @@ en:{
  'm.day':'Daytime · {t}','m.night':'Night · {t}','m.none':'No saved game',
  'shop.free':'Designs are free; some are unlocked with achievements.','shop.clocks':'Clocks','shop.hands':'Hands','shop.handsNote':'(on the smartwatch they change the screen colours)',
  'shop.req':'Unlocked with the achievement “{n}”: {d}','eq':'Equipped','equip':'Equip','get':'Get · Free',
+ 'acc.t':'Account','acc.in':'Sign in','acc.why':'Save your game in the cloud and keep playing on any device. It is optional: you can play as a guest.','acc.google':'Continue with Google','acc.or':'or with your email','acc.send':'Send me a code','acc.verify':'Sign in','acc.other':'Use another email','acc.guest':'Keep playing as guest','acc.privacy':'We only store your email and your game. If you are under 14, ask a parent or guardian for permission.','acc.mail':'you@email.com','acc.sent':'We sent a code to {m}. Type it here (check your spam folder too).','acc.badMail':'Enter a valid email.','acc.badCode':'The code is wrong or has expired.','acc.err':'Could not connect. Please try again.','acc.guestL':'You are playing as a guest: your game is only on this device.','acc.login':'Sign in or create an account','acc.as':'Signed in as {m}','acc.synced':'Saved to the cloud {t}','acc.never':'Not saved to the cloud yet','acc.syncing':'Saving…','acc.now':'Save now','acc.out':'Sign out','acc.del':'Delete account','acc.delSure':'Tap again to delete your account and your cloud save. The game on this device stays.','acc.deleted':'Account deleted','acc.outOk':'Signed out. You keep playing as a guest.','acc.ago':'{d} ago','acc.justNow':'just now','acc.welcome':'Signed in: your game is saved in the cloud','sync.t':'Which game do we keep?','sync.p':'Your account already has a saved game and this device has a different one. The one you do not pick will be lost.','sync.cloud':'In the cloud','sync.here':'On this device','sync.useC':'Use the cloud one','sync.useH':'Use this device\'s','sync.sum':'{pp} prestige · {s} of clock · {g} gold · saved {t}',
  'set.sound':'Sound','set.vol':'Volume','set.floats':'Floating numbers','set.motion':'Animations','set.mode':'Mode','set.auto':'Auto (time of day)','set.day':'Day','set.night':'Night','set.lang':'Language','set.tut':'Show the tutorial again','set.tutOk':'The tutorial will show again in your game',
  'perm.t':"The Watchmaker's workshop",'perm.have':'You have {pp} prestige. Whatever you buy from him stays forever.','perm.go':'Take the new clock',
  'brk.t':'Break the clock?','cancel':'Cancel',
@@ -704,7 +737,7 @@ const autoOpen=a=>{const u=UPS.find(x=>x.id===a.perm);return st.perm[a.perm]>=u.
 const autoCost=()=>{const e=1.2**(st.autoN||0);return{g:Math.round(1e6**e),s:Math.round(DAY**e)}};
 
 const fresh=()=>({s:0,total:0,clicks:0,gold:0,gtotal:0,mAcc:0,fixed:false,dmg:2,wear:1500,inShop:false,p:0,done:false,pp:0,ppRun:0,pCount:0,pAcc:0,maxS:0,auto:null,autoN:0,saved:0,corrOn:false,cAcc:0,hAcc:0,lv:Object.fromEntries(UPS.filter(u=>!u.perm).map(u=>[u.id,0])),perm:Object.fromEntries(UPS.filter(u=>u.perm).map(u=>[u.id,0]))});
-let st=fresh();
+let st=fresh();let noSave=false;
 try{const raw=localStorage.getItem('relojero-v6');if(raw){const o=JSON.parse(raw);st={...fresh(),...o,lv:{...fresh().lv,...(o.lv||{})},perm:{...fresh().perm,...(o.perm||{})}};if(o.fixed==null)st.fixed=Object.values(st.lv).some(v=>v>0)}}catch(e){}
 // el Metrónomo ya no existe: se devuelve el prestigio gastado en su versión permanente
 // rueda nueva: se devuelve todo el prestigio gastado en las mejoras permanentes antiguas
@@ -969,9 +1002,10 @@ function applyStatic(){document.documentElement.lang=LANG;
  document.querySelectorAll('[data-i]').forEach(e=>e.textContent=tx(e.dataset.i));
  document.querySelectorAll('[data-ia]').forEach(e=>{const v=tx(e.dataset.ia);e.setAttribute('aria-label',v);if(e.hasAttribute('title'))e.title=v});
  document.querySelectorAll('[data-it]').forEach(e=>e.title=tx(e.dataset.it));
+ document.querySelectorAll('[data-ip]').forEach(e=>e.placeholder=tx(e.dataset.ip));
  $('ppline').innerHTML=tx('perm.have',{pp:'<b class="ppnum" id="pts">'+st.pp+'</b>'})}
 function relocalize(){applyStatic();locData();renderShop();render();renderLogs();menuInfo();menuClock();playTime();showScr(!$('scrUp').hidden);
- if(!$('mTienda').hidden)renderShopLook();if($('permWin').classList.contains('on'))say('hello');tutTick()}
+ if(!$('mTienda').hidden)renderShopLook();renderAcct();if($('permWin').classList.contains('on'))say('hello');tutTick()}
 
 // ---- tutorial: pistas que aparecen en orden, señalan dónde tocar y se pueden saltar (se guarda aparte de la partida) ----
 const TUT_KEY='relojero-tutorial';
@@ -1014,7 +1048,7 @@ $('oTut').onclick=()=>{tut={done:{},off:false};tutSave();snd('tick');$('oTut').t
 addEventListener('resize',tutTick);setInterval(tutTick,500);
 
 
-function save(){if(!document.hidden)st.lastSeen=Date.now();try{localStorage.setItem('relojero-v6',JSON.stringify(st))}catch(e){$('saved').textContent=tx('noSave')}}
+function save(){if(noSave)return;if(!document.hidden)st.lastSeen=Date.now();try{localStorage.setItem('relojero-v6',JSON.stringify(st))}catch(e){$('saved').textContent=tx('noSave')}}
 setInterval(save,5000);
 
 const CIRC=766.5;
@@ -1061,7 +1095,7 @@ function newGame(){st=fresh();st.startedAt=Date.now();acc=0;lastClick=0;$('prest
 $('mCont').onclick=()=>{snd('tick');closeMenu()};
 $('mNew').onclick=()=>{snd('tick');hasSave()?view('mConfirm'):newGame()};
 $('mNewYes').onclick=()=>{snd('tick');newGame()};$('mNewNo').onclick=()=>view('mMain');
-$('mSet').onclick=()=>{snd('tick');view('mSettings')};
+$('mSet').onclick=()=>{snd('tick');renderAcct();view('mSettings')};
 // ---- tienda de aspecto: se guarda aparte de la partida ----
 const SHOP={m:[{id:'clasico',name:'Clásico',desc:'Reloj de bolsillo de latón'},{id:'lujoso',req:'millon',name:'Lujoso',desc:'Plata con brillantes, correa de eslabones y dos esferas pequeñas: segundero y 24 horas'},{id:'smart',name:'Inteligente',desc:'Digital: pantalla con el día y la hora del juego, caja negra y correa'}],
  h:[{id:'clasicas',name:'Clásicas',desc:'Agujas negras y segundero rojo'},{id:'navidad',req:'anio',name:'Navideñas',desc:'Bastón de caramelo, abeto y estrella'},{id:'primavera',req:'anio',name:'Primaverales',desc:'Tallos, hojas y una flor en el segundero'},{id:'otono',req:'anio',name:'Otoñales',desc:'Ramas con hojas secas, una bellota y hojas caídas'},{id:'pascua',name:'Pascua',desc:'Colores pastel, huevos pintados y un pollito'},{id:'verano',req:'anio',name:'Verano',desc:'Sol, palmera, pelota de playa, estrellas de mar y conchas'},{id:'halloween',name:'Halloween',desc:'Calabaza, murciélago, fantasma y telaraña'}]};
@@ -1190,11 +1224,87 @@ function showAway(){if(!away||$('menu').classList.contains('on')||st.inShop)retu
  $('awL').innerHTML=[tx('away.s',{d:dur(a.s)}),a.g>=1?tx('away.g',{g:short(a.g)}):'',a.pp?tx('away.pp',{n:a.pp}):''].filter(Boolean).map(x=>'<li>'+x+'</li>').join('');
  $('awayWin').classList.add('on');tutTick();setTimeout(()=>$('awOk').focus(),50)}
 $('awOk').onclick=()=>{$('awayWin').classList.remove('on');snd('tick');tutTick()};
-document.addEventListener('visibilitychange',()=>{if(document.hidden){st.lastSeen=Date.now();try{localStorage.setItem('relojero-v6',JSON.stringify(st))}catch(e){}}else{offline();renderShop();render();showAway()}});
-addEventListener('pagehide',()=>{st.lastSeen=Date.now();try{localStorage.setItem('relojero-v6',JSON.stringify(st))}catch(e){}});
+document.addEventListener('visibilitychange',()=>{if(noSave)return;if(document.hidden){st.lastSeen=Date.now();try{localStorage.setItem('relojero-v6',JSON.stringify(st))}catch(e){}}else{offline();renderShop();render();showAway()}});
+addEventListener('pagehide',()=>{if(noSave)return;st.lastSeen=Date.now();try{localStorage.setItem('relojero-v6',JSON.stringify(st))}catch(e){}});
+// ---- cuenta y guardado en la nube (Supabase). Es opcional: sin sesión se juega como invitado y todo sigue en este dispositivo ----
+// Para activarlo, rellena NUBE con la URL y la clave pública (anon) de tu proyecto de Supabase. Vacío = no aparece nada.
+const NUBE={url:'',key:''};
+const NUBE_LIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js';
+// lo que se sube a la nube: partida, logros, tutorial y tienda (los ajustes son de cada dispositivo)
+const NUBE_KEYS=['relojero-v6','relojero-logros','relojero-tutorial','relojero-tienda-v2'];
+const SYNC_KEY='relojero-nube';
+const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+// CrazyGames no permite inicios de sesión propios (Google, correo): allí se juega como invitado y más adelante se usará su cuenta
+const onCrazy=(()=>{const a=[location.hostname,document.referrer];try{if(location.ancestorOrigins)a.push(...location.ancestorOrigins)}catch(e){}return a.some(x=>/crazygames\./i.test(x||''))})();
+const nubeOn=!!(NUBE.url&&NUBE.key)&&!onCrazy;
+let sb=null,user=null,syncing=false,syncT=0,delArm=false,pend=null,mailTo='';
+let sync={};try{sync=JSON.parse(localStorage.getItem(SYNC_KEY)||'{}')}catch(e){}
+const syncSave=()=>{try{localStorage.setItem(SYNC_KEY,JSON.stringify(sync))}catch(e){}};
+function blob(){if(!noSave){st.lastSeen=st.lastSeen||Date.now();try{localStorage.setItem('relojero-v6',JSON.stringify(st))}catch(e){}}
+ const o={};for(const k of NUBE_KEYS){const v=localStorage.getItem(k);if(v!=null)o[k]=v}o.at=Date.now();return o}
+// huella de la partida sin la hora de guardado, para saber si ha cambiado desde la última sincronización
+function huella(o){let t='';for(const k of NUBE_KEYS){let v=o[k]||'';if(k==='relojero-v6')v=v.replace(/"lastSeen":\d+,?/,'');t+=k+'='+v+'|'}let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h.toString(36)}
+const blobHasGame=o=>{try{const g=JSON.parse(o['relojero-v6']||'{}');return (g.total||0)>0||(g.pp||0)>0||(g.p||0)>0}catch(e){return false}};
+function resumen(o){let g={};try{g=JSON.parse(o['relojero-v6']||'{}')}catch(e){}
+ return tx('sync.sum',{pp:short(g.pp||0),s:dur(g.s||0),g:short(g.gold||0),t:hace(o.at)})}
+const hace=t=>{if(!t)return '';const d=(Date.now()-t)/1000;return d<60?tx('acc.justNow'):tx('acc.ago',{d:dur(d)})};
+function nubeLib(){return new Promise((ok,ko)=>{if(window.supabase)return ok();const sc=document.createElement('script');sc.src=NUBE_LIB;sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc)})}
+async function nubeInit(){if(!nubeOn)return;renderAcct();
+ try{await nubeLib()}catch(e){return}
+ sb=window.supabase.createClient(NUBE.url,NUBE.key,{auth:{flowType:'pkce',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'relojero-sesion'}});
+ sb.auth.onAuthStateChange((ev,ses)=>{const u=ses?.user||null,was=user?.id;user=u;renderAcct();
+  if(u&&u.id!==was)setTimeout(()=>syncNow(ev==='SIGNED_IN'&&!was),0)});
+ setInterval(()=>{if(user&&!document.hidden&&!paused)syncNow()},60000);
+ document.addEventListener('visibilitychange',()=>{if(!user||noSave)return;if(document.hidden)subir(blob(),true);else syncNow()})}
+async function leerNube(){const {data,error}=await sb.from('partidas').select('data,updated_at').eq('user_id',user.id).maybeSingle();if(error)throw error;return data}
+async function subir(o,silent){if(!user||noSave)return;const h=huella(o);if(silent&&h===sync.h&&sync.uid===user.id)return;
+ const {data,error}=await sb.from('partidas').upsert({user_id:user.id,data:o,updated_at:new Date().toISOString()}).select('updated_at').single();if(error)throw error;
+ sync={uid:user.id,rev:data.updated_at,h,at:o.at};syncSave();renderAcct()}
+function bajar(row){noSave=true;const o=row.data||{};for(const k of NUBE_KEYS){if(o[k]!=null)localStorage.setItem(k,o[k]);else localStorage.removeItem(k)}
+ sync={uid:user.id,rev:row.updated_at,h:huella(o),at:o.at};syncSave();location.reload()}
+// compara la partida de la nube con la de este dispositivo: sube, baja o pregunta cuál conservar
+async function syncNow(recien){if(!sb||!user||syncing||noSave)return;syncing=true;renderAcct();
+ try{const row=await leerNube(),loc=blob(),lh=huella(loc),mine=sync.uid===user.id;
+  if(!row){await subir(loc)}
+  else{const cloudNew=!mine||row.updated_at!==sync.rev,localNew=!mine?blobHasGame(loc)&&lh!==huella(row.data||{}):lh!==sync.h;
+   if(!cloudNew){if(localNew)await subir(loc)}
+   else if(!localNew||!blobHasGame(loc)){bajar(row);return}
+   else if(!blobHasGame(row.data||{})){await subir(loc)}
+   else{pend={row,loc};$('syC').textContent=resumen(row.data||{});$('syH').textContent=resumen(loc);paused=true;$('syncWin').classList.add('on');setTimeout(()=>$('syUseC').focus(),50)}}
+  if(recien&&!pend)floatMsg(tx('acc.welcome'))}
+ catch(e){console.warn('nube',e)}
+ finally{syncing=false;renderAcct()}}
+$('syUseC').onclick=()=>{if(!pend)return;snd('tick');$('syncWin').classList.remove('on');bajar(pend.row)};
+$('syUseH').onclick=async()=>{if(!pend)return;snd('tick');pend=null;$('syncWin').classList.remove('on');paused=$('menu').classList.contains('on');try{await subir(blob())}catch(e){console.warn('nube',e)}};
+function floatMsg(m){const tt=$('toast');tt.innerHTML='<div><b></b></div>';tt.querySelector('b').textContent=m;tt.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>tt.classList.remove('on'),3500)}
+function renderAcct(){const box=$('acct');box.hidden=!nubeOn;if(!nubeOn)return;const B=$('acctB');
+ if(!user){$('acctL').textContent=tx('acc.guestL');B.innerHTML='';const b=document.createElement('button');b.className='btn big';b.textContent=tx('acc.login');b.onclick=openAcct;B.appendChild(b);return}
+ $('acctL').textContent=tx('acc.as',{m:user.email||'Google'})+' · '+(syncing?tx('acc.syncing'):sync.uid===user.id&&sync.at?tx('acc.synced',{t:hace(sync.at)}):tx('acc.never'));
+ B.innerHTML='';const mk=(k,fn,cls)=>{const b=document.createElement('button');b.className='btn'+(cls?' '+cls:'');b.textContent=tx(k);b.onclick=fn;B.appendChild(b);return b};
+ mk('acc.now',()=>{snd('tick');syncNow()});mk('acc.out',salir);
+ const d=mk(delArm?'acc.delSure':'acc.del',borrar,delArm?'danger2':'');if(delArm)d.style.width='100%'}
+async function salir(){snd('tick');try{await sb.auth.signOut()}catch(e){}user=null;sync={};syncSave();renderAcct();floatMsg(tx('acc.outOk'))}
+async function borrar(){if(!delArm){delArm=true;renderAcct();setTimeout(()=>{delArm=false;renderAcct()},6000);return}
+ delArm=false;try{const {error}=await sb.rpc('borrar_cuenta');if(error)throw error;await sb.auth.signOut();user=null;sync={};syncSave();renderAcct();floatMsg(tx('acc.deleted'))}catch(e){console.warn('nube',e);floatMsg(tx('acc.err'))}}
+// ventana de inicio de sesión: Google (fuera de marcos, porque Google no deja iniciar sesión dentro de un iframe) o correo + código
+function acctStep(n){$('aStep1').hidden=n!==1;$('aStep2').hidden=n!==2;$('aErr').textContent=''}
+function openAcct(){snd('tick');if(!sb)return;acctStep(1);$('aGoogle').hidden=$('aOr').hidden=inFrame;$('acctWin').classList.add('on');setTimeout(()=>(inFrame?$('aMail'):$('aGoogle')).focus(),50)}
+const closeAcct=()=>$('acctWin').classList.remove('on');
+$('aClose').onclick=()=>{snd('tick');closeAcct()};
+$('aGoogle').onclick=async()=>{snd('tick');save();const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)$('aErr').textContent=tx('acc.err')};
+$('aSend').onclick=async()=>{const m=$('aMail').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){$('aErr').textContent=tx('acc.badMail');return}
+ $('aSend').disabled=true;try{const {error}=await sb.auth.signInWithOtp({email:m,options:{shouldCreateUser:true}});if(error)throw error;mailTo=m;$('aSent').textContent=tx('acc.sent',{m});$('aCode').value='';acctStep(2);setTimeout(()=>$('aCode').focus(),50)}
+ catch(e){console.warn('nube',e);$('aErr').textContent=tx('acc.err')}finally{$('aSend').disabled=false}};
+$('aVerify').onclick=async()=>{const c=$('aCode').value.replace(/\D/g,'');if(c.length<6){$('aErr').textContent=tx('acc.badCode');return}
+ $('aVerify').disabled=true;try{const {error}=await sb.auth.verifyOtp({email:mailTo,token:c,type:'email'});if(error)throw error;closeAcct()}
+ catch(e){$('aErr').textContent=tx('acc.badCode')}finally{$('aVerify').disabled=false}};
+$('aCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('aVerify').click()});$('aMail').addEventListener('keydown',e=>{if(e.key==='Enter')$('aSend').click()});
+$('aBack').onclick=()=>{snd('tick');acctStep(1);$('aMail').focus()};
+
 offline();
 relocalize();
 openMenu();
+nubeInit();
 requestAnimationFrame(loop);
 }
 </script>
