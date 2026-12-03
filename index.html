@@ -594,7 +594,8 @@ const WEAR=[0,1000,1500];
 // reparar se paga en "minutos de oro": el oro que dan 2 o 5 minutos de reloj con tus mejoras actuales
 // (sin mejoras, 1 oro por minuto → 2 y 5 monedas; la Bolsa, la Balanza, el Péndulo, etc. lo multiplican)
 const goldPerClockMin=()=>goldPerMin()*(60/goldSec())*(1+luck());
-const fixCost=()=>{if(st.dmg<=0)return 0;const m=st.dmg>1?2:5;return Math.ceil(m*goldPerClockMin()*TV('reparar',st.perm.reparar,REPAIR_BASE)/REPAIR_BASE)};
+// ×valor del clic: cada "minuto" equivale a 60 clics, así el precio crece con lo que generas al clicar
+const fixCost=()=>{if(st.dmg<=0)return 0;const m=st.dmg>1?2:5;return Math.ceil(m*goldPerClockMin()*clickVal()*TV('reparar',st.perm.reparar,REPAIR_BASE)/REPAIR_BASE)};
 
 let lastClick=0,acc=0,last=performance.now(),paused=true;
 let cfg={sound:true,vol:.5,floats:true,motion:true,mode:'auto'};let lookReady=false;
@@ -727,7 +728,7 @@ const card=u=>{const lv=L(u)[u.id],maxed=u.max&&lv>=u.max,locked=lockMsg(u);
 function refreshShop(){for(const u of UPS){const b=$('up-'+u.id);if(!b)continue;const maxed=u.max&&L(u)[u.id]>=u.max,locked=lockMsg(u);b.disabled=!!(maxed||locked)||bal(u)<cost(u)}
  $('repair').hidden=st.fixed;if(!st.fixed){const nx=DMG[st.dmg-1];$('repT').textContent='Tu reloj está '+DMG[st.dmg].short;
   $('repP').textContent='El '+Math.round(DMG[st.dmg].fail*100)+' % de las veces retrocede 1 s en vez de avanzar. Repararlo cuesta '+(st.dmg>1?'2':'5')+' minutos de oro y lo deja '+(st.dmg>1?'solo roto ('+Math.round(nx.fail*100)+' % de fallo)':'arreglado')+'.'}
- $('fixBtn').disabled=st.gold<fixCost();$('fixBtn').textContent='Reparar · '+fixCost()+' oro'}
+ $('fixBtn').disabled=st.gold<fixCost();$('fixBtn').textContent='Reparar · '+short(fixCost())+' oro'}
 
 function render(){
  const t=hms(st.s);$('time').textContent=t.txt;
