@@ -591,11 +591,10 @@ const broken=()=>st.dmg>0;
 const REPAIR_BASE=100;
 // desgaste: 1.000 clics desde la última reparación completa lo dejan roto y 1.500 muy roto
 const WEAR=[0,1000,1500];
-// ritmo de oro: lo ganado en los últimos 5 minutos reales (para que reparar cueste "minutos de oro")
-const gBuf=[];setInterval(()=>{gBuf.push([Date.now(),st.gtotal]);while(gBuf.length>301)gBuf.shift()},1000);
-const goldRate=()=>{if(gBuf.length<2)return 0;const a=gBuf[0],b=gBuf[gBuf.length-1];return Math.max(0,(b[1]-a[1])/((b[0]-a[0])/1000))};
-// reparar: muy roto → roto = 2 minutos de oro; roto → arreglado = 5 minutos de oro (mínimo 2 y 5 monedas)
-const fixCost=()=>{if(st.dmg<=0)return 0;const m=st.dmg>1?2:5,c=Math.max(DMG[st.dmg].fix,goldRate()*60*m);return Math.ceil(c*TV('reparar',st.perm.reparar,REPAIR_BASE)/REPAIR_BASE)};
+// reparar se paga en "minutos de oro": el oro que dan 2 o 5 minutos de reloj con tus mejoras actuales
+// (sin mejoras, 1 oro por minuto → 2 y 5 monedas; la Bolsa, la Balanza, el Péndulo, etc. lo multiplican)
+const goldPerClockMin=()=>goldPerMin()*(60/goldSec())*(1+luck());
+const fixCost=()=>{if(st.dmg<=0)return 0;const m=st.dmg>1?2:5;return Math.ceil(m*goldPerClockMin()*TV('reparar',st.perm.reparar,REPAIR_BASE)/REPAIR_BASE)};
 
 let lastClick=0,acc=0,last=performance.now(),paused=true;
 let cfg={sound:true,vol:.5,floats:true,motion:true,mode:'auto'};let lookReady=false;
