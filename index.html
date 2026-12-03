@@ -1237,6 +1237,8 @@ const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})(
 // CrazyGames no permite inicios de sesión propios (Google, correo): allí se juega como invitado y más adelante se usará su cuenta
 const onCrazy=(()=>{const a=[location.hostname,document.referrer];try{if(location.ancestorOrigins)a.push(...location.ancestorOrigins)}catch(e){}return a.some(x=>/crazygames\./i.test(x||''))})();
 const nubeOn=!!(NUBE.url&&NUBE.key)&&!onCrazy;
+// el botón de Google solo aparece si Google está activado en Supabase
+let googleOn=false;if(nubeOn)fetch(NUBE.url+'/auth/v1/settings',{headers:{apikey:NUBE.key}}).then(r=>r.json()).then(j=>{googleOn=!!(j&&j.external&&j.external.google)}).catch(()=>{});
 let sb=null,user=null,syncing=false,syncT=0,delArm=false,pend=null,mailTo='';
 let sync={};try{sync=JSON.parse(localStorage.getItem(SYNC_KEY)||'{}')}catch(e){}
 const syncSave=()=>{try{localStorage.setItem(SYNC_KEY,JSON.stringify(sync))}catch(e){}};
@@ -1288,7 +1290,7 @@ async function borrar(){if(!delArm){delArm=true;renderAcct();setTimeout(()=>{del
  delArm=false;try{const {error}=await sb.rpc('borrar_cuenta');if(error)throw error;await sb.auth.signOut();user=null;sync={};syncSave();renderAcct();floatMsg(tx('acc.deleted'))}catch(e){console.warn('nube',e);floatMsg(tx('acc.err'))}}
 // ventana de inicio de sesión: Google (fuera de marcos, porque Google no deja iniciar sesión dentro de un iframe) o correo + código
 function acctStep(n){$('aStep1').hidden=n!==1;$('aStep2').hidden=n!==2;$('aErr').textContent=''}
-function openAcct(){snd('tick');if(!sb)return;acctStep(1);$('aGoogle').hidden=$('aOr').hidden=inFrame;$('acctWin').classList.add('on');setTimeout(()=>(inFrame?$('aMail'):$('aGoogle')).focus(),50)}
+function openAcct(){snd('tick');if(!sb)return;acctStep(1);$('aGoogle').hidden=$('aOr').hidden=inFrame||!googleOn;$('acctWin').classList.add('on');setTimeout(()=>(inFrame||!googleOn?$('aMail'):$('aGoogle')).focus(),50)}
 const closeAcct=()=>$('acctWin').classList.remove('on');
 $('aClose').onclick=()=>{snd('tick');closeAcct()};
 $('aGoogle').onclick=async()=>{snd('tick');save();const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)$('aErr').textContent=tx('acc.err')};
