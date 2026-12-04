@@ -1,0 +1,13 @@
+{
+  "appId": "com.oriongames.relojero",
+  "appName": "El Relojero",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK"
+    }
+  }
+}
