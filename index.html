@@ -148,7 +148,7 @@ h1{font:700 clamp(28px,5vw,44px)/1.05 Cinzel,serif;margin:0;text-align:center;co
 .aform input.code{letter-spacing:.4em;text-align:center;font-size:22px}.anote{font-size:13px!important;color:var(--soft)}.aerr{color:#ff9a8f!important;font-size:14px!important;min-height:1em}
 .gbtn{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#1f1f1f;border-color:#dadce0;font-weight:700;width:100%}.gbtn svg{width:20px;height:20px}
 .sor{display:flex;align-items:center;gap:10px;color:var(--soft);font-size:13px}.sor:before,.sor:after{content:"";flex:1;border-top:1px solid var(--line)}
-#acctWin,#syncWin{z-index:25}
+#syncWin{z-index:25}
 .syncL{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:10px;text-align:left}.syncL li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}.syncL b{display:block;color:var(--ink)}.syncL span{font-size:13px;color:var(--soft)}
 .shopkeep{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:end;margin-bottom:18px}.relojero{width:150px;height:auto}
 .shopkeep h3{text-align:left!important}
@@ -246,6 +246,26 @@ html,body{height:100%}body{overflow:hidden}
 body.still .tutHi{animation:none;box-shadow:0 0 0 3px #ffe29a}
 #oTut{font-size:15px;padding:10px}
 .awL{list-style:none;padding:0;margin:4px 0 16px;display:grid;gap:6px}.awL li{background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-weight:800;color:#ffe29a;font-size:18px}
+
+/* ---- reorganización: casa y engranaje arriba, Mejoras abajo, inicio de sesión como primera pantalla ---- */
+.bar{gap:6px}.bar .hud{margin:0!important;flex:1 1 auto;min-width:0;gap:6px}
+.bar .hud .hitem{padding:4px 10px;min-height:44px;gap:5px}.bar .hud .hitem svg{width:22px;height:22px}.bar .hud .hitem b{font-size:clamp(16px,4.4vw,22px)}
+.bar .pbar{width:clamp(40px,16vw,150px)}
+.dock{flex:none;display:flex;justify-content:center;padding-top:8px}
+.upbtn{width:min(100%,520px);min-height:58px;display:flex;align-items:center;justify-content:center;gap:12px;border-radius:16px;border:2px solid #ffe29a;background:linear-gradient(180deg,#f0cf78,#c99a3a);color:#2b1a12;font:700 21px Cinzel,serif;letter-spacing:.03em;cursor:pointer;box-shadow:0 6px 0 #7d5c1c,0 12px 22px rgba(0,0,0,.4);margin-bottom:6px;transition:transform .08s,box-shadow .08s}
+.upbtn svg{width:28px;height:28px}.upbtn .i-clock{display:none}
+.upbtn:active{transform:translateY(4px);box-shadow:0 2px 0 #7d5c1c,0 6px 12px rgba(0,0,0,.4)}
+.upbtn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.app.onup .upbtn{background:rgba(0,0,0,.25);color:var(--brass);border-color:var(--brass);box-shadow:none;margin-bottom:0}
+.app.onup .upbtn .i-up{display:none}.app.onup .upbtn .i-clock{display:block}
+.toast{bottom:92px}
+.mpair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px;padding-top:12px;border-top:1px solid var(--line)}.mpair .btn{min-height:44px}
+.menu[data-v=mSettings] .mclock,.menu[data-v=mSettings] .sub,.menu[data-v=mTienda] .mclock,.menu[data-v=mTienda] .sub,.menu[data-v=mLogros] .mclock,.menu[data-v=mLogros] .sub,.menu[data-v=mLogin] .sub{display:none}
+.menu[data-v=mLogin] .mclock{width:min(34vw,120px)}
+.lgT{margin:0;text-align:center}.lwhy{margin:0 0 4px;color:var(--soft);font-size:14px}
+#mLogin .aform{margin:0}.lpriv{text-align:center;margin:0}
+.btn.guest{color:var(--ink);border:2px solid var(--brass2);font-weight:700}
+.gbtn[hidden],.sor[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -281,13 +301,12 @@ body.still .tutHi{animation:none;box-shadow:0 0 0 3px #ffe29a}
 <div class="app" id="app">
   <header class="bar">
     <button class="ibtn" id="toMenu" data-ia="nav.menu" aria-label="Menú de inicio" title="Menú de inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5L12 4l9 7.5M5.5 9.5V20h4.5v-6h4v6h4.5V9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <h1 class="ttl">El Relojero</h1>
-    <button class="ibtn" id="toUp" aria-label="Mejoras" title="Mejoras"><svg class="i-up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-4M12 16V8M17 16V5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M14.5 6.5L17 4l2.5 2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="i-clock" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9v4l3 2M10 3h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-  </header>
-  <section class="hud" data-ia="hud" aria-label="Oro y prestigio">
+    <section class="hud" data-ia="hud" aria-label="Oro y prestigio">
     <div class="hitem" id="goldBox" data-it="gold" title="Oro"><svg class="coin" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#a8822f"/><circle cx="20" cy="18.5" r="16" fill="#e8c565"/><circle cx="20" cy="18.5" r="11.5" fill="none" stroke="#a8822f" stroke-width="2"/><path d="M20 11v15M16 14.5h6a3 3 0 0 1 0 4h-4a3 3 0 0 0 0 4h6" fill="none" stroke="#7d5c1c" stroke-width="2.2" stroke-linecap="round"/></svg><b id="gold">0</b></div>
     <div class="hitem pres" id="presBox" title="Prestigio"><svg class="star" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3l4.6 10.4 11.3 1.1-8.5 7.5 2.5 11.1L20 27.4l-9.9 5.7 2.5-11.1-8.5-7.5 11.3-1.1z" fill="#f3e3ff" stroke="#b996e0" stroke-width="2" stroke-linejoin="round"/></svg><b id="ppBig">0</b><div class="pbar" data-ia="pbar" aria-label="Progreso hacia el siguiente prestigio"><i id="pbar"></i><small id="pnextL">24h 00m</small></div></div>
-  </section>
+    </section>
+    <button class="ibtn" id="toSet" data-ia="nav.set" aria-label="Ajustes" title="Ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.5 7.5 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.5 7.5 0 0 0 7 6.5l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.5 7.5 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.5 7.5 0 0 0 2.6-1.5l2.4 1 2-3.4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+  </header>
 
   <!-- pantalla 1: el reloj -->
   <section class="scr" id="scrGame">
@@ -424,6 +443,7 @@ body.still .tutHi{animation:none;box-shadow:0 0 0 3px #ffe29a}
     <div class="tpanel"><div class="shop" id="shop"></div><div class="shop" id="gshop" hidden></div><div class="shop autos" id="ashop" hidden></div></div>
     <div class="foot"><span id="playTime">Tiempo de partida: 0 min</span><span id="saved" hidden></span></div>
   </section>
+  <nav class="dock"><button class="upbtn" id="toUp" aria-label="Mejoras"><svg class="i-up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-4M12 16V8M17 16V5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M14.5 6.5L17 4l2.5 2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="i-clock" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9v4l3 2M10 3h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="toUpL">Mejoras</span></button></nav>
 </div>
 
 <div class="menu on" id="menu" role="dialog" aria-modal="true" aria-labelledby="mTitle">
@@ -440,12 +460,32 @@ body.still .tutHi{animation:none;box-shadow:0 0 0 3px #ffe29a}
   <h1 id="mTitle">El Relojero</h1>
   <p class="sub" id="mNow"></p>
   <p class="sub" data-i="m.sub">Arregla un reloj roto y haz que los días vuelen</p>
+  <div class="mview" id="mLogin" hidden>
+   <h2 class="lgT" data-i="acc.in">Iniciar sesión</h2>
+   <p class="lwhy" data-i="acc.why">Guarda tu partida en la nube y sigue jugando en cualquier dispositivo. Es opcional: puedes jugar como invitado.</p>
+ <div class="aform" id="aStep1">
+  <button class="btn gbtn" id="aGoogle"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.2l7.9 6.2C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C1 16.6 0 20.2 0 24s1 7.4 2.7 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.8l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg><span data-i="acc.google">Continuar con Google</span></button>
+  <div class="sor" id="aOr"><span data-i="acc.or">o con tu correo</span></div>
+  <input type="email" id="aMail" autocomplete="email" inputmode="email" data-ip="acc.mail" placeholder="tu@correo.com">
+  <button class="btn big" id="aSend" data-i="acc.send">Enviarme un código</button>
+ </div>
+ <div class="aform" id="aStep2" hidden>
+  <p class="anote" id="aSent"></p>
+  <input class="code" id="aCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="······">
+  <button class="btn big" id="aVerify" data-i="acc.verify">Entrar</button>
+  <button class="btn" id="aBack" data-i="acc.other">Usar otro correo</button>
+ </div>
+ <p class="aerr" id="aErr" role="alert"></p>
+ <p class="anote lpriv" data-i="acc.privacy">Solo guardamos tu correo y tu partida. Si tienes menos de 14 años, pide permiso a tu madre, padre o tutor.</p><p class="anote lpriv"><a href="privacidad.html" target="_blank" rel="noopener" style="color:inherit">Privacidad / Privacy</a></p>
+   <div class="sor"><span data-i="acc.orGuest">o sin cuenta</span></div>
+   <button class="btn wide guest" id="aClose" data-i="acc.play">Jugar como invitado</button>
+  </div>
   <div class="mview" id="mMain">
    <button class="btn big wide" id="mCont"><span data-i="m.cont">Continuar</span><small id="mContInfo"></small></button>
    <button class="btn wide" id="mNew" data-i="m.new">Nueva partida</button>
-   <button class="btn wide" id="mShop" data-i="m.shop">Tienda</button>
-   <button class="btn wide" id="mLog"><span data-i="m.log">Logros</span> <small id="mLogN"></small></button>
    <button class="btn wide" id="mSet" data-i="m.set">Ajustes</button>
+   <button class="btn wide" id="mAcct" hidden>Cerrar sesión</button>
+   <div class="mpair"><button class="btn" id="mShop" data-i="m.shop">Tienda</button><button class="btn" id="mLog"><span data-i="m.log">Logros</span> <small id="mLogN"></small></button></div>
   </div>
   <div class="mview" id="mConfirm" hidden>
    <p class="warn" data-i="m.warn">Empezar de nuevo borra tu partida actual, incluido el prestigio y las mejoras permanentes.</p>
@@ -478,24 +518,6 @@ body.still .tutHi{animation:none;box-shadow:0 0 0 3px #ffe29a}
  </div>
 </div>
 <div class="modal" id="awayWin" role="dialog" aria-modal="true" aria-labelledby="awT"><div class="mbox"><h3 id="awT" data-i="away.t">Mientras no estabas</h3><p id="awP"></p><ul class="awL" id="awL"></ul><div class="mrow"><button class="btn big" id="awOk" data-i="away.ok">¡Genial!</button></div></div></div>
-<div class="modal" id="acctWin" role="dialog" aria-modal="true" aria-labelledby="acT"><div class="mbox"><h3 id="acT" data-i="acc.in">Iniciar sesión</h3>
- <p data-i="acc.why">Guarda tu partida en la nube y sigue jugando en cualquier dispositivo. Es opcional: puedes jugar como invitado.</p>
- <div class="aform" id="aStep1">
-  <button class="btn gbtn" id="aGoogle"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.2l7.9 6.2C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C1 16.6 0 20.2 0 24s1 7.4 2.7 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.8l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg><span data-i="acc.google">Continuar con Google</span></button>
-  <div class="sor" id="aOr"><span data-i="acc.or">o con tu correo</span></div>
-  <input type="email" id="aMail" autocomplete="email" inputmode="email" data-ip="acc.mail" placeholder="tu@correo.com">
-  <button class="btn big" id="aSend" data-i="acc.send">Enviarme un código</button>
- </div>
- <div class="aform" id="aStep2" hidden>
-  <p class="anote" id="aSent"></p>
-  <input class="code" id="aCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="······">
-  <button class="btn big" id="aVerify" data-i="acc.verify">Entrar</button>
-  <button class="btn" id="aBack" data-i="acc.other">Usar otro correo</button>
- </div>
- <p class="aerr" id="aErr" role="alert"></p>
- <p class="anote" data-i="acc.privacy">Solo guardamos tu correo y tu partida. Si tienes menos de 14 años, pide permiso a tu madre, padre o tutor.</p><p class="anote"><a href="privacidad.html" target="_blank" rel="noopener" style="color:inherit">Privacidad / Privacy</a></p>
- <div class="mrow"><button class="btn" id="aClose" data-i="acc.guest">Seguir como invitado</button></div>
-</div></div>
 <div class="modal" id="syncWin" role="dialog" aria-modal="true" aria-labelledby="syT"><div class="mbox"><h3 id="syT" data-i="sync.t">¿Qué partida conservamos?</h3>
  <p data-i="sync.p">Tu cuenta ya tiene una partida guardada y en este dispositivo hay otra distinta. La que no elijas se perderá.</p>
  <ul class="syncL"><li><b data-i="sync.cloud">En la nube</b><span id="syC"></span></li><li><b data-i="sync.here">En este dispositivo</b><span id="syH"></span></li></ul>
@@ -533,7 +555,7 @@ const $=id=>document.getElementById(id);
 // ---- idiomas: todos los textos del juego. Para añadir un idioma, copia el bloque "en" y tradúcelo ----
 const I18N={
 es:{
- 'nav.menu':'Menú de inicio','nav.up':'Mejoras','nav.back':'Volver al reloj','hud':'Oro y prestigio','gold':'Oro',
+ 'nav.menu':'Menú de inicio','nav.up':'Mejoras','nav.back':'Volver al reloj','nav.set':'Ajustes','m.in':'Iniciar sesión','m.out':'Cerrar sesión','acc.play':'Jugar como invitado','acc.orGuest':'o sin cuenta','hud':'Oro y prestigio','gold':'Oro',
  'pbar':'Progreso hacia el siguiente prestigio','afig':'Autómata activo','watch':'Pulsar el reloj','sec':'SEG',
  'tlab':'día : hora : minuto : segundo','perclick':'por clic','corr':'Tiempo corrupto','hammer':'Romper el reloj',
  'tab.shop':'Taller del relojero','tab.shop.s':'se paga con oro','tab.gshop':'Orfebrería','tab.gshop.s':'se paga con tiempo','tab.ashop':'Autómatas','tab.ashop.s':'uno activo',
@@ -583,7 +605,7 @@ es:{
   broke:['Te quedan {pp} de prestigio; no te llega para más. ¡A por otro día!']}
 },
 en:{
- 'nav.menu':'Main menu','nav.up':'Upgrades','nav.back':'Back to the clock','hud':'Gold and prestige','gold':'Gold',
+ 'nav.menu':'Main menu','nav.up':'Upgrades','nav.back':'Back to the clock','nav.set':'Settings','m.in':'Sign in','m.out':'Sign out','acc.play':'Play as guest','acc.orGuest':'or without an account','hud':'Gold and prestige','gold':'Gold',
  'pbar':'Progress to the next prestige','afig':'Active automaton','watch':'Tap the clock','sec':'SEC',
  'tlab':'day : hour : minute : second','perclick':'per click','corr':'Corrupted time','hammer':'Break the clock',
  'tab.shop':"Watchmaker's workshop",'tab.shop.s':'paid with gold','tab.gshop':'Goldsmith','tab.gshop.s':'paid with time','tab.ashop':'Automatons','tab.ashop.s':'one active',
@@ -1085,11 +1107,12 @@ function menuClock(){const d=new Date(),H=d.getHours(),M=d.getMinutes(),S=d.getS
  $('mNow').textContent=tx(day?'m.day':'m.night',{t:p2(H)+':'+p2(M)})}
 menuClock();setInterval(menuClock,1000);
 const hasSave=()=>st.total>0||st.p>0||st.pp>0;
-function view(id){for(const v of ['mMain','mConfirm','mSettings','mLogros','mTienda'])$(v).hidden=v!==id;const f=$(id).querySelector('button:not(:disabled),input');if(f)f.focus()}
+let fromGame=false;
+function view(id){if(id==='mMain')fromGame=false;$('menu').dataset.v=id;for(const v of ['mLogin','mMain','mConfirm','mSettings','mLogros','mTienda'])$(v).hidden=v!==id;const f=$(id).querySelector('button:not(:disabled),input');if(f)f.focus()}
 function menuInfo(){$('mLogN').textContent=LOGROS.filter(l=>logros[l.id]).length+' / '+LOGROS.length;$('mContInfo').textContent=hasSave()?`${tier(st.p)[0]} · ${hms(st.s).txt} · ${tx('p.gold',{n:short(st.gold)})}`:tx('m.none')}
 function openMenu(){paused=true;save();menuInfo();const c=$('mCont');c.disabled=!hasSave();
  c.classList.toggle('big',hasSave());$('mNew').classList.toggle('big',!hasSave());
- $('menu').classList.add('on');view('mMain')}
+ fromGame=false;$('menu').classList.add('on');view('mMain')}
 function closeMenu(){$('menu').classList.remove('on');paused=false;last=performance.now();renderShop();render();if(st.inShop)openPerm();else showAway();tutTick()}
 function newGame(){st=fresh();st.startedAt=Date.now();acc=0;lastClick=0;$('prest').classList.remove('on');save();closeMenu()}
 $('mCont').onclick=()=>{snd('tick');closeMenu()};
@@ -1204,15 +1227,17 @@ function shopClick(e){const li=e.target.closest('li');if(!li)return;const k=li.d
 $('shopM').onclick=shopClick;$('shopH').onclick=shopClick;
 $('mShop').onclick=()=>{snd('tick');prev={m:look.m,h:look.h};renderShopLook();view('mTienda')};$('mShopBack').onclick=()=>view('mMain');
 applyLook();lookReady=true;
-$('mLog').onclick=()=>{snd('tick');renderLogs();view('mLogros')};$('mLogBack').onclick=()=>view('mMain');$('mSetBack').onclick=()=>view('mMain');
-$('toMenu').onclick=openMenu;
+$('mLog').onclick=()=>{snd('tick');renderLogs();view('mLogros')};$('mLogBack').onclick=()=>view('mMain');$('mSetBack').onclick=()=>{snd('tick');fromGame?closeMenu():view('mMain')};
+$('toMenu').onclick=()=>{snd('tick');openMenu()};
+// engranaje: abre los Ajustes y «Volver» regresa a la partida
+$('toSet').onclick=()=>{snd('tick');openMenu();renderAcct();view('mSettings');fromGame=true};
 // navegación: el icono de la derecha cambia entre el reloj y las mejoras
-function showScr(up){$('scrGame').hidden=up;$('scrUp').hidden=!up;$('app').classList.toggle('onup',up);$('toUp').setAttribute('aria-label',up?tx('nav.back'):tx('nav.up'));$('toUp').title=up?tx('nav.back'):tx('nav.up');if(up)tutFlag('up');tutTick()}
+function showScr(up){$('scrGame').hidden=up;$('scrUp').hidden=!up;$('app').classList.toggle('onup',up);$('toUp').setAttribute('aria-label',up?tx('nav.back'):tx('nav.up'));$('toUp').title=up?tx('nav.back'):tx('nav.up');$('toUpL').textContent=up?tx('nav.back'):tx('nav.up');if(up)tutFlag('up');tutTick()}
 $('toUp').onclick=()=>{snd('tick');showScr($('scrUp').hidden)};
 $('ashop').addEventListener('click',e=>{const b=e.target.closest('.ab');if(!b||b.disabled)return;setAuto(AU(b.dataset.a)?null:b.dataset.a)});
 $('afig').onclick=e=>{e.stopPropagation();const a=AUTOS.find(x=>x.id===st.auto);if(a)floatAt($('watch'),a.name+': '+a.fx,false)};
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{snd('tick');document.querySelectorAll('.tab').forEach(x=>{const on=x===t;x.classList.toggle('on',on);x.setAttribute('aria-selected',on);$(x.dataset.t).hidden=!on})});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('menu').classList.contains('on')){if(!$('mMain').hidden)hasSave()&&closeMenu();else view('mMain')}else openMenu()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('menu').classList.contains('on')){if(!$('mMain').hidden)hasSave()&&closeMenu();else if(fromGame)closeMenu();else view('mMain')}else openMenu()}});
 // ---- progreso offline: con el juego cerrado o en segundo plano solo avanza el Tiempo real ----
 let away=null;
 function offline(){const now=Date.now(),ls=st.lastSeen;st.lastSeen=now;
@@ -1238,7 +1263,8 @@ const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})(
 const onCrazy=(()=>{const a=[location.hostname,document.referrer];try{if(location.ancestorOrigins)a.push(...location.ancestorOrigins)}catch(e){}return a.some(x=>/crazygames\./i.test(x||''))})();
 const nubeOn=!!(NUBE.url&&NUBE.key)&&!onCrazy;
 // el botón de Google solo aparece si Google está activado en Supabase
-let googleOn=false;if(nubeOn)fetch(NUBE.url+'/auth/v1/settings',{headers:{apikey:NUBE.key}}).then(r=>r.json()).then(j=>{googleOn=!!(j&&j.external&&j.external.google)}).catch(()=>{});
+let googleOn=false;if(nubeOn)fetch(NUBE.url+'/auth/v1/settings',{headers:{apikey:NUBE.key}}).then(r=>r.json()).then(j=>{googleOn=!!(j&&j.external&&j.external.google);gVis()}).catch(()=>{});
+function gVis(){$('aGoogle').hidden=$('aOr').hidden=inFrame||!googleOn}
 let sb=null,user=null,syncing=false,syncT=0,delArm=false,pend=null,mailTo='';
 let sync={};try{sync=JSON.parse(localStorage.getItem(SYNC_KEY)||'{}')}catch(e){}
 const syncSave=()=>{try{localStorage.setItem(SYNC_KEY,JSON.stringify(sync))}catch(e){}};
@@ -1255,6 +1281,7 @@ async function nubeInit(){if(!nubeOn)return;renderAcct();
  try{await nubeLib()}catch(e){return}
  sb=window.supabase.createClient(NUBE.url,NUBE.key,{auth:{flowType:'pkce',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'relojero-sesion'}});
  sb.auth.onAuthStateChange((ev,ses)=>{const u=ses?.user||null,was=user?.id;user=u;renderAcct();
+  if(u&&!was&&!$('mLogin').hidden){menuInfo();view('mMain')}
   if(u&&u.id!==was)setTimeout(()=>syncNow(ev==='SIGNED_IN'&&!was),0)});
  setInterval(()=>{if(user&&!document.hidden&&!paused)syncNow()},60000);
  document.addEventListener('visibilitychange',()=>{if(!user||noSave)return;if(document.hidden)subir(blob(),true);else syncNow()})}
@@ -1279,22 +1306,25 @@ async function syncNow(recien){if(!sb||!user||syncing||noSave)return;syncing=tru
 $('syUseC').onclick=()=>{if(!pend)return;snd('tick');$('syncWin').classList.remove('on');bajar(pend.row)};
 $('syUseH').onclick=async()=>{if(!pend)return;snd('tick');pend=null;$('syncWin').classList.remove('on');paused=$('menu').classList.contains('on');try{await subir(blob())}catch(e){console.warn('nube',e)}};
 function floatMsg(m){const tt=$('toast');tt.innerHTML='<div><b></b></div>';tt.querySelector('b').textContent=m;tt.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>tt.classList.remove('on'),3500)}
-function renderAcct(){const box=$('acct');box.hidden=!nubeOn;if(!nubeOn)return;const B=$('acctB');
+function renderAcct(){const box=$('acct'),ma=$('mAcct');box.hidden=ma.hidden=!nubeOn;if(!nubeOn)return;ma.textContent=tx(user?'m.out':'m.in');const B=$('acctB');
  if(!user){$('acctL').textContent=tx('acc.guestL');B.innerHTML='';const b=document.createElement('button');b.className='btn big';b.textContent=tx('acc.login');b.onclick=openAcct;B.appendChild(b);return}
  $('acctL').textContent=tx('acc.as',{m:user.email||'Google'})+' · '+(syncing?tx('acc.syncing'):sync.uid===user.id&&sync.at?tx('acc.synced',{t:hace(sync.at)}):tx('acc.never'));
  B.innerHTML='';const mk=(k,fn,cls)=>{const b=document.createElement('button');b.className='btn'+(cls?' '+cls:'');b.textContent=tx(k);b.onclick=fn;B.appendChild(b);return b};
  mk('acc.now',()=>{snd('tick');syncNow()});mk('acc.out',salir);
  const d=mk(delArm?'acc.delSure':'acc.del',borrar,delArm?'danger2':'');if(delArm)d.style.width='100%'}
-async function salir(){snd('tick');try{await sb.auth.signOut()}catch(e){}user=null;sync={};syncSave();renderAcct();floatMsg(tx('acc.outOk'))}
+async function salir(){snd('tick');try{await sb.auth.signOut()}catch(e){}user=null;sync={};syncSave();renderAcct();floatMsg(tx('acc.outOk'));if($('menu').classList.contains('on'))openAcct(true)}
+// menú: con sesión cierra la sesión y vuelve a la pantalla de inicio de sesión; como invitado lleva a ella
+$('mAcct').onclick=()=>{user?salir():openAcct()};
 async function borrar(){if(!delArm){delArm=true;renderAcct();setTimeout(()=>{delArm=false;renderAcct()},6000);return}
  delArm=false;try{const {error}=await sb.rpc('borrar_cuenta');if(error)throw error;await sb.auth.signOut();user=null;sync={};syncSave();noSave=true;for(const k of NUBE_KEYS)localStorage.removeItem(k);location.reload()}catch(e){console.warn('nube',e);floatMsg(tx('acc.err'))}}
 // ventana de inicio de sesión: Google (fuera de marcos, porque Google no deja iniciar sesión dentro de un iframe) o correo + código
 function acctStep(n){$('aStep1').hidden=n!==1;$('aStep2').hidden=n!==2;$('aErr').textContent=''}
-function openAcct(){snd('tick');if(!sb)return;acctStep(1);$('aGoogle').hidden=$('aOr').hidden=inFrame||!googleOn;$('acctWin').classList.add('on');setTimeout(()=>(inFrame||!googleOn?$('aMail'):$('aGoogle')).focus(),50)}
-const closeAcct=()=>$('acctWin').classList.remove('on');
+// la pantalla de inicio de sesión es una vista del menú; «Jugar como invitado» lleva al menú de inicio
+function openAcct(quiet){if(quiet!==true)snd('tick');if(!$('menu').classList.contains('on'))openMenu();acctStep(1);gVis();view('mLogin');setTimeout(()=>(inFrame||!googleOn?$('aMail'):$('aGoogle')).focus(),50)}
+const closeAcct=()=>{menuInfo();view('mMain')};
 $('aClose').onclick=()=>{snd('tick');closeAcct()};
-$('aGoogle').onclick=async()=>{snd('tick');save();const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)$('aErr').textContent=tx('acc.err')};
-$('aSend').onclick=async()=>{const m=$('aMail').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){$('aErr').textContent=tx('acc.badMail');return}
+$('aGoogle').onclick=async()=>{snd('tick');if(!sb){$('aErr').textContent=tx('acc.err');return}save();const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)$('aErr').textContent=tx('acc.err')};
+$('aSend').onclick=async()=>{const m=$('aMail').value.trim();if(!sb){$('aErr').textContent=tx('acc.err');return}if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){$('aErr').textContent=tx('acc.badMail');return}
  $('aSend').disabled=true;try{const {error}=await sb.auth.signInWithOtp({email:m,options:{shouldCreateUser:true}});if(error)throw error;mailTo=m;$('aSent').textContent=tx('acc.sent',{m});$('aCode').value='';acctStep(2);setTimeout(()=>$('aCode').focus(),50)}
  catch(e){console.warn('nube',e);$('aErr').textContent=tx('acc.err')}finally{$('aSend').disabled=false}};
 $('aVerify').onclick=async()=>{const c=$('aCode').value.replace(/\D/g,'');if(c.length<6){$('aErr').textContent=tx('acc.badCode');return}
@@ -1306,6 +1336,8 @@ $('aBack').onclick=()=>{snd('tick');acctStep(1);$('aMail').focus()};
 offline();
 relocalize();
 openMenu();
+// primera pantalla: inicio de sesión (con opción de invitado) salvo que ya haya sesión guardada o se vuelva de Google
+if(nubeOn){let ses=false;try{ses=!!localStorage.getItem('relojero-sesion')}catch(e){}if(!ses&&!/[?&#](code|access_token)=/.test(location.href))openAcct(true)}
 nubeInit();
 requestAnimationFrame(loop);
 }
