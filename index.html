@@ -106,7 +106,7 @@ h1{font:700 clamp(28px,5vw,44px)/1.05 Cinzel,serif;margin:0;text-align:center;co
 .wsvg.m-lujoso .dial{fill:url(#gDialLux)}.wsvg.m-lujoso .tk line{stroke:#cfd6de}.wsvg.m-lujoso .nm{fill:#e9edf2;font-size:15px}.wsvg.m-lujoso .sd{fill:#e9edf2}.wsvg.m-lujoso .sdc{stroke:#cfd6de;stroke-opacity:.8}
 .wsvg.m-lujoso .n3,.wsvg.m-lujoso .n9{display:none}
 .wsvg.m-lujoso .rg,.wsvg.m-lujoso .rg0{stroke:#cfd6de}.wsvg.m-lujoso .hub{fill:url(#gSilver)}
-.wsvg.m-smart .dial{fill:url(#gScreen)}.wsvg.m-smart .tk line{stroke:#5ee0ff}.wsvg.m-smart .nm{display:none}.wsvg.m-smart .sd{fill:#5ee0ff}.wsvg.m-smart .sdc{stroke:#5ee0ff}
+.wsvg.m-smart .dial{fill:url(#gScreen)}.wsvg.m-smart .tk line{stroke:#5ee0ff}.wsvg.m-smart .nm{display:none}.wsvg.m-smart .sd{display:none}.wsvg.m-smart .sdc{stroke:#5ee0ff}
 .wsvg.m-smart .tk,.wsvg.m-smart .hH,.wsvg.m-smart .hM,.wsvg.m-smart .hS,.wsvg.m-smart .hub,.wsvg.m-smart .sdc{display:none}
 .wsvg.m-smart .dT{fill:#e8fbff}.wsvg.m-smart .dS,.wsvg.m-smart .dD{fill:#5ee0ff}
 .wsvg.m-smart.h-navidad .dT{fill:#ff6b6b}.wsvg.m-smart.h-navidad .dS,.wsvg.m-smart.h-navidad .dD,.wsvg.m-smart.h-navidad .sd{fill:#7ddc95}.wsvg.m-smart.h-navidad .rg,.wsvg.m-smart.h-navidad .rg0,.wsvg.m-smart.h-navidad .rsq{stroke:#7ddc95}
@@ -390,9 +390,9 @@ body.still .tutHi{animation:none;box-shadow:0 0 0 3px #ffe29a}
           <text class="dT" x="140" y="203" font-size="54">00:00</text>
           <text class="dS" x="236" y="203" font-size="22">00</text>
         </g>
-        <!-- subesfera del tipo de reloj -->
+        <!-- subesfera: día actual del reloj (en el inteligente ya sale arriba en la pantalla) -->
         <circle class="sdc" cx="150" cy="240" r="24" fill="none" stroke="#2b1a12" stroke-opacity=".3"/>
-        <text id="subDays" class="sd" x="150" y="241" text-anchor="middle" dominant-baseline="central" font-family="Figtree" font-weight="800" font-size="13" fill="#6b1f2b">roto</text>
+        <text id="subDays" class="sd" text-anchor="middle" font-family="Figtree" font-weight="800" fill="#6b1f2b"><tspan id="subDayL" x="150" y="234" font-size="8" letter-spacing="1.5">DÍA</tspan><tspan id="subDayN" x="150" y="252" font-size="16">0</tspan></text>
         <!-- agujas: clásicas, navideñas y primaverales -->
         <g id="hH" class="hH">
           <g class="hv hv-clasicas"><path d="M146 186 L148 118 L150 110 L152 118 L154 186 Z" fill="#2b1a12"/></g>
@@ -432,7 +432,6 @@ body.still .tutHi{animation:none;box-shadow:0 0 0 3px #ffe29a}
     </div>
     <div class="info">
       <div>
-        <div class="time" id="time">0:00:00:00</div><div class="tlab" data-i="tlab">día : hora : minuto : segundo</div>
         <div class="days"><span class="tier" id="tier">Reloj roto</span> <span id="days"></span></div>
       </div>
       <div class="corr" id="corrBox" hidden><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="28" r="20" fill="#2a1638" stroke="#9b6bd6" stroke-width="3"/><path d="M26 28V14M26 28l-9 5" stroke="#d7b6ff" stroke-width="3" stroke-linecap="round"/><path d="M8 10l6 5-6 4 7 4" fill="none" stroke="#7ee0a1" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 30a12 12 0 0 1 22-7" fill="none" stroke="#9b6bd6" stroke-width="2" stroke-dasharray="3 3"/></svg><div><b data-i="corr">Tiempo corrupto</b><span id="corrL"></span></div><button class="btn" id="corrBtn"></button></div>
@@ -589,7 +588,7 @@ es:{
  'fx.perTick':'+{v} s por avance','fx.perReward':'{v} oro por recompensa','fx.cofre':'+{v} % de tu oro cada hora','fx.nothing':'nada','fx.startGold':'{v} oro al empezar',
  'fx.cuerdaLv':'Cuerda nv {v}','fx.fixed':'llega arreglado','fx.repairPct':'reparar cuesta el {v} %','fx.discount':'−{v} % de precio','fx.luck':'+{v} % de oro doble',
  'fx.metroLv':'Metrónomo nv {v}','fx.frag':'+{a} % de tiempo ahora ({b} % por prestigio)','fx.pays':'paga ×{v}','fx.locked':'bloqueado',
- 'ach.new':'¡Logro desbloqueado!','auto.new':'¡Nuevo autómata!','ach.count':'{n} de {t} logros desbloqueados','DAY':'DÍA {n}',
+ 'ach.new':'¡Logro desbloqueado!','auto.new':'¡Nuevo autómata!','ach.count':'{n} de {t} logros desbloqueados','DAY':'DÍA {n}','subDay':'DÍA',
  'w.very':'¡Ahora está muy roto!','w.broke':'¡Lo has forzado! Está roto','f.chest':'+{g} oro del cofre','f.pp':'+{g} de prestigio','f.gold':'+{g} oro','f.lucky':' ¡suerte!',
  'f.fail':'−1 s ¡falla!','f.fixed':'¡Arreglado!','f.onlyBroken':'Ahora solo está roto',
  'needs':'Necesita {x}','auto.note':'{n} de 12 desbloqueados. Cambiar de autómata cuesta <b>{g} oro</b> y <b>{s}</b> de reloj; cada cambio sube el precio y vuelve al inicial con cada reloj nuevo. Quitarlo es gratis.',
@@ -639,7 +638,7 @@ en:{
  'fx.perTick':'+{v} s per tick','fx.perReward':'{v} gold per reward','fx.cofre':'+{v}% of your gold every hour','fx.nothing':'nothing','fx.startGold':'{v} gold at start',
  'fx.cuerdaLv':'Winder lv {v}','fx.fixed':'arrives fixed','fx.repairPct':'repairs cost {v}%','fx.discount':'−{v}% price','fx.luck':'+{v}% double gold',
  'fx.metroLv':'Metronome lv {v}','fx.frag':'+{a}% time now ({b}% per prestige)','fx.pays':'pays ×{v}','fx.locked':'locked',
- 'ach.new':'Achievement unlocked!','auto.new':'New automaton!','ach.count':'{n} of {t} achievements unlocked','DAY':'DAY {n}',
+ 'ach.new':'Achievement unlocked!','auto.new':'New automaton!','ach.count':'{n} of {t} achievements unlocked','DAY':'DAY {n}','subDay':'DAY',
  'w.very':"Now it's wrecked!",'w.broke':"You forced it! It's broken",'f.chest':'+{g} gold from the chest','f.pp':'+{g} prestige','f.gold':'+{g} gold','f.lucky':' lucky!',
  'f.fail':'−1 s miss!','f.fixed':'Fixed!','f.onlyBroken':"Now it's only broken",
  'needs':'Requires {x}','auto.note':'{n} of 12 unlocked. Switching automaton costs <b>{g} gold</b> and <b>{s}</b> of clock time; each switch raises the price, which resets with every new clock. Removing it is free.',
@@ -938,8 +937,8 @@ function refreshShop(){for(const u of UPS){const b=$('up-'+u.id);if(!b)continue;
  $('fixBtn').disabled=st.gold<fixCost();$('fixBtn').textContent=tx('fixBtn',{c:short(fixCost())})}
 
 function render(){
- const t=hms(st.s);$('time').textContent=t.txt;
- const tr=tier(st.p);$('tier').textContent=tr[0];$('subDays').textContent=tr[1];
+ $('subDayL').textContent=tx('subDay');$('subDayN').textContent=short(st.s/86400);
+ const tr=tier(st.p);$('tier').textContent=tr[0];
  $('days').textContent=(broken()?'· '+tx('fail',{f:Math.round(DMG[st.dmg].fail*100)})+' ':'')+(st.dmg<2?'· '+tx('wear',{a:short(st.wear),b:short(WEAR[st.dmg+1])}):'');
  $('ppBig').textContent=st.pp;$('presBox').setAttribute('aria-label',tx('p.pp',{n:st.pp}));
  $('pts').textContent=st.pp;
