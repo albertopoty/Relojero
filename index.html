@@ -195,7 +195,7 @@ h2{font:700 26px/1.1 Cinzel,serif;color:var(--brass);margin:8px 0 4px}
 
 /* ---- pantallas fijas, sin desplazamiento vertical ---- */
 html,body{height:100%}body{overflow:hidden}
-.app{height:100vh;height:100dvh;display:flex;flex-direction:column;max-width:1100px;margin:0 auto;padding:max(8px,env(safe-area-inset-top)) 12px max(8px,env(safe-area-inset-bottom))}
+.app{height:100vh;height:100dvh;display:flex;flex-direction:column;max-width:1100px;margin:0 auto;padding:max(8px,var(--safe-area-inset-top,env(safe-area-inset-top))) 12px max(8px,var(--safe-area-inset-bottom,env(safe-area-inset-bottom)))}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .ttl{font-size:clamp(20px,5.5vw,30px)!important;margin:0}
 .ibtn{width:44px;height:44px;flex:none;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.22);color:var(--ink);display:grid;place-items:center;cursor:pointer}
@@ -1255,6 +1255,10 @@ $('toUp').onclick=()=>{snd('tick');showScr($('scrUp').hidden)};
 $('ashop').addEventListener('click',e=>{const b=e.target.closest('.ab');if(!b||b.disabled)return;setAuto(AU(b.dataset.a)?null:b.dataset.a)});
 $('afig').onclick=e=>{e.stopPropagation();const a=AUTOS.find(x=>x.id===st.auto);if(a)floatAt($('watch'),a.name+': '+a.fx,false)};
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{snd('tick');document.querySelectorAll('.tab').forEach(x=>{const on=x===t;x.classList.toggle('on',on);x.setAttribute('aria-selected',on);$(x.dataset.t).hidden=!on})});
+// botón «atrás» de Android: como Escape, salvo en el menú principal, donde deja el juego en segundo plano
+if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())Capacitor.addListener('App','backButton',()=>{
+ if($('menu').classList.contains('on')&&!$('mMain').hidden&&!hasSave())Capacitor.nativePromise('App','minimizeApp').catch(()=>{});
+ else document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('menu').classList.contains('on')){if(!$('mMain').hidden)hasSave()&&closeMenu();else if(fromGame)closeMenu();else view('mMain')}else openMenu()}});
 // ---- progreso offline: con el juego cerrado o en segundo plano solo avanza el Tiempo real ----
 let away=null;
@@ -1276,6 +1280,9 @@ const NUBE_LIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/u
 // lo que se sube a la nube: partida, logros, tutorial y tienda (los ajustes son de cada dispositivo)
 const NUBE_KEYS=['relojero-v6','relojero-logros','relojero-tutorial','relojero-tienda-v2'];
 const SYNC_KEY='relojero-nube';
+// app de Android (Capacitor): Google se abre en el navegador del sistema y vuelve a la app por este enlace
+const NATIVO=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+const APP_VUELTA='com.oriongames.relojero://login';
 const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})();
 // CrazyGames no permite inicios de sesión propios (Google, correo): allí se juega como invitado y más adelante se usará su cuenta
 const onCrazy=(()=>{const a=[location.hostname,document.referrer];try{if(location.ancestorOrigins)a.push(...location.ancestorOrigins)}catch(e){}return a.some(x=>/crazygames\./i.test(x||''))})();
@@ -1306,6 +1313,12 @@ async function nubeInit(){if(!nubeOn)return;renderAcct();
  sb.auth.onAuthStateChange((ev,ses)=>{const u=ses?.user||null,was=user?.id;user=u;authReady=true;renderAcct();lookAuth();
   if(u&&!was&&!$('mLogin').hidden){menuInfo();view('mMain')}
   if(u&&u.id!==was)setTimeout(()=>syncNow(ev==='SIGNED_IN'&&!was),0)});
+ if(NATIVO){const vuelta=async u=>{if(!u||!u.startsWith(APP_VUELTA))return;Capacitor.nativePromise('Browser','close').catch(()=>{});
+   const q=new URL(u.replace('#','?')),code=q.searchParams.get('code');
+   if(!code){if(q.searchParams.get('error'))$('aErr').textContent=tx('acc.err');return}
+   const {error}=await sb.auth.exchangeCodeForSession(code);if(error){console.warn('nube',error);$('aErr').textContent=tx('acc.err')}};
+  Capacitor.addListener('App','appUrlOpen',d=>vuelta(d&&d.url));
+  Capacitor.nativePromise('App','getLaunchUrl').then(d=>vuelta(d&&d.url)).catch(()=>{})}
  setInterval(()=>{if(user&&!document.hidden&&!paused)syncNow()},60000);
  document.addEventListener('visibilitychange',()=>{if(!user||noSave)return;if(document.hidden)subir(blob(),true);else syncNow()})}
 async function leerNube(){const {data,error}=await sb.from('partidas').select('data,updated_at').eq('user_id',user.id).maybeSingle();if(error)throw error;return data}
@@ -1346,7 +1359,9 @@ function acctStep(n){$('aStep1').hidden=n!==1;$('aStep2').hidden=n!==2;$('aErr')
 function openAcct(quiet){if(quiet!==true)snd('tick');if(!$('menu').classList.contains('on'))openMenu();acctStep(1);gVis();view('mLogin');setTimeout(()=>(inFrame||!googleOn?$('aMail'):$('aGoogle')).focus(),50)}
 const closeAcct=()=>{menuInfo();view('mMain')};
 $('aClose').onclick=()=>{snd('tick');closeAcct()};
-$('aGoogle').onclick=async()=>{snd('tick');if(!sb){$('aErr').textContent=tx('acc.err');return}save();const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)$('aErr').textContent=tx('acc.err')};
+$('aGoogle').onclick=async()=>{snd('tick');if(!sb){$('aErr').textContent=tx('acc.err');return}save();
+ if(NATIVO){const {data,error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:APP_VUELTA,skipBrowserRedirect:true}});if(error||!data?.url){$('aErr').textContent=tx('acc.err');return}Capacitor.nativePromise('Browser','open',{url:data.url}).catch(()=>{$('aErr').textContent=tx('acc.err')});return}
+ const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)$('aErr').textContent=tx('acc.err')};
 $('aSend').onclick=async()=>{const m=$('aMail').value.trim();if(!sb){$('aErr').textContent=tx('acc.err');return}if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){$('aErr').textContent=tx('acc.badMail');return}
  $('aSend').disabled=true;try{const {error}=await sb.auth.signInWithOtp({email:m,options:{shouldCreateUser:true}});if(error)throw error;mailTo=m;$('aSent').textContent=tx('acc.sent',{m});$('aCode').value='';acctStep(2);setTimeout(()=>$('aCode').focus(),50)}
  catch(e){console.warn('nube',e);$('aErr').textContent=tx('acc.err')}finally{$('aSend').disabled=false}};

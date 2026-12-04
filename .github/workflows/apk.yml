@@ -1,0 +1,50 @@
+# Compila la APK de prueba de Android (depuración, instalable a mano) y la publica:
+# - como artefacto de la ejecución (pestaña Actions)
+# - en la versión «apk-prueba» de Releases, para descargarla directamente desde el móvil
+name: APK de prueba
+
+on:
+  push:
+    branches: [main, 'claude/**']
+    paths: ['index.html', 'privacidad.html', 'android/**', 'capacitor.config.json', 'package*.json', 'scripts/**', '.github/workflows/apk.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Preparar la web y Android
+        run: npm ci && npm run sync
+      - name: Compilar la APK
+        working-directory: android
+        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+      - name: Renombrar
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk El-Relojero-prueba.apk
+      - uses: actions/upload-artifact@v5
+        with:
+          name: El-Relojero-prueba
+          path: El-Relojero-prueba.apk
+      - name: Publicar en Releases (apk-prueba)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete apk-prueba --cleanup-tag -y || true
+          gh release create apk-prueba El-Relojero-prueba.apk --prerelease --target "$GITHUB_SHA" \
+            --title "APK de prueba (${GITHUB_REF_NAME}, nº ${GITHUB_RUN_NUMBER})" \
+            --notes "APK de depuración para probar en el móvil. No es la versión de Google Play. Compilada desde ${GITHUB_REF_NAME} (${GITHUB_SHA::7})."
