@@ -1,5 +1,7 @@
 apply plugin: 'com.android.application'
 
+def buildNumber = (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+
 android {
     namespace = "com.oriongames.relojero"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -8,8 +10,8 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         // en GitHub Actions cada compilación sube el número, para que se pueda instalar encima de la anterior
-        versionCode (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger()
-        versionName "0.1." + (System.getenv("GITHUB_RUN_NUMBER") ?: "0")
+        versionCode = buildNumber
+        versionName = "0.1." + buildNumber
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
