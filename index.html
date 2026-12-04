@@ -140,7 +140,8 @@ h1{font:700 clamp(28px,5vw,44px)/1.05 Cinzel,serif;margin:0;text-align:center;co
 .items li.sel{border-color:var(--brass);box-shadow:0 0 0 1px var(--brass) inset}
 .items b{display:block;color:var(--ink)}.items span{font-size:13px;color:var(--soft)}.items .btn{padding:8px 12px;min-height:40px;font-size:14px;color:var(--ink);border-color:var(--brass2)}
 .items li.locked b{color:var(--soft)}.items em{font-style:normal;color:var(--brass);font-size:12px}
-.sw{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.swc{width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,.35);cursor:pointer;padding:0}.swc.on{border-color:#fff;box-shadow:0 0 0 2px var(--brass)}.swc:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.sw{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.swc{width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,.35);cursor:pointer;padding:0}.swc.on{border-color:#fff;box-shadow:0 0 0 2px var(--brass)}.swc:focus-visible{outline:2px solid var(--brass);outline-offset:2px}.swc.lk{position:relative;opacity:.45;filter:grayscale(.5)}.swc.lk:after{content:'';position:absolute;inset:3px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='5' y='11' width='14' height='10' rx='2' fill='%23fff' stroke='%23000' stroke-width='1.5'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3' fill='none' stroke='%23fff' stroke-width='3'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E")}
+.colLock{display:block;margin-top:6px;background:none;border:0;padding:4px 0;min-height:32px;font:600 13px Figtree,system-ui,sans-serif;color:var(--brass);text-decoration:underline;cursor:pointer;text-align:left}
 .items .btn.eq{background:var(--brass);color:#2b1a12;border-color:var(--brass)}
 .mrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .acct{display:grid;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;text-align:left}.acct[hidden]{display:none}.acct b{color:var(--ink)}.acct small{color:var(--soft);font-size:13px}.acct .mrow{justify-content:flex-start}
@@ -577,7 +578,7 @@ es:{
  'm.warn':'Empezar de nuevo borra tu partida actual, incluido el prestigio y las mejoras permanentes.','m.yes':'Sí, empezar de 0','back':'Volver',
  'm.day':'De día · {t}','m.night':'De noche · {t}','m.none':'No hay partida guardada',
  'shop.free':'Los diseños son gratis; algunos se desbloquean con logros.','shop.clocks':'Relojes','shop.hands':'Agujas','shop.handsNote':'(en el inteligente cambian los colores de la pantalla)',
- 'shop.req':'Se desbloquea con el logro «{n}»: {d}','eq':'Equipado','equip':'Equipar','get':'Conseguir · Gratis',
+ 'shop.req':'Se desbloquea con el logro «{n}»: {d}','shop.colLock':'Inicia sesión para desbloquear todos los colores','eq':'Equipado','equip':'Equipar','get':'Conseguir · Gratis',
  'acc.t':'Cuenta','acc.in':'Iniciar sesión','acc.why':'Guarda tu partida en la nube y sigue jugando en cualquier dispositivo. Es opcional: puedes jugar como invitado.','acc.google':'Continuar con Google','acc.or':'o con tu correo','acc.send':'Enviarme un código','acc.verify':'Entrar','acc.other':'Usar otro correo','acc.guest':'Seguir como invitado','acc.privacy':'Solo guardamos tu correo y tu partida. Si tienes menos de 14 años, pide permiso a tu madre, padre o tutor.','acc.mail':'tu@correo.com','acc.sent':'Te hemos enviado un código a {m}. Escríbelo aquí (mira también en spam).','acc.badMail':'Escribe un correo válido.','acc.badCode':'El código no es correcto o ha caducado.','acc.err':'No se ha podido conectar. Inténtalo de nuevo.','acc.guestL':'Juegas como invitado: tu partida solo está en este dispositivo.','acc.login':'Iniciar sesión o crear cuenta','acc.as':'Conectado como {m}','acc.synced':'Guardada en la nube {t}','acc.never':'Aún sin guardar en la nube','acc.syncing':'Guardando…','acc.now':'Guardar ahora','acc.out':'Cerrar sesión','acc.del':'Borrar cuenta','acc.delSure':'Pulsa otra vez para borrar tu cuenta y toda tu partida (progreso, logros y tienda), en la nube y en este dispositivo. No se puede deshacer.','acc.deleted':'Cuenta borrada','acc.outOk':'Sesión cerrada. Sigues jugando como invitado.','acc.ago':'hace {d}','acc.justNow':'ahora mismo','acc.welcome':'Sesión iniciada: tu partida se guarda en la nube','sync.t':'¿Qué partida conservamos?','sync.p':'Tu cuenta ya tiene una partida guardada y en este dispositivo hay otra distinta. La que no elijas se perderá.','sync.cloud':'En la nube','sync.here':'En este dispositivo','sync.useC':'Usar la de la nube','sync.useH':'Usar la de este dispositivo','sync.sum':'{pp} de prestigio · {s} de reloj · {g} de oro · guardada {t}',
  'set.sound':'Sonido','set.vol':'Volumen','set.floats':'Números flotantes','set.motion':'Animaciones','set.mode':'Modo','set.auto':'Automático (según la hora)','set.day':'Día','set.night':'Noche','set.lang':'Idioma','set.tut':'Ver el tutorial de nuevo','set.tutOk':'El tutorial volverá a aparecer en la partida',
  'perm.t':'El taller del Relojero','perm.have':'Tienes {pp} de prestigio. Lo que le compres se queda para siempre.','perm.go':'Llevarme el reloj nuevo',
@@ -627,7 +628,7 @@ en:{
  'm.warn':'Starting over deletes your current game, including prestige and permanent upgrades.','m.yes':'Yes, start from scratch','back':'Back',
  'm.day':'Daytime · {t}','m.night':'Night · {t}','m.none':'No saved game',
  'shop.free':'Designs are free; some are unlocked with achievements.','shop.clocks':'Clocks','shop.hands':'Hands','shop.handsNote':'(on the smartwatch they change the screen colours)',
- 'shop.req':'Unlocked with the achievement “{n}”: {d}','eq':'Equipped','equip':'Equip','get':'Get · Free',
+ 'shop.req':'Unlocked with the achievement “{n}”: {d}','shop.colLock':'Sign in to unlock every colour','eq':'Equipped','equip':'Equip','get':'Get · Free',
  'acc.t':'Account','acc.in':'Sign in','acc.why':'Save your game in the cloud and keep playing on any device. It is optional: you can play as a guest.','acc.google':'Continue with Google','acc.or':'or with your email','acc.send':'Send me a code','acc.verify':'Sign in','acc.other':'Use another email','acc.guest':'Keep playing as guest','acc.privacy':'We only store your email and your game. If you are under 14, ask a parent or guardian for permission.','acc.mail':'you@email.com','acc.sent':'We sent a code to {m}. Type it here (check your spam folder too).','acc.badMail':'Enter a valid email.','acc.badCode':'The code is wrong or has expired.','acc.err':'Could not connect. Please try again.','acc.guestL':'You are playing as a guest: your game is only on this device.','acc.login':'Sign in or create an account','acc.as':'Signed in as {m}','acc.synced':'Saved to the cloud {t}','acc.never':'Not saved to the cloud yet','acc.syncing':'Saving…','acc.now':'Save now','acc.out':'Sign out','acc.del':'Delete account','acc.delSure':'Tap again to delete your account and your whole game (progress, achievements and shop), in the cloud and on this device. This cannot be undone.','acc.deleted':'Account deleted','acc.outOk':'Signed out. You keep playing as a guest.','acc.ago':'{d} ago','acc.justNow':'just now','acc.welcome':'Signed in: your game is saved in the cloud','sync.t':'Which game do we keep?','sync.p':'Your account already has a saved game and this device has a different one. The one you do not pick will be lost.','sync.cloud':'In the cloud','sync.here':'On this device','sync.useC':'Use the cloud one','sync.useH':'Use this device\'s','sync.sum':'{pp} prestige · {s} of clock · {g} gold · saved {t}',
  'set.sound':'Sound','set.vol':'Volume','set.floats':'Floating numbers','set.motion':'Animations','set.mode':'Mode','set.auto':'Auto (time of day)','set.day':'Day','set.night':'Night','set.lang':'Language','set.tut':'Show the tutorial again','set.tutOk':'The tutorial will show again in your game',
  'perm.t':"The Watchmaker's workshop",'perm.have':'You have {pp} prestige. Whatever you buy from him stays forever.','perm.go':'Take the new clock',
@@ -1143,7 +1144,10 @@ let prev={m:look.m,h:look.h};
 // colores de la caja: metales para el lujoso y 8 colores para el inteligente
 const COLS={lujoso:[['plata','Plata','#e9edf2','#6f767e'],['oro','Oro','#fff1b8','#9a6c12'],['bronce','Bronce','#f3c39a','#7a4320'],['azul','Azul metalizado','#cfe2ff','#1f4f9a']],
  smart:[['negro','Negro','#5a5f68','#15171a'],['blanco','Blanco','#ffffff','#b9c0c8'],['rojo','Rojo','#ff6b6b','#8e1414'],['amarillo','Amarillo','#ffe36b','#a6800a'],['verde','Verde','#7fe0a0','#1c6b39'],['azul','Azul','#7fb4ff','#173f8a'],['naranja','Naranja','#ffb066','#a3480c'],['magenta','Magenta','#ff7fd8','#8a1466']]};
-const colOf=m=>(look.col||{})[m]||COLS[m]?.[0][0];
+// los colores (salvo el primero de cada reloj) se desbloquean iniciando sesión; la cuenta se conecta más abajo
+let colOpen=()=>true;
+const colFree=(m,id)=>colOpen()||COLS[m]?.[0][0]===id;
+const colOf=m=>{const c=(look.col||{})[m];return c&&colFree(m,c)?c:COLS[m]?.[0][0]};
 const lookCls=(m,h,col)=>'wsvg m-'+m+' h-'+h+(isNight()?' night':' day')+(COLS[m]?' c-'+(col||colOf(m)):'');
 function applyLook(){$('wsvg').setAttribute('class',lookCls(look.m,look.h))}
 (function colorDefs(){let g='',css='';for(const m in COLS)for(const[id,,a,b] of COLS[m]){const gid='gC_'+m+'_'+id;
@@ -1230,10 +1234,11 @@ function renderShopLook(){
  c.setAttribute('class',lookCls(prev.m,prev.h,prev.col));c.querySelector('.hH').setAttribute('transform','rotate(305 150 186)');c.querySelector('.hM').setAttribute('transform','rotate(60 150 186)');c.querySelector('.hS').setAttribute('transform','rotate(200 150 186)');c.querySelectorAll('.ck').forEach(k=>k.style.display='none');
  $('shopPrev').replaceChildren(c);
  const row=(k,it)=>{const own=look.own[it.id],eq=look[k]===it.id,sel=prev[k]===it.id,lock=it.req&&!logros[it.req]&&!own,lg=it.req&&LOGROS.find(x=>x.id===it.req);
-  const sw=k==='m'&&COLS[it.id]&&own?`<div class="sw">${COLS[it.id].map(([cid,cn,a,b])=>`<button class="swc${colOf(it.id)===cid?' on':''}" data-col="${cid}" title="${cn}" aria-label="${cn}" style="background:radial-gradient(circle at 35% 30%,${a},${b})"></button>`).join('')}</div>`:'';
+  const cl=k==='m'&&COLS[it.id]&&own&&!colOpen(),sw=k==='m'&&COLS[it.id]&&own?`<div class="sw">${COLS[it.id].map(([cid,cn,a,b])=>{const lk=!colFree(it.id,cid),t=lk?cn+' · '+tx('locked'):cn;return `<button class="swc${colOf(it.id)===cid?' on':''}${lk?' lk':''}" data-col="${cid}"${lk?' data-lk="1"':''} title="${t}" aria-label="${t}" style="background:radial-gradient(circle at 35% 30%,${a},${b})"></button>`}).join('')}</div>${cl?`<button class="colLock" data-act="login">${tx('shop.colLock')}</button>`:''}`:'';
   return `<li class="${sel?'sel':''}${lock?' locked':''}" data-k="${k}" data-id="${it.id}"><div><b>${it.name}</b><span>${it.desc}${sw}${lock?'<br><em>'+tx('shop.req',{n:lg.name,d:lg.desc.toLowerCase()})+'</em>':''}</span></div><button class="btn${eq?' eq':''}" data-act="${eq||lock?'':own?'equip':'buy'}" ${eq||lock?'disabled':''}>${eq?tx('eq'):lock?tx('locked'):own?tx('equip'):tx('get')}</button></li>`};
  $('shopM').innerHTML=SHOP.m.map(it=>row('m',it)).join('');$('shopH').innerHTML=SHOP.h.map(it=>row('h',it)).join('')}
 function shopClick(e){const li=e.target.closest('li');if(!li)return;const k=li.dataset.k,id=li.dataset.id,sc=e.target.closest('.swc');
+ if(sc?.dataset.lk||e.target.closest('.colLock')){openAcct();return}
  if(sc){look.col={...(look.col||{}),[id]:sc.dataset.col};prev.m=id;prev.col=sc.dataset.col;snd('tick');try{localStorage.setItem(LOOK_KEY,JSON.stringify(look))}catch(e){}applyLook();renderShopLook();return}
  prev.col=undefined;const act=e.target.closest('button')?.dataset.act;
  prev[k]=id;if(act==='buy'){look.own[id]=1;look[k]=id;snd('coin')}else if(act==='equip'){look[k]=id;snd('tick')}
@@ -1281,6 +1286,11 @@ let googleOn=false;if(nubeOn)fetch(NUBE.url+'/auth/v1/settings',{headers:{apikey
 function gVis(){$('aGoogle').hidden=$('aOr').hidden=inFrame||!googleOn}
 let sb=null,user=null,syncing=false,syncT=0,delArm=false,pend=null,mailTo='';
 let sync={};try{sync=JSON.parse(localStorage.getItem(SYNC_KEY)||'{}')}catch(e){}
+// sin cuentas (p. ej. en CrazyGames) los colores son libres; con cuentas, hace falta sesión. Mientras Supabase carga, se fía de la sesión guardada
+let authReady=false;const hadSes=(()=>{try{return !!localStorage.getItem('relojero-sesion')}catch(e){return false}})();
+colOpen=()=>!nubeOn||!!user||(!authReady&&hadSes);
+function lookAuth(){applyLook();if(!$('mTienda').hidden)renderShopLook()}
+lookAuth();
 const syncSave=()=>{try{localStorage.setItem(SYNC_KEY,JSON.stringify(sync))}catch(e){}};
 function blob(){if(!noSave){st.lastSeen=st.lastSeen||Date.now();try{localStorage.setItem('relojero-v6',JSON.stringify(st))}catch(e){}}
  const o={};for(const k of NUBE_KEYS){const v=localStorage.getItem(k);if(v!=null)o[k]=v}o.at=Date.now();return o}
@@ -1292,9 +1302,9 @@ function resumen(o){let g={};try{g=JSON.parse(o['relojero-v6']||'{}')}catch(e){}
 const hace=t=>{if(!t)return '';const d=(Date.now()-t)/1000;return d<60?tx('acc.justNow'):tx('acc.ago',{d:dur(d)})};
 function nubeLib(){return new Promise((ok,ko)=>{if(window.supabase)return ok();const sc=document.createElement('script');sc.src=NUBE_LIB;sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc)})}
 async function nubeInit(){if(!nubeOn)return;renderAcct();
- try{await nubeLib()}catch(e){return}
+ try{await nubeLib()}catch(e){authReady=true;lookAuth();return}
  sb=window.supabase.createClient(NUBE.url,NUBE.key,{auth:{flowType:'pkce',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'relojero-sesion'}});
- sb.auth.onAuthStateChange((ev,ses)=>{const u=ses?.user||null,was=user?.id;user=u;renderAcct();
+ sb.auth.onAuthStateChange((ev,ses)=>{const u=ses?.user||null,was=user?.id;user=u;authReady=true;renderAcct();lookAuth();
   if(u&&!was&&!$('mLogin').hidden){menuInfo();view('mMain')}
   if(u&&u.id!==was)setTimeout(()=>syncNow(ev==='SIGNED_IN'&&!was),0)});
  setInterval(()=>{if(user&&!document.hidden&&!paused)syncNow()},60000);
@@ -1326,7 +1336,7 @@ function renderAcct(){const box=$('acct'),ma=$('mAcct');box.hidden=ma.hidden=!nu
  B.innerHTML='';const mk=(k,fn,cls)=>{const b=document.createElement('button');b.className='btn'+(cls?' '+cls:'');b.textContent=tx(k);b.onclick=fn;B.appendChild(b);return b};
  mk('acc.now',()=>{snd('tick');syncNow()});mk('acc.out',salir);
  const d=mk(delArm?'acc.delSure':'acc.del',borrar,delArm?'danger2':'');if(delArm)d.style.width='100%'}
-async function salir(){snd('tick');try{await sb.auth.signOut()}catch(e){}user=null;sync={};syncSave();renderAcct();floatMsg(tx('acc.outOk'));if($('menu').classList.contains('on'))openAcct(true)}
+async function salir(){snd('tick');try{await sb.auth.signOut()}catch(e){}user=null;sync={};syncSave();renderAcct();lookAuth();floatMsg(tx('acc.outOk'));if($('menu').classList.contains('on'))openAcct(true)}
 // menú: con sesión cierra la sesión y vuelve a la pantalla de inicio de sesión; como invitado lleva a ella
 $('mAcct').onclick=()=>{user?salir():openAcct()};
 async function borrar(){if(!delArm){delArm=true;renderAcct();setTimeout(()=>{delArm=false;renderAcct()},6000);return}
