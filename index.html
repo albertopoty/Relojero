@@ -266,6 +266,20 @@ body.still .tutHi{animation:none;box-shadow:0 0 0 3px #ffe29a}
 #mLogin .aform{margin:0}.lpriv{text-align:center;margin:0}
 .btn.guest{color:var(--ink);border:2px solid var(--brass2);font-weight:700}
 .gbtn[hidden],.sor[hidden]{display:none}
+
+/* partida simplificada: Reparar a la izquierda, clics y cuerda a la derecha; martillo con marco rojo bajo Mejoras */
+.panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.panel .stat{padding:8px 12px}.panel .stat b{font-size:18px}.panel .stat span{font-size:12px;line-height:1.3;display:block}
+.info .panel .repair{grid-row:span 2;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:8px 10px;border-width:2px}
+.info .panel .repair svg{width:30px;height:30px}.info .panel .repair h3{font-size:15px;margin:0}.info .panel .repair p{display:none}
+.info .panel .repair .btn{width:100%;padding:8px 10px;font-size:15px;min-height:44px}
+.dock{flex-direction:column;align-items:center;gap:8px}
+.dock .hamrow{width:min(100%,520px);flex-wrap:nowrap;gap:10px;border:2px solid #c2544a;border-radius:14px;background:rgba(194,84,74,.12);padding:4px 10px 4px 4px}
+.dock .hamrow .btn.hammer{border:0;color:#ffd2c8;min-height:40px;padding:6px 8px;flex:none}.dock .hamrow .btn.hammer:not(:disabled){color:#fff}
+.dock .hamrow>span{font-size:12px;flex:1 1 auto;text-align:right}
+.app.onup .dock .hamrow{display:none}.info .panel .repair[hidden]{display:none}
+.dock .upbtn{margin-bottom:6px}
+@media(max-height:720px){.upbtn{min-height:50px}.info .panel .repair svg{display:none}}
 </style>
 </head>
 <body>
@@ -420,17 +434,16 @@ body.still .tutHi{animation:none;box-shadow:0 0 0 3px #ffe29a}
         <div class="time" id="time">0:00:00:00</div><div class="tlab" data-i="tlab">día : hora : minuto : segundo</div>
         <div class="days"><span class="tier" id="tier">Reloj roto</span> <span id="days"></span></div>
       </div>
-      <div class="stats">
-        <div class="stat"><b id="sClick">+1 s</b><span data-i="perclick">por clic</span></div>
-        <div class="stat"><b id="sPass">+1 s</b><span id="sPassL">cada 5 s</span></div>
-      </div>
-  <div class="repair" id="repair">
+      <div class="corr" id="corrBox" hidden><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="28" r="20" fill="#2a1638" stroke="#9b6bd6" stroke-width="3"/><path d="M26 28V14M26 28l-9 5" stroke="#d7b6ff" stroke-width="3" stroke-linecap="round"/><path d="M8 10l6 5-6 4 7 4" fill="none" stroke="#7ee0a1" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 30a12 12 0 0 1 22-7" fill="none" stroke="#9b6bd6" stroke-width="2" stroke-dasharray="3 3"/></svg><div><b data-i="corr">Tiempo corrupto</b><span id="corrL"></span></div><button class="btn" id="corrBtn"></button></div>
+      <div class="panel">
+        <div class="repair" id="repair">
     <svg viewBox="0 0 52 52" aria-hidden="true"><path d="M34 6a11 11 0 0 0-10 15L8 37a4 4 0 0 0 6 6l16-16A11 11 0 0 0 45 17l-6 6-6-2-2-6 6-6a11 11 0 0 0-3-3z" fill="#d9b45a" stroke="#7d5c1c" stroke-width="2" stroke-linejoin="round"/></svg>
     <div><h3 id="repT">Tu reloj está muy roto</h3><p id="repP"></p></div>
     <button class="btn big" id="fixBtn">Reparar · 5 oro</button>
   </div>
-      <div class="corr" id="corrBox" hidden><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="28" r="20" fill="#2a1638" stroke="#9b6bd6" stroke-width="3"/><path d="M26 28V14M26 28l-9 5" stroke="#d7b6ff" stroke-width="3" stroke-linecap="round"/><path d="M8 10l6 5-6 4 7 4" fill="none" stroke="#7ee0a1" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 30a12 12 0 0 1 22-7" fill="none" stroke="#9b6bd6" stroke-width="2" stroke-dasharray="3 3"/></svg><div><b data-i="corr">Tiempo corrupto</b><span id="corrL"></span></div><button class="btn" id="corrBtn"></button></div>
-      <div class="hamrow"><button class="btn hammer" id="hammer" disabled><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="6" width="22" height="11" rx="2" fill="#c9ccd1" stroke="#6d717a" stroke-width="2" transform="rotate(-30 17 11)"/><rect x="17" y="14" width="6" height="24" rx="2" fill="#8a5a33" stroke="#5c3a1f" stroke-width="1.5" transform="rotate(-30 20 26)"/></svg><span data-i="hammer">Romper el reloj</span></button><span id="hammerL"></span></div>
+        <div class="stat"><b id="sClick">+1 s</b><span data-i="perclick">por clic</span></div>
+        <div class="stat"><b id="sPass">+1 s</b><span id="sPassL">cada 5 s</span></div>
+      </div>
     </div>
   </section>
   <!-- pantalla 2: las mejoras, en dos pestañas -->
@@ -443,7 +456,8 @@ body.still .tutHi{animation:none;box-shadow:0 0 0 3px #ffe29a}
     <div class="tpanel"><div class="shop" id="shop"></div><div class="shop" id="gshop" hidden></div><div class="shop autos" id="ashop" hidden></div></div>
     <div class="foot"><span id="playTime">Tiempo de partida: 0 min</span><span id="saved" hidden></span></div>
   </section>
-  <nav class="dock"><button class="upbtn" id="toUp" aria-label="Mejoras"><svg class="i-up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-4M12 16V8M17 16V5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M14.5 6.5L17 4l2.5 2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="i-clock" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9v4l3 2M10 3h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="toUpL">Mejoras</span></button></nav>
+  <nav class="dock"><button class="upbtn" id="toUp" aria-label="Mejoras"><svg class="i-up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-4M12 16V8M17 16V5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M14.5 6.5L17 4l2.5 2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="i-clock" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9v4l3 2M10 3h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="toUpL">Mejoras</span></button>
+    <div class="hamrow"><button class="btn hammer" id="hammer" disabled><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="6" width="22" height="11" rx="2" fill="#c9ccd1" stroke="#6d717a" stroke-width="2" transform="rotate(-30 17 11)"/><rect x="17" y="14" width="6" height="24" rx="2" fill="#8a5a33" stroke="#5c3a1f" stroke-width="1.5" transform="rotate(-30 20 26)"/></svg><span data-i="hammer">Romper el reloj</span></button><span id="hammerL"></span></div></nav>
 </div>
 
 <div class="menu on" id="menu" role="dialog" aria-modal="true" aria-labelledby="mTitle">
