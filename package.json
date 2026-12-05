@@ -6,7 +6,8 @@
   "scripts": {
     "web": "node scripts/copiar-web.mjs",
     "sync": "npm run web && npx cap sync android",
-    "apk": "npm run sync && cd android && ./gradlew assembleDebug"
+    "apk": "npm run sync && cd android && ./gradlew assembleDebug",
+    "crazygames": "node scripts/crazygames.mjs"
   },
   "dependencies": {
     "@capacitor/android": "8.3.7",
