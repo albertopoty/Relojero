@@ -260,7 +260,7 @@ body.still .tutHi{animation:none;box-shadow:0 0 0 3px #ffe29a}
 .app.onup .upbtn{background:rgba(0,0,0,.25);color:var(--brass);border-color:var(--brass);box-shadow:none;margin-bottom:0}
 .app.onup .upbtn .i-up{display:none}.app.onup .upbtn .i-clock{display:block}
 .toast{bottom:92px}
-.mpair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px;padding-top:12px;border-top:1px solid var(--line)}.mpair .btn{min-height:44px}
+.mpair{display:grid;grid-template-columns:1fr;gap:10px;margin-top:6px;padding-top:12px;border-top:1px solid var(--line)}.mpair .btn{min-height:44px}
 .menu[data-v=mSettings] .mclock,.menu[data-v=mSettings] .sub,.menu[data-v=mTienda] .mclock,.menu[data-v=mTienda] .sub,.menu[data-v=mLogros] .mclock,.menu[data-v=mLogros] .sub,.menu[data-v=mLogin] .sub{display:none}
 .menu[data-v=mLogin] .mclock{width:min(34vw,120px)}
 .lgT{margin:0;text-align:center}.lwhy{margin:0 0 4px;color:var(--soft);font-size:14px}
@@ -280,7 +280,13 @@ body.still .tutHi{animation:none;box-shadow:0 0 0 3px #ffe29a}
 .dock .hamrow>span{font-size:12px;flex:1 1 auto;text-align:right}
 .app.onup .dock .hamrow{display:none}.info .panel .repair[hidden]{display:none}
 .dock .upbtn{margin-bottom:6px}
-@media(max-height:720px){.upbtn{min-height:50px}.info .panel .repair svg{display:none}}
+/* Tienda a la derecha de Mejoras, dentro de la partida */
+.uprow{width:min(100%,520px);display:flex;gap:10px;align-items:stretch}.uprow .upbtn{flex:1 1 auto;width:auto;min-width:0}
+.shopbtn{flex:none;min-height:58px;margin-bottom:6px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 16px;border-radius:16px;border:2px solid var(--brass);background:rgba(0,0,0,.25);color:#ffe29a;font:700 17px Cinzel,serif;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.35);transition:transform .08s,box-shadow .08s}
+.shopbtn svg{width:24px;height:24px}.shopbtn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.35)}.shopbtn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.app.onup .shopbtn{box-shadow:none;margin-bottom:0}
+@media(max-width:380px){.shopbtn span{display:none}.shopbtn{padding:0 14px}}
+@media(max-height:720px){.upbtn,.shopbtn{min-height:50px}.info .panel .repair svg{display:none}}
 </style>
 </head>
 <body>
@@ -456,7 +462,7 @@ body.still .tutHi{animation:none;box-shadow:0 0 0 3px #ffe29a}
     <div class="tpanel"><div class="shop" id="shop"></div><div class="shop" id="gshop" hidden></div><div class="shop autos" id="ashop" hidden></div></div>
     <div class="foot"><span id="playTime">Tiempo de partida: 0 min</span><span id="saved" hidden></span></div>
   </section>
-  <nav class="dock"><button class="upbtn" id="toUp" aria-label="Mejoras"><svg class="i-up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-4M12 16V8M17 16V5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M14.5 6.5L17 4l2.5 2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="i-clock" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9v4l3 2M10 3h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="toUpL">Mejoras</span></button>
+  <nav class="dock"><div class="uprow"><button class="upbtn" id="toUp" aria-label="Mejoras"><svg class="i-up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-4M12 16V8M17 16V5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M14.5 6.5L17 4l2.5 2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="i-clock" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9v4l3 2M10 3h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="toUpL">Mejoras</span></button><button class="shopbtn" id="toShop" data-ia="m.shop" aria-label="Tienda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span data-i="m.shop">Tienda</span></button></div>
     <div class="hamrow"><button class="btn hammer" id="hammer" disabled><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="6" width="22" height="11" rx="2" fill="#c9ccd1" stroke="#6d717a" stroke-width="2" transform="rotate(-30 17 11)"/><rect x="17" y="14" width="6" height="24" rx="2" fill="#8a5a33" stroke="#5c3a1f" stroke-width="1.5" transform="rotate(-30 20 26)"/></svg><span data-i="hammer">Romper el reloj</span></button><span id="hammerL"></span></div></nav>
 </div>
 
@@ -499,7 +505,7 @@ body.still .tutHi{animation:none;box-shadow:0 0 0 3px #ffe29a}
    <button class="btn wide" id="mNew" data-i="m.new">Nueva partida</button>
    <button class="btn wide" id="mSet" data-i="m.set">Ajustes</button>
    <button class="btn wide" id="mAcct" hidden>Cerrar sesión</button>
-   <div class="mpair"><button class="btn" id="mShop" data-i="m.shop">Tienda</button><button class="btn" id="mLog"><span data-i="m.log">Logros</span> <small id="mLogN"></small></button></div>
+   <div class="mpair"><button class="btn" id="mLog"><span data-i="m.log">Logros</span> <small id="mLogN"></small></button></div>
   </div>
   <div class="mview" id="mConfirm" hidden>
    <p class="warn" data-i="m.warn">Empezar de nuevo borra tu partida actual, incluido el prestigio y las mejoras permanentes.</p>
@@ -609,7 +615,7 @@ es:{
  'tut.buy':'Compra la Cuerda automática: el reloj avanzará solo, sin tocarlo.',
  'tut.back':'Vuelve al reloj desde aquí. Sigue mejorando y generando tiempo.',
  'tut.pres':'La estrella es tu prestigio. La barra muestra cuánto tiempo falta por generar para conseguir el siguiente.',
- 'tut.ham':'¡Primer día completado! Ya puedes romper el reloj: pierdes el oro y las mejoras, pero el Relojero te venderá mejoras permanentes con tu prestigio.',
+ 'tut.ham':'¡Primer día completado! Cuando quieras puedes romper el reloj: pierdes el oro y las mejoras, pero el Relojero te venderá mejoras permanentes con tu prestigio. No es obligatorio: puedes seguir jugando y acumular más.',
  'tut.ok':'Entendido','tut.skip':'Saltar tutorial',
  'away.t':'Mientras no estabas','away.p':'Has estado fuera {d}. Tu Tiempo real ha seguido moviendo el reloj:','away.s':'+{d} de reloj','away.g':'+{g} de oro','away.pp':'+{n} de prestigio','away.ok':'¡Genial!',
  LINES:{
@@ -659,7 +665,7 @@ en:{
  'tut.buy':'Buy the Automatic winder: the clock will move on its own.',
  'tut.back':'Go back to the clock from here. Keep upgrading and generating time.',
  'tut.pres':'The star is your prestige. The bar shows how much time is left to generate for the next one.',
- 'tut.ham':'First day complete! You can now break the clock: you lose gold and upgrades, but the Watchmaker will sell you permanent upgrades for your prestige.',
+ 'tut.ham':'First day complete! Whenever you like you can break the clock: you lose gold and upgrades, but the Watchmaker will sell you permanent upgrades for your prestige. It is optional: you can keep playing and build up more.',
  'tut.ok':'Got it','tut.skip':'Skip tutorial',
  'away.t':'While you were away','away.p':'You were away for {d}. Your Real time kept the clock moving:','away.s':'+{d} of clock time','away.g':'+{g} gold','away.pp':'+{n} prestige','away.ok':'Great!',
  LINES:{
@@ -973,7 +979,7 @@ function click(x,y){
  w.classList.add('hit');setTimeout(()=>w.classList.remove('hit'),80);
  render()}
 
-$('watch').addEventListener('pointerdown',e=>{const r=e.currentTarget.getBoundingClientRect();click(e.clientX-r.left,e.clientY-r.top)});
+$('watch').addEventListener('pointerdown',e=>{const r=e.currentTarget.getBoundingClientRect();click(e.clientX-r.left,e.clientY-r.top);tutHamSeen()});
 $('watch').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();click()}});
 const buy=e=>{const b=e.target.closest('.up');if(!b||b.disabled)return;if(UPS.find(x=>x.id===b.dataset.id).perm&&!st.inShop)return;const u=UPS.find(x=>x.id===b.dataset.id),c=cost(u);
  if(bal(u)<c)return;if(u.perm){st.pp-=c;setTimeout(()=>say(UPS.some(x=>x.perm&&L(x)[x.id]<10&&cost(x)<=st.pp)?'buy':'broke'))}else if(u.cur)st.gold-=c;else{st.s-=c;unlock('gasto')}L(u)[u.id]++;if(u.id==='cuerda'||u.id==='cuerdaP')acc=0;renderShop();render();save()};
@@ -1059,10 +1065,12 @@ const TUT=[
  {id:'buy',done:()=>anyLv()||st.p>0,el:()=>onUp()?$('up-cuerda'):$('toUp'),k:()=>onUp()?'tut.buy':'tut.up'},
  {id:'back',done:()=>!onUp(),el:()=>$('toUp'),k:'tut.back'},
  {id:'pres',ok:1,when:()=>st.total>=600||st.p>0,el:()=>$('presBox'),k:'tut.pres'},
- {id:'ham',ok:1,done:()=>st.p>0,when:()=>st.total>=DAY,el:()=>onUp()?null:$('hammer'),k:'tut.ham'}];
+ {id:'ham',ok:1,done:()=>st.p>0||onUp(),when:()=>st.total>=DAY,el:()=>onUp()?null:$('hammer'),k:'tut.ham'}];
 function tutCur(){if(tut.off)return null;
  for(const s of TUT){if(tut.done[s.id])continue;if(s.done&&s.done()){tutFlag(s.id);continue}if(s.when&&!s.when())return null;return s}return null}
-let tutEl=null;
+let tutEl=null,hamAt=0;
+// el aviso del martillo es opcional: si sigues tocando el reloj tras leerlo unos segundos, desaparece y sigues jugando
+function tutHamSeen(){const s=tutCur();if(s&&s.id==='ham'&&!$('tut').hidden&&hamAt&&Date.now()-hamAt>4000){tutFlag('ham');tutTick()}}
 function tutTick(){const box=$('tut');if(!box)return;
  const blocked=$('menu').classList.contains('on')||$('awayWin').classList.contains('on')||$('prest').classList.contains('on')||$('permWin').classList.contains('on');
  const s=blocked?null:tutCur(),el=s?s.el():null,vis=!!(el&&el.offsetParent!==null&&el.getClientRects().length);
@@ -1071,7 +1079,7 @@ function tutTick(){const box=$('tut');if(!box)return;
  const big=el.getBoundingClientRect().height>innerHeight*.35;tutEl=el;el.classList.toggle('tutHi',!big&&!s.noHi);
  const k=typeof s.k==='function'?s.k():s.k;$('tutTx').textContent=tx(k,s.p?s.p():null);
  $('tutOk').hidden=!s.ok;$('tutOk').textContent=tx('tut.ok');$('tutSkip').textContent=tx('tut.skip');
- box.hidden=false;tutPlace(el,big)}
+ if(s.id==='ham'&&!hamAt)hamAt=Date.now();box.hidden=false;tutPlace(el,big)}
 // coloca la burbuja debajo o encima de lo que señala; sobre el reloj (que es grande) va dentro, en la parte baja
 function tutPlace(el,big){const box=$('tut'),a=$('tutA'),r=el.getBoundingClientRect(),W=innerWidth,H=innerHeight,bw=Math.min(320,W-24);
  box.style.width=bw+'px';const bh=box.offsetHeight,cx=r.left+r.width/2;let top,dir;
@@ -1243,7 +1251,8 @@ function shopClick(e){const li=e.target.closest('li');if(!li)return;const k=li.d
  prev[k]=id;if(act==='buy'){look.own[id]=1;look[k]=id;snd('coin')}else if(act==='equip'){look[k]=id;snd('tick')}
  try{localStorage.setItem(LOOK_KEY,JSON.stringify(look))}catch(e){}applyLook();renderShopLook()}
 $('shopM').onclick=shopClick;$('shopH').onclick=shopClick;
-$('mShop').onclick=()=>{snd('tick');prev={m:look.m,h:look.h};renderShopLook();view('mTienda')};$('mShopBack').onclick=()=>view('mMain');
+// tienda: se abre desde la partida (a la derecha de Mejoras) y «Volver» regresa al reloj
+$('toShop').onclick=()=>{snd('tick');openMenu();prev={m:look.m,h:look.h};renderShopLook();view('mTienda');fromGame=true};$('mShopBack').onclick=()=>{snd('tick');fromGame?closeMenu():view('mMain')};
 applyLook();lookReady=true;
 $('mLog').onclick=()=>{snd('tick');renderLogs();view('mLogros')};$('mLogBack').onclick=()=>view('mMain');$('mSetBack').onclick=()=>{snd('tick');fromGame?closeMenu():view('mMain')};
 $('toMenu').onclick=()=>{snd('tick');openMenu()};
