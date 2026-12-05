@@ -19,6 +19,8 @@
 --card:light-dark(#7a2733,#3a1219);--line:light-dark(#8f3a45,#521d26)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+/* CrazyGames pide que no se pueda seleccionar texto (lupa y menú contextual en móvil) */
+html.cg body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body{margin:0;background:radial-gradient(120% 80% at 50% 0%,var(--bg),var(--bg2));color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
 .band{padding:clamp(20px,4vw,48px) max(5vw,16px);max-width:1100px;margin:0 auto}
 h1{font:700 clamp(28px,5vw,44px)/1.05 Cinzel,serif;margin:0;text-align:center;color:var(--brass);letter-spacing:.02em;text-wrap:balance}
@@ -570,7 +572,23 @@ body.still .tutHi{animation:none;box-shadow:0 0 0 3px #ffe29a}
 </div></div>
 <div class="modal" id="prest" role="dialog" aria-modal="true" aria-labelledby="pt"><div class="mbox"><h3 id="pt" data-i="brk.t">¿Romper el reloj?</h3><p id="pd"></p><div class="mrow"><button class="btn big danger2" id="pgo" data-i="hammer">Romper el reloj</button><button class="btn" id="pno" data-i="cancel">Cancelar</button></div></div></div>
 <script>
-{
+(async()=>{
+// ---- CrazyGames: su paquete (npm run crazygames) carga el SDK en <head>. Fuera de CrazyGames no hay SDK y esto no hace nada ----
+const CG_KEYS=['relojero-v6','relojero-logros','relojero-tutorial','relojero-tienda-v2'];
+const CG=await (async()=>{const S=window.CrazyGames&&window.CrazyGames.SDK;if(!S)return null;
+ try{await Promise.race([S.init(),new Promise((_,ko)=>setTimeout(()=>ko(new Error('timeout')),8000))]);
+  if(S.environment==='disabled')return null;
+  try{S.game.loadingStart()}catch(e){}
+  // la partida vive en el módulo Data de CrazyGames (cuenta del jugador, o este dispositivo si es invitado): se copia a localStorage antes de arrancar
+  try{for(const k of CG_KEYS){const v=S.data.getItem(k);if(v!=null)localStorage.setItem(k,v)}}catch(e){console.warn('crazygames data',e)}
+  return S}catch(e){console.warn('crazygames',e);return null}})();
+if(CG)document.documentElement.classList.add('cg');
+// avisa a CrazyGames de cuándo se está jugando (menú cerrado) y cuándo no
+let cgOn=false;const cgPlay=on=>{if(!CG||cgOn===on)return;cgOn=on;try{on?CG.game.gameplayStart():CG.game.gameplayStop()}catch(e){}};
+// CrazyGames puede silenciar el juego, y manda sobre el Sonido de Ajustes
+const cgMute=()=>{try{return !!(CG&&CG.game.settings&&CG.game.settings.muteAudio)}catch(e){return false}};
+// copia la partida guardada en localStorage al módulo Data (él mismo agrupa los envíos)
+const cgPush=()=>{if(!CG)return;try{for(const k of CG_KEYS){const v=localStorage.getItem(k);if(v!=null&&CG.data.getItem(k)!==v)CG.data.setItem(k,v)}}catch(e){console.warn('crazygames data',e)}};
 const $=id=>document.getElementById(id);
 // ---- idiomas: todos los textos del juego. Para añadir un idioma, copia el bloque "en" y tradúcelo ----
 const I18N={
@@ -812,7 +830,9 @@ let lastClick=0,acc=0,last=performance.now(),paused=true;
 let cfg={sound:true,vol:.5,floats:true,motion:true,mode:'auto',lang:'es'};let lookReady=false;
 // modo día / noche: automático según la hora local (de 7:00 a 20:59 es de día), o fijado en Ajustes
 const isNight=()=>cfg.mode==='noche'||(cfg.mode!=='dia'&&(()=>{const H=new Date().getHours();return H<7||H>=21})());
-try{const c=JSON.parse(localStorage.getItem('relojero-ajustes')||'{}');cfg={...cfg,...c}}catch(e){}
+try{const c=JSON.parse(localStorage.getItem('relojero-ajustes')||'{}');cfg={...cfg,...c};
+ // primera vez: idioma del jugador (en CrazyGames, el de su sistema); español si es español, si no inglés
+ if(!c.lang){let loc='';try{loc=(CG&&CG.user.systemInfo&&CG.user.systemInfo.locale)||navigator.language||''}catch(e){}cfg.lang=!loc||/^es/i.test(loc)?'es':'en'}}catch(e){}
 LANG=I18N[cfg.lang]?cfg.lang:'es';
 // sonidos sintetizados (sin archivos)
 // ---- logros: se guardan aparte de la partida y no se borran con "Nueva partida" ----
@@ -852,7 +872,7 @@ function unlock(id){if(logros[id])return;logros[id]=Date.now();try{localStorage.
 function renderLogs(){const n=LOGROS.filter(l=>logros[l.id]).length;document.getElementById('logCount').textContent=tx('ach.count',{n,t:LOGROS.length});
  document.getElementById('logList').innerHTML=LOGROS.map(l=>{const d=logros[l.id];return `<li class="${d?'':'off'}">${MEDAL(!!d)}<div><b>${l.name}</b><span>${l.desc}${d?' · '+new Date(d).toLocaleDateString(LOC()):''}</span></div></li>`}).join('')}
 let actx=null;
-function snd(kind){if(!cfg.sound||cfg.vol<=0)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();
+function snd(kind){if(!cfg.sound||cfg.vol<=0||cgMute())return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();
  const S={tick:[[1800,.03,'square',.25]],soft:[[1400,.02,'square',.08]],fail:[[220,.12,'sawtooth',.25]],coin:[[1320,.08,'sine',.35],[1760,.14,'sine',.35]]}[kind];
  let t=actx.currentTime;for(const [f,d,type,g] of S){const o=actx.createOscillator(),a=actx.createGain();o.type=type;o.frequency.value=f;a.gain.setValueAtTime(g*cfg.vol,t);a.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(a).connect(actx.destination);o.start(t);o.stop(t+d+.02);t+=d*.8}}catch(e){}}
 
@@ -1092,7 +1112,7 @@ $('oTut').onclick=()=>{tut={done:{},off:false};tutSave();snd('tick');$('oTut').t
 addEventListener('resize',tutTick);setInterval(tutTick,500);
 
 
-function save(){if(noSave)return;if(!document.hidden)st.lastSeen=Date.now();try{localStorage.setItem('relojero-v6',JSON.stringify(st))}catch(e){$('saved').textContent=tx('noSave')}}
+function save(){if(noSave)return;if(!document.hidden)st.lastSeen=Date.now();try{localStorage.setItem('relojero-v6',JSON.stringify(st))}catch(e){$('saved').textContent=tx('noSave')}cgPush()}
 setInterval(save,5000);
 
 const CIRC=766.5;
@@ -1132,10 +1152,10 @@ const hasSave=()=>st.total>0||st.p>0||st.pp>0;
 let fromGame=false;
 function view(id){if(id==='mMain')fromGame=false;$('menu').dataset.v=id;for(const v of ['mLogin','mMain','mConfirm','mSettings','mLogros','mTienda'])$(v).hidden=v!==id;const f=$(id).querySelector('button:not(:disabled),input');if(f)f.focus()}
 function menuInfo(){$('mLogN').textContent=LOGROS.filter(l=>logros[l.id]).length+' / '+LOGROS.length;$('mContInfo').textContent=hasSave()?`${tier(st.p)[0]} · ${hms(st.s).txt} · ${tx('p.gold',{n:short(st.gold)})}`:tx('m.none')}
-function openMenu(){paused=true;save();menuInfo();const c=$('mCont');c.disabled=!hasSave();
+function openMenu(){paused=true;cgPlay(false);save();menuInfo();const c=$('mCont');c.disabled=!hasSave();
  c.classList.toggle('big',hasSave());$('mNew').classList.toggle('big',!hasSave());
  fromGame=false;$('menu').classList.add('on');view('mMain')}
-function closeMenu(){$('menu').classList.remove('on');paused=false;last=performance.now();renderShop();render();if(st.inShop)openPerm();else showAway();tutTick()}
+function closeMenu(){$('menu').classList.remove('on');paused=false;cgPlay(true);last=performance.now();renderShop();render();if(st.inShop)openPerm();else showAway();tutTick()}
 function newGame(){st=fresh();st.startedAt=Date.now();acc=0;lastClick=0;$('prest').classList.remove('on');save();closeMenu()}
 $('mCont').onclick=()=>{snd('tick');closeMenu()};
 $('mNew').onclick=()=>{snd('tick');hasSave()?view('mConfirm'):newGame()};
@@ -1280,8 +1300,10 @@ function showAway(){if(!away||$('menu').classList.contains('on')||st.inShop)retu
  $('awL').innerHTML=[tx('away.s',{d:dur(a.s)}),a.g>=1?tx('away.g',{g:short(a.g)}):'',a.pp?tx('away.pp',{n:a.pp}):''].filter(Boolean).map(x=>'<li>'+x+'</li>').join('');
  $('awayWin').classList.add('on');tutTick();setTimeout(()=>$('awOk').focus(),50)}
 $('awOk').onclick=()=>{$('awayWin').classList.remove('on');snd('tick');tutTick()};
-document.addEventListener('visibilitychange',()=>{if(noSave)return;if(document.hidden){st.lastSeen=Date.now();try{localStorage.setItem('relojero-v6',JSON.stringify(st))}catch(e){}}else{offline();renderShop();render();showAway()}});
-addEventListener('pagehide',()=>{if(noSave)return;st.lastSeen=Date.now();try{localStorage.setItem('relojero-v6',JSON.stringify(st))}catch(e){}});
+document.addEventListener('visibilitychange',()=>{if(noSave)return;if(document.hidden){st.lastSeen=Date.now();try{localStorage.setItem('relojero-v6',JSON.stringify(st))}catch(e){}cgPush()}else{offline();renderShop();render();showAway()}});
+addEventListener('pagehide',()=>{if(noSave)return;st.lastSeen=Date.now();try{localStorage.setItem('relojero-v6',JSON.stringify(st))}catch(e){}cgPush()});
+// si el jugador entra o sale de su cuenta de CrazyGames, el SDK cambia de partida guardada: se carga la suya
+if(CG)try{CG.user.addAuthListener(()=>{noSave=true;try{for(const k of CG_KEYS){const v=CG.data.getItem(k);if(v!=null)localStorage.setItem(k,v);else localStorage.removeItem(k)}}catch(e){}location.reload()})}catch(e){}
 // ---- cuenta y guardado en la nube (Supabase). Es opcional: sin sesión se juega como invitado y todo sigue en este dispositivo ----
 // Para activarlo, rellena NUBE con la URL y la clave pública (anon) de tu proyecto de Supabase. Vacío = no aparece nada.
 const NUBE={url:'https://fehgazfbtgcxchroolof.supabase.co',key:'sb_publishable_f4r7qSDzmuuAkFOKSCMWpA_NQcd0-my'};
@@ -1294,7 +1316,7 @@ const NATIVO=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNative
 const APP_VUELTA='com.oriongames.relojero://login';
 const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})();
 // CrazyGames no permite inicios de sesión propios (Google, correo): allí se juega como invitado y más adelante se usará su cuenta
-const onCrazy=(()=>{const a=[location.hostname,document.referrer];try{if(location.ancestorOrigins)a.push(...location.ancestorOrigins)}catch(e){}return a.some(x=>/crazygames\./i.test(x||''))})();
+const onCrazy=!!CG||(()=>{const a=[location.hostname,document.referrer];try{if(location.ancestorOrigins)a.push(...location.ancestorOrigins)}catch(e){}return a.some(x=>/crazygames\./i.test(x||''))})();
 const nubeOn=!!(NUBE.url&&NUBE.key)&&!onCrazy;
 // el botón de Google solo aparece si Google está activado en Supabase
 let googleOn=false;if(nubeOn)fetch(NUBE.url+'/auth/v1/settings',{headers:{apikey:NUBE.key}}).then(r=>r.json()).then(j=>{googleOn=!!(j&&j.external&&j.external.google);gVis()}).catch(()=>{});
@@ -1382,12 +1404,13 @@ $('aBack').onclick=()=>{snd('tick');acctStep(1);$('aMail').focus()};
 
 offline();
 relocalize();
+if(CG)try{CG.game.loadingStop()}catch(e){}
 openMenu();
 // primera pantalla: inicio de sesión (con opción de invitado) salvo que ya haya sesión guardada o se vuelva de Google
 if(nubeOn){let ses=false;try{ses=!!localStorage.getItem('relojero-sesion')}catch(e){}if(!ses&&!/[?&#](code|access_token)=/.test(location.href))openAcct(true)}
 nubeInit();
 requestAnimationFrame(loop);
-}
+})();
 </script>
 </body>
 </html>
