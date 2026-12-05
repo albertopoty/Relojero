@@ -845,7 +845,9 @@ const FIGS={
  topo:`<path d="M6 38c0-12 8-20 18-20s16 8 16 14l6 2-6 2c-2 4-8 6-14 6H8z" fill="#6b5a4e" stroke="#3a2c22" stroke-width="1.4"/><circle cx="44" cy="34" r="2.5" fill="#ff9cc8"/><path d="M14 38l-4 4M22 38l-2 5" stroke="#3a2c22" stroke-width="2" stroke-linecap="round"/><circle cx="34" cy="26" r="4.5" fill="none" stroke="#d9b45a" stroke-width="2"/><g transform="translate(34 26)"><circle r="1.4" fill="#2b1a12"/></g><path d="M30 14l2-6 3 5 3-4" fill="none" stroke="#d9b45a" stroke-width="1.6"/>`,
  gato:`<path d="M12 40c-2-10 2-18 10-20l-2-10 6 6h6l6-6-2 10c6 4 6 14 2 20z" fill="#1d1a22" stroke="#9b6bd6" stroke-width="1.4"/><circle cx="23" cy="24" r="2.4" fill="#7ee0a1"/><circle cx="33" cy="24" r="2.4" fill="#7ee0a1"/><path d="M28 28l-1.5 2h3z" fill="#ff9cc8"/><path d="M38 38c6 0 8-6 4-10" fill="none" stroke="#1d1a22" stroke-width="3" stroke-linecap="round"/>${K(28,35,3.5)}`};
 let toastT=0;
+let onLogro=null; // con sesión iniciada, la nube lo usa para subir el logro enseguida
 function unlock(id){if(logros[id])return;logros[id]=Date.now();try{localStorage.setItem('relojero-logros',JSON.stringify(logros))}catch(e){}
+ if(onLogro)onLogro();
  const l=LOGROS.find(x=>x.id===id);const tt=document.getElementById('toast');if(!tt||!l)return;
  tt.innerHTML=MEDAL(true)+'<div><small>'+tx('ach.new')+'</small><b></b></div>';tt.querySelector('b').textContent=l.name;
  tt.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>tt.classList.remove('on'),3200);snd('coin')}
@@ -1310,7 +1312,13 @@ const syncSave=()=>{try{localStorage.setItem(SYNC_KEY,JSON.stringify(sync))}catc
 function blob(){if(!noSave){st.lastSeen=st.lastSeen||Date.now();try{localStorage.setItem('relojero-v6',JSON.stringify(st))}catch(e){}}
  const o={};for(const k of NUBE_KEYS){const v=localStorage.getItem(k);if(v!=null)o[k]=v}o.at=Date.now();return o}
 // huella de la partida sin la hora de guardado, para saber si ha cambiado desde la última sincronización
-function huella(o){let t='';for(const k of NUBE_KEYS){let v=o[k]||'';if(k==='relojero-v6')v=v.replace(/"lastSeen":\d+,?/,'');t+=k+'='+v+'|'}let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h.toString(36)}
+// sinLog: sin los logros, que no se eligen entre nube y dispositivo sino que se juntan
+function huella(o,sinLog){let t='';for(const k of NUBE_KEYS){if(sinLog&&k==='relojero-logros')continue;let v=o[k]||'';if(k==='relojero-v6')v=v.replace(/"lastSeen":\d+,?/,'');t+=k+'='+v+'|'}let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h.toString(36)}
+// logros de la cuenta: se juntan los de la nube y los de este dispositivo (gana la fecha más antigua de cada uno)
+const leerLog=v=>{try{const o=JSON.parse(v||'{}');return o&&typeof o==='object'?o:{}}catch(e){return {}}};
+function juntarLogros(nube){let cambia=false;for(const id in nube){const t=+nube[id];if(t>0&&(!logros[id]||t<logros[id])){logros[id]=t;cambia=true}}
+ if(cambia){try{localStorage.setItem('relojero-logros',JSON.stringify(logros))}catch(e){}menuInfo();if(!$('mLogros').hidden)renderLogs();if(!$('mTienda').hidden)renderShopLook()}
+ return Object.keys(logros).some(id=>!nube[id]||+nube[id]!==logros[id])} // true si a la nube le falta alguno
 const blobHasGame=o=>{try{const g=JSON.parse(o['relojero-v6']||'{}');return (g.total||0)>0||(g.pp||0)>0||(g.p||0)>0}catch(e){return false}};
 function resumen(o){let g={};try{g=JSON.parse(o['relojero-v6']||'{}')}catch(e){}
  return tx('sync.sum',{pp:short(g.pp||0),s:dur(g.s||0),g:short(g.gold||0),t:hace(o.at)})}
@@ -1329,19 +1337,26 @@ async function nubeInit(){if(!nubeOn)return;renderAcct();
   Capacitor.addListener('App','appUrlOpen',d=>vuelta(d&&d.url));
   Capacitor.nativePromise('App','getLaunchUrl').then(d=>vuelta(d&&d.url)).catch(()=>{})}
  setInterval(()=>{if(user&&!document.hidden&&!paused)syncNow()},60000);
+ onLogro=()=>{if(!user)return;clearTimeout(syncT);syncT=setTimeout(()=>syncNow(),3000)};
  document.addEventListener('visibilitychange',()=>{if(!user||noSave)return;if(document.hidden)subir(blob(),true);else syncNow()})}
 async function leerNube(){const {data,error}=await sb.from('partidas').select('data,updated_at').eq('user_id',user.id).maybeSingle();if(error)throw error;return data}
-async function subir(o,silent){if(!user||noSave)return;const h=huella(o);if(silent&&h===sync.h&&sync.uid===user.id)return;
+async function subir(o,silent){if(!user||noSave)return;if(silent&&huella(o)===sync.hl&&sync.uid===user.id)return;
+ // antes de subir se juntan los logros que haya en la nube (de otro dispositivo), para no borrarlos nunca
+ const r=await leerNube();if(r&&juntarLogros(leerLog(r.data?.['relojero-logros']))!==null){const v=localStorage.getItem('relojero-logros');if(v!=null)o['relojero-logros']=v}
+ const hl=huella(o),h=huella(o,true);
  const {data,error}=await sb.from('partidas').upsert({user_id:user.id,data:o,updated_at:new Date().toISOString()}).select('updated_at').single();if(error)throw error;
- sync={uid:user.id,rev:data.updated_at,h,at:o.at};syncSave();renderAcct()}
-function bajar(row){noSave=true;const o=row.data||{};for(const k of NUBE_KEYS){if(o[k]!=null)localStorage.setItem(k,o[k]);else localStorage.removeItem(k)}
- sync={uid:user.id,rev:row.updated_at,h:huella(o),at:o.at};syncSave();location.reload()}
+ sync={v:2,uid:user.id,rev:data.updated_at,h,hl,at:o.at};syncSave();renderAcct()}
+function bajar(row){noSave=true;const o=row.data||{};for(const k of NUBE_KEYS){if(k==='relojero-logros')continue;if(o[k]!=null)localStorage.setItem(k,o[k]);else localStorage.removeItem(k)}
+ juntarLogros(leerLog(o['relojero-logros']));
+ sync={v:2,uid:user.id,rev:row.updated_at,h:huella(o,true),hl:huella(o),at:o.at};syncSave();location.reload()}
 // compara la partida de la nube con la de este dispositivo: sube, baja o pregunta cuál conservar
 async function syncNow(recien){if(!sb||!user||syncing||noSave)return;syncing=true;renderAcct();
- try{const row=await leerNube(),loc=blob(),lh=huella(loc),mine=sync.uid===user.id;
+ try{const row=await leerNube(),loc0=blob(),mine=sync.uid===user.id;
+  // los logros nunca entran en el conflicto: primero se juntan los de la nube con los de aquí
+  const faltan=row?juntarLogros(leerLog(row.data?.['relojero-logros'])):false,loc=blob(),lh=huella(loc,true);
   if(!row){await subir(loc)}
-  else{const cloudNew=!mine||row.updated_at!==sync.rev,localNew=!mine?blobHasGame(loc)&&lh!==huella(row.data||{}):lh!==sync.h;
-   if(!cloudNew){if(localNew)await subir(loc)}
+  else{const cloudNew=!mine||row.updated_at!==sync.rev,localNew=!mine?blobHasGame(loc)&&lh!==huella(row.data||{},true):sync.v?lh!==sync.h:huella(loc0)!==sync.h;
+   if(!cloudNew){if(localNew||faltan)await subir(loc)}
    else if(!localNew||!blobHasGame(loc)){bajar(row);return}
    else if(!blobHasGame(row.data||{})){await subir(loc)}
    else{pend={row,loc};$('syC').textContent=resumen(row.data||{});$('syH').textContent=resumen(loc);paused=true;$('syncWin').classList.add('on');setTimeout(()=>$('syUseC').focus(),50)}}
@@ -1357,7 +1372,10 @@ function renderAcct(){const box=$('acct'),ma=$('mAcct');box.hidden=ma.hidden=!nu
  B.innerHTML='';const mk=(k,fn,cls)=>{const b=document.createElement('button');b.className='btn'+(cls?' '+cls:'');b.textContent=tx(k);b.onclick=fn;B.appendChild(b);return b};
  mk('acc.now',()=>{snd('tick');syncNow()});mk('acc.out',salir);
  const d=mk(delArm?'acc.delSure':'acc.del',borrar,delArm?'danger2':'');if(delArm)d.style.width='100%'}
-async function salir(){snd('tick');try{await sb.auth.signOut()}catch(e){}user=null;sync={};syncSave();renderAcct();lookAuth();floatMsg(tx('acc.outOk'));if($('menu').classList.contains('on'))openAcct(true)}
+// al cerrar sesión los logros se quedan en la cuenta: se suben antes y este dispositivo vuelve a los de invitado (ninguno)
+async function salir(){snd('tick');let subido=!user;if(user&&!noSave&&!pend)try{await subir(blob(),true);subido=true}catch(e){console.warn('nube',e)}
+ try{await sb.auth.signOut()}catch(e){}user=null;sync={};syncSave();
+ if(subido){logros={};try{localStorage.removeItem('relojero-logros')}catch(e){}}menuInfo();renderAcct();lookAuth();floatMsg(tx('acc.outOk'));if($('menu').classList.contains('on'))openAcct(true)}
 // menú: con sesión cierra la sesión y vuelve a la pantalla de inicio de sesión; como invitado lleva a ella
 $('mAcct').onclick=()=>{user?salir():openAcct()};
 async function borrar(){if(!delArm){delArm=true;renderAcct();setTimeout(()=>{delArm=false;renderAcct()},6000);return}
