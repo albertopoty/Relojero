@@ -596,11 +596,11 @@ es:{
  'fx.metroLv':'Metrónomo nv {v}','fx.frag':'+{a} % de tiempo ahora ({b} % por prestigio)','fx.pays':'paga ×{v}','fx.locked':'bloqueado',
  'ach.new':'¡Logro desbloqueado!','auto.new':'¡Nuevo autómata!','ach.count':'{n} de {t} logros desbloqueados','DAY':'DÍA {n}','subDay':'DÍA',
  'w.very':'¡Ahora está muy roto!','w.broke':'¡Lo has forzado! Está roto','f.chest':'+{g} oro del cofre','f.pp':'+{g} de prestigio','f.gold':'+{g} oro','f.lucky':' ¡suerte!',
- 'f.fail':'−1 s ¡falla!','f.fixed':'¡Arreglado!','f.onlyBroken':'Ahora solo está roto',
+ 'f.fail':'−{v} s ¡falla!','f.fixed':'¡Arreglado!','f.onlyBroken':'Ahora solo está roto',
  'needs':'Necesita {x}','auto.note':'{n} de 12 desbloqueados. Cambiar de autómata cuesta <b>{g} oro</b> y <b>{s}</b> de reloj; cada cambio sube el precio y vuelve al inicial con cada reloj nuevo. Quitarlo es gratis.',
  'auto.lock':'Completa «{x}» en la rueda','auto.off':'Quitar','auto.on':'Activar','locked':'Bloqueado',
  'lv':'nv {l}','now':'Ahora {x}','bought':'Comprada','maxlv':'Nivel máximo','costs':'Cuesta {x}','p.pp':'{n} de prestigio','p.gold':'{n} oro',
- 'rep.t':'Tu reloj está {x}','rep.p':'El {f} % de las veces retrocede 1 s en vez de avanzar. Repararlo cuesta {m} minutos de oro y lo deja {r}.','rep.only':'solo roto ({f} % de fallo)','rep.fixed':'arreglado','fixBtn':'Reparar · {c} oro',
+ 'rep.t':'Tu reloj está {x}','rep.p':'El {f} % de las veces retrocede lo mismo que iba a avanzar. Repararlo cuesta {m} minutos de oro y lo deja {r}.','rep.only':'solo roto ({f} % de fallo)','rep.fixed':'arreglado','fixBtn':'Reparar · {c} oro',
  'fail':'{f} % de fallo','wear':'desgaste {a}/{b}','stopped':'Parado','buyCuerda':'compra la Cuerda automática','realps':'+{v} s/s real',
  'pres.title':'Prestigio nº {n}: pide generar {d}','pres.run':' · llevas +{n} en este reloj',
  'corr.off':'Desactivar','corr.on':'Activar · {c} oro','corr.active':'Activo: cada clic retrocede el reloj · {s} s para la siguiente paga ×{x}',
@@ -646,11 +646,11 @@ en:{
  'fx.metroLv':'Metronome lv {v}','fx.frag':'+{a}% time now ({b}% per prestige)','fx.pays':'pays ×{v}','fx.locked':'locked',
  'ach.new':'Achievement unlocked!','auto.new':'New automaton!','ach.count':'{n} of {t} achievements unlocked','DAY':'DAY {n}','subDay':'DAY',
  'w.very':"Now it's wrecked!",'w.broke':"You forced it! It's broken",'f.chest':'+{g} gold from the chest','f.pp':'+{g} prestige','f.gold':'+{g} gold','f.lucky':' lucky!',
- 'f.fail':'−1 s miss!','f.fixed':'Fixed!','f.onlyBroken':"Now it's only broken",
+ 'f.fail':'−{v} s miss!','f.fixed':'Fixed!','f.onlyBroken':"Now it's only broken",
  'needs':'Requires {x}','auto.note':'{n} of 12 unlocked. Switching automaton costs <b>{g} gold</b> and <b>{s}</b> of clock time; each switch raises the price, which resets with every new clock. Removing it is free.',
  'auto.lock':'Complete “{x}” on the wheel','auto.off':'Remove','auto.on':'Activate','locked':'Locked',
  'lv':'lv {l}','now':'Now {x}','bought':'Purchased','maxlv':'Max level','costs':'Costs {x}','p.pp':'{n} prestige','p.gold':'{n} gold',
- 'rep.t':'Your clock is {x}','rep.p':'{f}% of the time it goes back 1 s instead of forward. Repairing it costs {m} minutes of gold and leaves it {r}.','rep.only':'only broken ({f}% failure)','rep.fixed':'fixed','fixBtn':'Repair · {c} gold',
+ 'rep.t':'Your clock is {x}','rep.p':'{f}% of the time it goes back as much as it would have gone forward. Repairing it costs {m} minutes of gold and leaves it {r}.','rep.only':'only broken ({f}% failure)','rep.fixed':'fixed','fixBtn':'Repair · {c} gold',
  'fail':'{f}% failure','wear':'wear {a}/{b}','stopped':'Stopped','buyCuerda':'buy the Automatic winder','realps':'+{v} s/real s',
  'pres.title':'Prestige #{n}: requires generating {d}','pres.run':' · +{n} on this clock so far',
  'corr.off':'Deactivate','corr.on':'Activate · {c} gold','corr.active':'Active: each click winds the clock back · {s} s until the next ×{x} payout',
@@ -899,10 +899,11 @@ function hands(){const t=st.s;const sec=t%60,min=t/60%60,hr=t/3600%12;
  const W=$('wsvg');W.querySelector('.lxS').setAttribute('transform',`rotate(${Math.floor(sec)*6})`);W.querySelector('.lx24').setAttribute('transform',`rotate(${t/3600%24*15})`)}
 
 function floatAt(el,txt,bad,x,y){if(!cfg.floats)return;const f=document.createElement('div');f.className='float'+(bad?' bad':'');f.textContent=txt;const r=el.getBoundingClientRect();f.style.left=((x??r.width/2)-24)+'px';f.style.top=((y??r.height*.3)-20)+'px';el.appendChild(f);setTimeout(()=>f.remove(),950)}
-// devuelve false si el reloj roto ha fallado y ha restado 1 s
+// devuelve false si el reloj roto ha fallado: entonces resta lo mismo que habría sumado
+// (un clic resta el valor actual del clic con todas sus mejoras; el avance automático, el suyo)
 // cada clic desgasta el reloj; al pasar 1.000 se rompe y al pasar 1.500 queda muy roto
 function wearClick(){if(st.dmg>=2)return;st.wear++;if(st.wear>=WEAR[st.dmg+1]){st.dmg++;st.fixed=false;const w=$('watch');floatAt(w,st.dmg>1?tx('w.very'):tx('w.broke'),true);snd('fail');renderShop()}}
-function advance(v){if(broken()&&!AU('castor')&&Math.random()<DMG[st.dmg].fail){st.s=Math.max(0,st.s-1);return false}add(v);return true}
+function advance(v,loss=v){if(broken()&&!AU('castor')&&Math.random()<DMG[st.dmg].fail){st.s=Math.max(0,st.s-loss);return false}add(v);return true}
 // el oro sale de cada minuto generado (clics + avance automático), aunque luego gastes ese tiempo
 function add(v){const real=v;st.s+=real;st.total+=real;st.mAcc+=real;if(st.s>st.maxS)st.maxS=st.s;
  // Cofre del tesoro: cada hora generada da un % del oro que tengas (+2 % por nivel)
@@ -974,8 +975,8 @@ function click(x,y){
   const v=Math.min(clickVal(),st.s);st.s-=v;st.cAcc+=v;st.clicks++;unlock('clic');wearClick();
   const gs=goldSec(),n=Math.floor(st.cAcc/gs);if(n>0){st.cAcc-=n*gs;award(n,TV('corrupto',st.perm.corrupto,1)*(AU('gato')?2:1))}
   const w=$('watch');snd('fail');floatAt(w,v?'−'+short(v)+' s':'0 s',true,x,y);w.classList.add('hit');setTimeout(()=>w.classList.remove('hit'),80);render();return}
- const v=clickVal()*(AU('carpintero')&&(st.clicks+1)%10===0?10:1),ok=advance(v);st.clicks++;unlock('clic');wearClick();
- const w=$('watch');snd(ok?'tick':'fail');floatAt(w,ok?'+'+short(v)+' s':tx('f.fail'),!ok,x,y);
+ const cv=clickVal(),v=cv*(AU('carpintero')&&(st.clicks+1)%10===0?10:1),ok=advance(v,cv);st.clicks++;unlock('clic');wearClick();
+ const w=$('watch');snd(ok?'tick':'fail');floatAt(w,ok?'+'+short(v)+' s':tx('f.fail',{v:short(cv)}),!ok,x,y);
  w.classList.add('hit');setTimeout(()=>w.classList.remove('hit'),80);
  render()}
 
@@ -1100,7 +1101,7 @@ function loop(now){
  const dt=Math.min(1,(now-last)/1000);last=now;if(paused){requestAnimationFrame(loop);return}acc+=dt;
  // Tiempo real: cada segundo real suma (nivel) segundos al reloj
  if(st.lv.treal){st.rAcc=(st.rAcc||0)+dt;if(st.rAcc>=1){const n=Math.floor(st.rAcc);st.rAcc-=n;add(n*TV('treal',st.lv.treal,0));render()}}
- let ticked=false;if(!auto())acc=0;else while(acc>=interval()){acc-=interval();if(!advance(passVal())){snd('fail');floatAt($('watch'),tx('f.fail'),true)}else snd('soft');ticked=true}
+ let ticked=false;if(!auto())acc=0;else while(acc>=interval()){acc-=interval();const pv=passVal();if(!advance(pv)){snd('fail');floatAt($('watch'),tx('f.fail',{v:short(pv)}),true)}else snd('soft');ticked=true}
  $('ring').setAttribute('stroke-dashoffset',CIRC*(1-acc/interval()));$('ringSq').setAttribute('stroke-dashoffset',CIRC*(1-acc/interval()));
  if(ticked)render();
  requestAnimationFrame(loop)}
