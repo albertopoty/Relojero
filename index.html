@@ -149,8 +149,6 @@ h1{font:700 clamp(28px,5vw,44px)/1.05 Cinzel,serif;margin:0;text-align:center;co
 .aform input.code{letter-spacing:.4em;text-align:center;font-size:22px}.anote{font-size:13px!important;color:var(--soft)}.aerr{color:#ff9a8f!important;font-size:14px!important;min-height:1em}
 .gbtn{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#1f1f1f;border-color:#dadce0;font-weight:700;width:100%}.gbtn svg{width:20px;height:20px}
 .sor{display:flex;align-items:center;gap:10px;color:var(--soft);font-size:13px}.sor:before,.sor:after{content:"";flex:1;border-top:1px solid var(--line)}
-#syncWin{z-index:25}
-.syncL{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:10px;text-align:left}.syncL li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}.syncL b{display:block;color:var(--ink)}.syncL span{font-size:13px;color:var(--soft)}
 .shopkeep{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:end;margin-bottom:18px}.relojero{width:150px;height:auto}
 .shopkeep h3{text-align:left!important}
 .bubble{position:relative;background:var(--dial,#f8f2e4);color:#2b1a12;border-radius:16px;padding:14px 16px;font-size:16px;line-height:1.45;margin:6px 0 10px}
@@ -538,11 +536,6 @@ body.still .tutHi{animation:none;box-shadow:0 0 0 3px #ffe29a}
  </div>
 </div>
 <div class="modal" id="awayWin" role="dialog" aria-modal="true" aria-labelledby="awT"><div class="mbox"><h3 id="awT" data-i="away.t">Mientras no estabas</h3><p id="awP"></p><ul class="awL" id="awL"></ul><div class="mrow"><button class="btn big" id="awOk" data-i="away.ok">¡Genial!</button></div></div></div>
-<div class="modal" id="syncWin" role="dialog" aria-modal="true" aria-labelledby="syT"><div class="mbox"><h3 id="syT" data-i="sync.t">¿Qué partida conservamos?</h3>
- <p data-i="sync.p">Tu cuenta ya tiene una partida guardada y en este dispositivo hay otra distinta. La que no elijas se perderá.</p>
- <ul class="syncL"><li><b data-i="sync.cloud">En la nube</b><span id="syC"></span></li><li><b data-i="sync.here">En este dispositivo</b><span id="syH"></span></li></ul>
- <div class="mrow"><button class="btn big" id="syUseC" data-i="sync.useC">Usar la de la nube</button><button class="btn" id="syUseH" data-i="sync.useH">Usar la de este dispositivo</button></div>
-</div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="tut" id="tut" role="status" aria-live="polite" hidden><p id="tutTx"></p><div class="tutB"><button class="tutSkip" id="tutSkip"></button><button class="btn" id="tutOk" hidden></button></div><i class="tutA" id="tutA"></i></div>
 <div class="modal" id="permWin" role="dialog" aria-modal="true" aria-labelledby="permT"><div class="mbox wide">
@@ -1301,7 +1294,7 @@ const nubeOn=!!(NUBE.url&&NUBE.key)&&!onCrazy;
 // el botón de Google solo aparece si Google está activado en Supabase
 let googleOn=false;if(nubeOn)fetch(NUBE.url+'/auth/v1/settings',{headers:{apikey:NUBE.key}}).then(r=>r.json()).then(j=>{googleOn=!!(j&&j.external&&j.external.google);gVis()}).catch(()=>{});
 function gVis(){$('aGoogle').hidden=$('aOr').hidden=inFrame||!googleOn}
-let sb=null,user=null,syncing=false,syncT=0,delArm=false,pend=null,mailTo='';
+let sb=null,user=null,syncing=false,syncT=0,delArm=false,mailTo='';
 let sync={};try{sync=JSON.parse(localStorage.getItem(SYNC_KEY)||'{}')}catch(e){}
 // sin cuentas (p. ej. en CrazyGames) los colores son libres; con cuentas, hace falta sesión. Mientras Supabase carga, se fía de la sesión guardada
 let authReady=false;const hadSes=(()=>{try{return !!localStorage.getItem('relojero-sesion')}catch(e){return false}})();
@@ -1320,8 +1313,6 @@ function juntarLogros(nube){let cambia=false;for(const id in nube){const t=+nube
  if(cambia){try{localStorage.setItem('relojero-logros',JSON.stringify(logros))}catch(e){}menuInfo();if(!$('mLogros').hidden)renderLogs();if(!$('mTienda').hidden)renderShopLook()}
  return Object.keys(logros).some(id=>!nube[id]||+nube[id]!==logros[id])} // true si a la nube le falta alguno
 const blobHasGame=o=>{try{const g=JSON.parse(o['relojero-v6']||'{}');return (g.total||0)>0||(g.pp||0)>0||(g.p||0)>0}catch(e){return false}};
-function resumen(o){let g={};try{g=JSON.parse(o['relojero-v6']||'{}')}catch(e){}
- return tx('sync.sum',{pp:short(g.pp||0),s:dur(g.s||0),g:short(g.gold||0),t:hace(o.at)})}
 const hace=t=>{if(!t)return '';const d=(Date.now()-t)/1000;return d<60?tx('acc.justNow'):tx('acc.ago',{d:dur(d)})};
 function nubeLib(){return new Promise((ok,ko)=>{if(window.supabase)return ok();const sc=document.createElement('script');sc.src=NUBE_LIB;sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc)})}
 async function nubeInit(){if(!nubeOn)return;renderAcct();
@@ -1349,22 +1340,27 @@ async function subir(o,silent){if(!user||noSave)return;if(silent&&huella(o)===sy
 function bajar(row){noSave=true;const o=row.data||{};for(const k of NUBE_KEYS){if(k==='relojero-logros')continue;if(o[k]!=null)localStorage.setItem(k,o[k]);else localStorage.removeItem(k)}
  juntarLogros(leerLog(o['relojero-logros']));
  sync={v:2,uid:user.id,rev:row.updated_at,h:huella(o,true),hl:huella(o),at:o.at};syncSave();location.reload()}
-// compara la partida de la nube con la de este dispositivo: sube, baja o pregunta cuál conservar
+// con sesión iniciada la partida vive en la nube: este dispositivo solo guarda una copia de trabajo y nunca se pregunta cuál conservar.
+// - Primera vez en este dispositivo con la cuenta: si la nube ya tiene partida, se usa la de la nube (la de invitado se aparta y vuelve al cerrar sesión);
+//   si la nube está vacía, la partida de invitado pasa a la cuenta.
+// - Después: si la nube ha cambiado desde la última vez (otro dispositivo), manda la nube; si no, se sube lo de aquí.
+// Los logros no se eligen: se juntan siempre (ver juntarLogros).
 async function syncNow(recien){if(!sb||!user||syncing||noSave)return;syncing=true;renderAcct();
- try{const row=await leerNube(),loc0=blob(),mine=sync.uid===user.id;
-  // los logros nunca entran en el conflicto: primero se juntan los de la nube con los de aquí
+ try{const row=await leerNube(),loc0=blob(),mine=sync.uid===user.id,cloudGame=!!row&&blobHasGame(row.data||{});
+  if(!mine&&cloudGame){if(!sync.uid)apartarInvitado(loc0);bajar(row);return}
+  if(mine&&row&&row.updated_at!==sync.rev){bajar(row);return}
   const faltan=row?juntarLogros(leerLog(row.data?.['relojero-logros'])):false,loc=blob(),lh=huella(loc,true);
-  if(!row){await subir(loc)}
-  else{const cloudNew=!mine||row.updated_at!==sync.rev,localNew=!mine?blobHasGame(loc)&&lh!==huella(row.data||{},true):sync.v?lh!==sync.h:huella(loc0)!==sync.h;
-   if(!cloudNew){if(localNew||faltan)await subir(loc)}
-   else if(!localNew||!blobHasGame(loc)){bajar(row);return}
-   else if(!blobHasGame(row.data||{})){await subir(loc)}
-   else{pend={row,loc};$('syC').textContent=resumen(row.data||{});$('syH').textContent=resumen(loc);paused=true;$('syncWin').classList.add('on');setTimeout(()=>$('syUseC').focus(),50)}}
-  if(recien&&!pend)floatMsg(tx('acc.welcome'))}
+  if(!mine||!row||faltan||(sync.v?lh!==sync.h:huella(loc0)!==sync.h))await subir(loc);
+  if(recien)floatMsg(tx('acc.welcome'))}
  catch(e){console.warn('nube',e)}
  finally{syncing=false;renderAcct()}}
-$('syUseC').onclick=()=>{if(!pend)return;snd('tick');$('syncWin').classList.remove('on');bajar(pend.row)};
-$('syUseH').onclick=async()=>{if(!pend)return;snd('tick');pend=null;$('syncWin').classList.remove('on');paused=$('menu').classList.contains('on');try{await subir(blob())}catch(e){console.warn('nube',e)}};
+// la partida de invitado se guarda aparte mientras hay sesión, para recuperarla al cerrarla (los logros no: se quedan en la cuenta)
+const INV_KEY='relojero-invitado';
+function apartarInvitado(o){if(!blobHasGame(o))return;const g={};for(const k of NUBE_KEYS)if(k!=='relojero-logros'&&o[k]!=null)g[k]=o[k];try{localStorage.setItem(INV_KEY,JSON.stringify(g))}catch(e){}}
+// quita de este dispositivo la copia de la cuenta y deja la partida de invitado apartada (o ninguna). Recarga el juego
+function dejarCuenta(msg){noSave=true;let g={};try{g=JSON.parse(localStorage.getItem(INV_KEY)||'{}')}catch(e){}
+ try{for(const k of NUBE_KEYS){if(g[k]!=null)localStorage.setItem(k,g[k]);else localStorage.removeItem(k)}localStorage.removeItem(INV_KEY);if(msg)sessionStorage.setItem('relojero-aviso',msg)}catch(e){}
+ location.reload()}
 function floatMsg(m){const tt=$('toast');tt.innerHTML='<div><b></b></div>';tt.querySelector('b').textContent=m;tt.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>tt.classList.remove('on'),3500)}
 function renderAcct(){const box=$('acct'),ma=$('mAcct');box.hidden=ma.hidden=!nubeOn;if(!nubeOn)return;ma.textContent=tx(user?'m.out':'m.in');const B=$('acctB');
  if(!user){$('acctL').textContent=tx('acc.guestL');B.innerHTML='';const b=document.createElement('button');b.className='btn big';b.textContent=tx('acc.login');b.onclick=openAcct;B.appendChild(b);return}
@@ -1373,13 +1369,14 @@ function renderAcct(){const box=$('acct'),ma=$('mAcct');box.hidden=ma.hidden=!nu
  mk('acc.now',()=>{snd('tick');syncNow()});mk('acc.out',salir);
  const d=mk(delArm?'acc.delSure':'acc.del',borrar,delArm?'danger2':'');if(delArm)d.style.width='100%'}
 // al cerrar sesión los logros se quedan en la cuenta: se suben antes y este dispositivo vuelve a los de invitado (ninguno)
-async function salir(){snd('tick');let subido=!user;if(user&&!noSave&&!pend)try{await subir(blob(),true);subido=true}catch(e){console.warn('nube',e)}
- try{await sb.auth.signOut()}catch(e){}user=null;sync={};syncSave();
- if(subido){logros={};try{localStorage.removeItem('relojero-logros')}catch(e){}}menuInfo();renderAcct();lookAuth();floatMsg(tx('acc.outOk'));if($('menu').classList.contains('on'))openAcct(true)}
+// al cerrar sesión se sube todo a la nube y este dispositivo deja de tener la partida y los logros de la cuenta: vuelve la de invitado
+// si no se puede subir (sin conexión), no se cierra la sesión, para no perder lo jugado
+async function salir(){snd('tick');if(user&&!noSave)try{await subir(blob())}catch(e){console.warn('nube',e);floatMsg(tx('acc.err'));return}
+ try{await sb.auth.signOut()}catch(e){}user=null;sync={};syncSave();dejarCuenta('acc.outOk')}
 // menú: con sesión cierra la sesión y vuelve a la pantalla de inicio de sesión; como invitado lleva a ella
 $('mAcct').onclick=()=>{user?salir():openAcct()};
 async function borrar(){if(!delArm){delArm=true;renderAcct();setTimeout(()=>{delArm=false;renderAcct()},6000);return}
- delArm=false;try{const {error}=await sb.rpc('borrar_cuenta');if(error)throw error;await sb.auth.signOut();user=null;sync={};syncSave();noSave=true;for(const k of NUBE_KEYS)localStorage.removeItem(k);location.reload()}catch(e){console.warn('nube',e);floatMsg(tx('acc.err'))}}
+ delArm=false;try{const {error}=await sb.rpc('borrar_cuenta');if(error)throw error;await sb.auth.signOut();user=null;sync={};syncSave();dejarCuenta()}catch(e){console.warn('nube',e);floatMsg(tx('acc.err'))}}
 // ventana de inicio de sesión: Google (fuera de marcos, porque Google no deja iniciar sesión dentro de un iframe) o correo + código
 function acctStep(n){$('aStep1').hidden=n!==1;$('aStep2').hidden=n!==2;$('aErr').textContent=''}
 // la pantalla de inicio de sesión es una vista del menú; «Jugar como invitado» lleva al menú de inicio
@@ -1404,6 +1401,8 @@ openMenu();
 // primera pantalla: inicio de sesión (con opción de invitado) salvo que ya haya sesión guardada o se vuelva de Google
 if(nubeOn){let ses=false;try{ses=!!localStorage.getItem('relojero-sesion')}catch(e){}if(!ses&&!/[?&#](code|access_token)=/.test(location.href))openAcct(true)}
 nubeInit();
+// aviso que deja el cierre de sesión antes de recargar
+try{const m=sessionStorage.getItem('relojero-aviso');if(m){sessionStorage.removeItem('relojero-aviso');setTimeout(()=>floatMsg(tx(m)),300)}}catch(e){}
 requestAnimationFrame(loop);
 }
 </script>
