@@ -81,7 +81,7 @@ h1{font:700 clamp(28px,5vw,44px)/1.05 Cinzel,serif;margin:0;text-align:center;co
 .warn{color:var(--soft);margin:0}
 .opt{display:flex;justify-content:space-between;align-items:center;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-height:48px;text-align:left}
 .opt select{font:inherit;font-size:15px;background:var(--bg);color:var(--ink);border:1px solid var(--brass2);border-radius:10px;padding:8px 10px;min-height:40px;max-width:60%}
-.opt input[type=checkbox]{width:22px;height:22px;accent-color:var(--brass)}.opt input[type=range]{width:50%;accent-color:var(--brass)}
+.opt input[type=checkbox]{width:22px;height:22px;accent-color:var(--brass)}.opt input[type=range]{width:50%;accent-color:var(--brass)}.opt .ctl{display:flex;align-items:center;gap:14px;width:62%}.opt .ctl input[type=range]{flex:1;width:auto;min-width:0}.opt .ctl input:disabled{opacity:.4}
 .still .watch svg,.still .up,.still .menu{transition:none;animation:none}.still .float{animation-duration:.01s}
 .float.bad{color:#ff9a8f}
 #crack{transition:opacity .4s}
@@ -525,8 +525,8 @@ body.still .tutHi{animation:none;box-shadow:0 0 0 3px #ffe29a}
    <button class="btn wide" id="mLogBack" data-i="back">Volver</button>
   </div>
   <div class="mview" id="mSettings" hidden>
-   <label class="opt"><span data-i="set.sound">Sonido</span><input type="checkbox" id="oSound"></label>
-   <label class="opt"><span data-i="set.vol">Volumen</span><input type="range" id="oVol" min="0" max="1" step="0.05"></label>
+   <div class="opt"><span data-i="set.music">Música</span><span class="ctl"><input type="range" id="oMVol" min="0" max="1" step="0.05" data-ia="set.mvol" aria-label="Volumen de la música"><input type="checkbox" id="oMusic" data-ia="set.music" aria-label="Música"></span></div>
+   <div class="opt"><span data-i="set.sound">Efectos</span><span class="ctl"><input type="range" id="oVol" min="0" max="1" step="0.05" data-ia="set.vol" aria-label="Volumen de los efectos"><input type="checkbox" id="oSound" data-ia="set.sound" aria-label="Efectos"></span></div>
    <label class="opt"><span data-i="set.floats">Números flotantes</span><input type="checkbox" id="oFloats"></label>
    <label class="opt"><span data-i="set.motion">Animaciones</span><input type="checkbox" id="oMotion"></label>
    <label class="opt"><span data-i="set.mode">Modo</span><select id="oMode"><option value="auto" data-i="set.auto">Automático (según la hora)</option><option value="dia" data-i="set.day">Día</option><option value="noche" data-i="set.night">Noche</option></select></label>
@@ -596,7 +596,7 @@ es:{
  'shop.free':'Los diseños son gratis; algunos se desbloquean con logros.','shop.clocks':'Relojes','shop.hands':'Agujas','shop.handsNote':'(en el inteligente cambian los colores de la pantalla)',
  'shop.req':'Se desbloquea con el logro «{n}»: {d}','shop.colLock':'Inicia sesión para desbloquear todos los colores','eq':'Equipado','equip':'Equipar','get':'Conseguir · Gratis',
  'acc.t':'Cuenta','acc.in':'Iniciar sesión','acc.why':'Guarda tu partida en la nube y sigue jugando en cualquier dispositivo. Es opcional: puedes jugar como invitado.','acc.google':'Continuar con Google','acc.or':'o con tu correo','acc.send':'Enviarme un código','acc.verify':'Entrar','acc.other':'Usar otro correo','acc.guest':'Seguir como invitado','acc.privacy':'Solo guardamos tu correo y tu partida. Si tienes menos de 14 años, pide permiso a tu madre, padre o tutor.','acc.mail':'tu@correo.com','acc.sent':'Te hemos enviado un código a {m}. Escríbelo aquí (mira también en spam).','acc.badMail':'Escribe un correo válido.','acc.badCode':'El código no es correcto o ha caducado.','acc.err':'No se ha podido conectar. Inténtalo de nuevo.','acc.guestL':'Juegas como invitado: tu partida solo está en este dispositivo.','acc.login':'Iniciar sesión o crear cuenta','acc.as':'Conectado como {m}','acc.synced':'Guardada en la nube {t}','acc.never':'Aún sin guardar en la nube','acc.syncing':'Guardando…','acc.now':'Guardar ahora','acc.out':'Cerrar sesión','acc.del':'Borrar cuenta','acc.delSure':'Pulsa otra vez para borrar tu cuenta y toda tu partida (progreso, logros y tienda), en la nube y en este dispositivo. No se puede deshacer.','acc.deleted':'Cuenta borrada','acc.outOk':'Sesión cerrada. Sigues jugando como invitado.','acc.ago':'hace {d}','acc.justNow':'ahora mismo','acc.welcome':'Sesión iniciada: tu partida se guarda en la nube','sync.t':'¿Qué partida conservamos?','sync.p':'Tu cuenta ya tiene una partida guardada y en este dispositivo hay otra distinta. La que no elijas se perderá.','sync.cloud':'En la nube','sync.here':'En este dispositivo','sync.useC':'Usar la de la nube','sync.useH':'Usar la de este dispositivo','sync.sum':'{pp} de prestigio · {s} de reloj · {g} de oro · guardada {t}',
- 'set.sound':'Sonido','set.vol':'Volumen','set.floats':'Números flotantes','set.motion':'Animaciones','set.mode':'Modo','set.auto':'Automático (según la hora)','set.day':'Día','set.night':'Noche','set.lang':'Idioma','set.tut':'Ver el tutorial de nuevo','set.tutOk':'El tutorial volverá a aparecer en la partida',
+ 'set.music':'Música','set.mvol':'Volumen de la música','set.sound':'Efectos','set.vol':'Volumen de los efectos','set.floats':'Números flotantes','set.motion':'Animaciones','set.mode':'Modo','set.auto':'Automático (según la hora)','set.day':'Día','set.night':'Noche','set.lang':'Idioma','set.tut':'Ver el tutorial de nuevo','set.tutOk':'El tutorial volverá a aparecer en la partida',
  'perm.t':'El taller del Relojero','perm.have':'Tienes {pp} de prestigio. Lo que le compres se queda para siempre.','perm.go':'Llevarme el reloj nuevo',
  'brk.t':'¿Romper el reloj?','cancel':'Cancelar',
  'brk.d':'Con el martillo rompes tu {c} y empiezas de nuevo: pierdes los segundos, el oro y las mejoras de esta partida. Te quedas con tu prestigio (<b>{pp}</b>) y el Relojero te ofrecerá sus mejoras permanentes antes de darte un reloj nuevo (que vendrá roto otra vez).',
@@ -646,7 +646,7 @@ en:{
  'shop.free':'Designs are free; some are unlocked with achievements.','shop.clocks':'Clocks','shop.hands':'Hands','shop.handsNote':'(on the smartwatch they change the screen colours)',
  'shop.req':'Unlocked with the achievement “{n}”: {d}','shop.colLock':'Sign in to unlock every colour','eq':'Equipped','equip':'Equip','get':'Get · Free',
  'acc.t':'Account','acc.in':'Sign in','acc.why':'Save your game in the cloud and keep playing on any device. It is optional: you can play as a guest.','acc.google':'Continue with Google','acc.or':'or with your email','acc.send':'Send me a code','acc.verify':'Sign in','acc.other':'Use another email','acc.guest':'Keep playing as guest','acc.privacy':'We only store your email and your game. If you are under 14, ask a parent or guardian for permission.','acc.mail':'you@email.com','acc.sent':'We sent a code to {m}. Type it here (check your spam folder too).','acc.badMail':'Enter a valid email.','acc.badCode':'The code is wrong or has expired.','acc.err':'Could not connect. Please try again.','acc.guestL':'You are playing as a guest: your game is only on this device.','acc.login':'Sign in or create an account','acc.as':'Signed in as {m}','acc.synced':'Saved to the cloud {t}','acc.never':'Not saved to the cloud yet','acc.syncing':'Saving…','acc.now':'Save now','acc.out':'Sign out','acc.del':'Delete account','acc.delSure':'Tap again to delete your account and your whole game (progress, achievements and shop), in the cloud and on this device. This cannot be undone.','acc.deleted':'Account deleted','acc.outOk':'Signed out. You keep playing as a guest.','acc.ago':'{d} ago','acc.justNow':'just now','acc.welcome':'Signed in: your game is saved in the cloud','sync.t':'Which game do we keep?','sync.p':'Your account already has a saved game and this device has a different one. The one you do not pick will be lost.','sync.cloud':'In the cloud','sync.here':'On this device','sync.useC':'Use the cloud one','sync.useH':'Use this device\'s','sync.sum':'{pp} prestige · {s} of clock · {g} gold · saved {t}',
- 'set.sound':'Sound','set.vol':'Volume','set.floats':'Floating numbers','set.motion':'Animations','set.mode':'Mode','set.auto':'Auto (time of day)','set.day':'Day','set.night':'Night','set.lang':'Language','set.tut':'Show the tutorial again','set.tutOk':'The tutorial will show again in your game',
+ 'set.music':'Music','set.mvol':'Music volume','set.sound':'Sound effects','set.vol':'Effects volume','set.floats':'Floating numbers','set.motion':'Animations','set.mode':'Mode','set.auto':'Auto (time of day)','set.day':'Day','set.night':'Night','set.lang':'Language','set.tut':'Show the tutorial again','set.tutOk':'The tutorial will show again in your game',
  'perm.t':"The Watchmaker's workshop",'perm.have':'You have {pp} prestige. Whatever you buy from him stays forever.','perm.go':'Take the new clock',
  'brk.t':'Break the clock?','cancel':'Cancel',
  'brk.d':"The hammer smashes your {c} and you start over: you lose this run's seconds, gold and upgrades. You keep your prestige (<b>{pp}</b>) and the Watchmaker will offer you his permanent upgrades before giving you a new clock (which will arrive broken again).",
@@ -820,14 +820,13 @@ const goldPerClockMin=()=>goldPerMin()*(60/goldSec())*(1+luck());
 const fixCost=()=>{if(st.dmg<=0)return 0;const m=st.dmg>1?2:5;return Math.ceil(m*goldPerClockMin()*clickVal()*TV('reparar',st.perm.reparar,REPAIR_BASE)/REPAIR_BASE)};
 
 let lastClick=0,acc=0,last=performance.now(),paused=true;
-let cfg={sound:true,vol:.5,floats:true,motion:true,mode:'auto',lang:'es'};let lookReady=false;
+let cfg={music:true,mvol:.5,sound:true,vol:.5,floats:true,motion:true,mode:'auto',lang:'es'};let lookReady=false;
 // modo día / noche: automático según la hora local (de 7:00 a 20:59 es de día), o fijado en Ajustes
 const isNight=()=>cfg.mode==='noche'||(cfg.mode!=='dia'&&(()=>{const H=new Date().getHours();return H<7||H>=21})());
 try{const c=JSON.parse(localStorage.getItem('relojero-ajustes')||'{}');cfg={...cfg,...c};
  // primera vez: idioma del jugador (en CrazyGames, el de su sistema); español si es español, si no inglés
  if(!c.lang){let loc='';try{loc=(CG&&CG.user.systemInfo&&CG.user.systemInfo.locale)||navigator.language||''}catch(e){}cfg.lang=!loc||/^es/i.test(loc)?'es':'en'}}catch(e){}
 LANG=I18N[cfg.lang]?cfg.lang:'es';
-// sonidos sintetizados (sin archivos)
 // ---- logros: se guardan aparte de la partida y no se borran con "Nueva partida" ----
 const LOGROS=[
  {id:'clic',name:'Cada segundo cuenta',desc:'Pulsa una vez el reloj'},
@@ -863,13 +862,103 @@ function unlock(id){if(logros[id])return;logros[id]=Date.now();try{localStorage.
  if(onLogro)onLogro();
  const l=LOGROS.find(x=>x.id===id);const tt=document.getElementById('toast');if(!tt||!l)return;
  tt.innerHTML=MEDAL(true)+'<div><small>'+tx('ach.new')+'</small><b></b></div>';tt.querySelector('b').textContent=l.name;
- tt.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>tt.classList.remove('on'),3200);snd('coin')}
+ tt.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>tt.classList.remove('on'),3200);snd('logro')}
 function renderLogs(){const n=LOGROS.filter(l=>logros[l.id]).length;document.getElementById('logCount').textContent=tx('ach.count',{n,t:LOGROS.length});
  document.getElementById('logList').innerHTML=LOGROS.map(l=>{const d=logros[l.id];return `<li class="${d?'':'off'}">${MEDAL(!!d)}<div><b>${l.name}</b><span>${l.desc}${d?' · '+new Date(d).toLocaleDateString(LOC()):''}</span></div></li>`}).join('')}
-let actx=null;
-function snd(kind){if(!cfg.sound||cfg.vol<=0||cgMute())return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();
- const S={tick:[[1800,.03,'square',.25]],soft:[[1400,.02,'square',.08]],fail:[[220,.12,'sawtooth',.25]],coin:[[1320,.08,'sine',.35],[1760,.14,'sine',.35]]}[kind];
- let t=actx.currentTime;for(const [f,d,type,g] of S){const o=actx.createOscillator(),a=actx.createGain();o.type=type;o.frequency.value=f;a.gain.setValueAtTime(g*cfg.vol,t);a.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(a).connect(actx.destination);o.start(t);o.stop(t+d+.02);t+=d*.8}}catch(e){}}
+// ---- audio: todo sintetizado con Web Audio (sin archivos ni licencias). Música en bucle con tic-tac y efectos ----
+// Solo suena tras el primer toque o tecla (lo exigen los navegadores), se para en segundo plano y con Sonido.hold('anuncio',true)
+const Sonido=(()=>{
+ const AC=window.AudioContext||window.webkitAudioContext;
+ let ctx=null,mBus,fBus,mOut,noiseBuf,started=false,run=false,timer=null,nextT=0,step=0,duck=0,tic=false,cgL=false;
+ const holds=new Set(),last={};
+ const mf=m=>440*2**((m-69)/12);
+ // CrazyGames puede silenciar el juego desde su web: manda sobre los Ajustes
+ const cgMuted=cgMute;
+ function ensure(){if(ctx||!AC)return ctx;try{ctx=new AC()}catch(e){return null}
+  const comp=ctx.createDynamicsCompressor();comp.threshold.value=-12;comp.ratio.value=4;comp.connect(ctx.destination);
+  mBus=ctx.createGain();fBus=ctx.createGain();mBus.gain.value=0;fBus.gain.value=0;mBus.connect(comp);fBus.connect(comp);
+  // la música pasa por un eco corto, como en un taller de madera
+  mOut=ctx.createGain();mOut.connect(mBus);const d=ctx.createDelay(1),fb=ctx.createGain(),lp=ctx.createBiquadFilter(),wet=ctx.createGain();
+  d.delayTime.value=.27;fb.gain.value=.3;lp.type='lowpass';lp.frequency.value=2400;wet.gain.value=.3;
+  mOut.connect(wet).connect(d);d.connect(lp).connect(fb).connect(d);lp.connect(mBus);
+  noiseBuf=ctx.createBuffer(1,ctx.sampleRate/2|0,ctx.sampleRate);const ch=noiseBuf.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=Math.random()*2-1;
+  return ctx}
+ const env=(g,t,a,v,d)=>{g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(v,.0002),t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)};
+ function tone(out,f,t,{type='sine',a=.003,d=.2,v=.3,to=0,vib=0}={}){const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+a+d);
+  if(vib){const l=ctx.createOscillator(),lg=ctx.createGain();l.frequency.value=vib;lg.gain.value=f*.08;l.connect(lg).connect(o.frequency);l.start(t);l.stop(t+a+d+.05)}
+  env(g,t,a,v,d);o.connect(g).connect(out);o.start(t);o.stop(t+a+d+.05)}
+ function noise(out,t,{f=3000,q=1,type='bandpass',a=.001,d=.05,v=.3,to=0}={}){const s=ctx.createBufferSource(),b=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=noiseBuf;s.loop=true;
+  b.type=type;b.frequency.setValueAtTime(f,t);if(to)b.frequency.exponentialRampToValueAtTime(to,t+a+d);b.Q.value=q;env(g,t,a,v,d);s.connect(b).connect(g).connect(out);s.start(t,Math.random()*.4);s.stop(t+a+d+.05)}
+ const bell=(out,f,t,v,d=1)=>{tone(out,f,t,{d,v});tone(out,f*2.76,t,{d:d*.4,v:v*.3});tone(out,f*5.4,t,{d:d*.15,v:v*.12})};
+ // ---- música: caja de música en La menor a 60 ppm, así el tic-tac marca segundos de verdad. 8 compases (32 s) que se repiten ----
+ const SD=.5,MEL=[
+  76,0,81,83,84,0,83,81, 77,0,81,0,84,83,81,0, 79,0,84,0,88,86,84,0, 83,0,86,0,83,79,0,0,
+  76,0,81,83,84,0,88,0, 89,88,86,84,81,0,77,0, 86,0,84,81,77,0,81,0, 80,0,83,0,88,0,0,0],
+  BASS=[45,41,48,43,45,41,50,40];
+ function tictac(t,hi){noise(mBus,t,{f:hi?4200:2700,q:9,d:.03,v:.55});tone(mBus,hi?1900:1350,t,{d:.035,v:.05})}
+ function playStep(i,t){const k=i%64,bar=k>>3,s=k&7,odd=i>=64;
+  if(!(s&1))tictac(t,!(s&2));
+  if(s===0||s===4){const r=BASS[bar]+(s?7:0);tone(mOut,mf(r),t,{type:'triangle',a:.02,d:1.7,v:.14});tone(mOut,mf(r+12),t,{a:.02,d:.9,v:.04})}
+  const n=MEL[k];if(!n)return;
+  if(odd){tone(mOut,mf(n-12),t,{type:'triangle',a:.004,d:.9,v:.11});if(s===0)bell(mOut,mf(n+12),t,.025,1.4)}
+  else bell(mOut,mf(n),t,.09,1.3)}
+ function sched(){if(!run)return;if(!cfg.music||cgMuted()){nextT=0;step=0;return}
+  if(nextT<ctx.currentTime)nextT=ctx.currentTime+.08;
+  while(nextT<ctx.currentTime+.3){playStep(step,nextT);step=(step+1)%128;nextT+=SD}}
+ function levels(slow){if(!ctx)return;const n=ctx.currentTime,m=cgMuted();
+  if(n>=duck)mBus.gain.setTargetAtTime(cfg.music&&!m?cfg.mvol*1.8:0,n,slow?.8:.08);
+  fBus.gain.setTargetAtTime(cfg.sound&&!m?cfg.vol:0,n,.03)}
+ function update(){if(!ctx)return;run=started&&!document.hidden&&!holds.size;
+  if(run){if(ctx.state!=='running')ctx.resume().catch(()=>{});if(!timer)timer=setInterval(sched,50);sched()}
+  else{clearInterval(timer);timer=null;if(ctx.state==='running')ctx.suspend().catch(()=>{})}}
+ function start(){if(!ensure())return;if(!started){started=true;levels(true)}
+  if(!cgL)try{const g=window.CrazyGames&&CrazyGames.SDK&&CrazyGames.SDK.game;if(g&&g.addSettingsChangeListener){g.addSettingsChangeListener(()=>{levels();sched()});cgL=true}}catch(e){}
+  update()}
+ // ---- efectos ----
+ const GAP={hand:35,soft:60,coin:80,buy:60,tick:30,fail:80,pres:300,logro:300};
+ const ratchet=(t,n,gap,v)=>{for(let i=0;i<n;i++){noise(fBus,t,{f:3600,q:7,d:.016,v});t+=gap;gap*=.93}return t};
+ const FX={
+  // botones
+  tick:t=>{noise(fBus,t,{f:2400,q:5,d:.025,v:.3});tone(fBus,1700,t,{d:.03,v:.05})},
+  // agujas: el clic en el reloj (tic y tac alternos, metálico)
+  hand:t=>{tic=!tic;const f=tic?3600:2600;noise(fBus,t,{f,q:12,d:.04,v:.8});tone(fBus,f*.55,t,{d:.05,v:.07});noise(fBus,t,{f:220,type:'lowpass',d:.04,v:.35})},
+  // agujas: el avance automático, más suave
+  soft:t=>{tic=!tic;noise(fBus,t,{f:tic?3200:2300,q:12,d:.028,v:.3})},
+  // el reloj roto falla
+  fail:t=>{tone(fBus,190,t,{type:'sawtooth',d:.2,v:.12,to:70});noise(fBus,t,{f:500,q:2,d:.12,v:.4});tone(fBus,900,t+.03,{type:'square',d:.05,v:.03,to:500})},
+  // moneda: «cling» metálico con un poco de variación
+  coin:t=>{const j=1+(Math.random()-.5)*.05;tone(fBus,1976*j,t,{type:'triangle',d:.07,v:.12});tone(fBus,2637*j,t+.07,{type:'triangle',d:.3,v:.12});tone(fBus,2637*j*2.76,t+.07,{d:.12,v:.03})},
+  // compra: varias monedas que caen y la última suena
+  buy:t=>{for(let i=0;i<3;i++)tone(fBus,2800+Math.random()*1800,t+i*.045,{d:.06,v:.07});FX.coin(t+.14)},
+  // logro: tres campanitas
+  logro:t=>{[72,76,79,84].forEach((m,i)=>bell(fBus,mf(m+12),t+i*.09,.12,.9))},
+  // arreglar: dar cuerda (carraca) y campanita
+  fix:t=>{t=ratchet(t,9,.06,.35);bell(fBus,mf(88),t+.02,.16,1);bell(fBus,mf(95),t+.1,.1,1.2)},
+  // reloj nuevo del Relojero: dar cuerda más larga
+  wind:t=>{t=ratchet(t,14,.07,.3);bell(fBus,mf(81),t,.12,1.4)},
+  // prestigio: arpegio de campanas que sube, brillo y acorde suave
+  pres:t=>{[69,73,76,81,85,88,93].forEach((m,i)=>bell(fBus,mf(m+12),t+i*.075,.13-i*.008,1.3));
+   noise(fBus,t+.1,{f:7000,type:'highpass',a:.35,d:.9,v:.06});[57,64,69,73].forEach(m=>tone(fBus,mf(m),t,{a:.25,d:1.4,v:.05}))},
+  // romper el reloj: martillazo, cristal que se rompe, muelle suelto y engranajes que rebotan
+  break:t=>{tone(fBus,150,t,{d:.4,v:.9,to:38});noise(fBus,t,{f:1400,type:'lowpass',d:.5,v:.9,to:180});noise(fBus,t+.01,{f:5500,type:'highpass',d:.45,v:.35});
+   for(let i=0;i<18;i++){const s=t+.02+Math.random()*.55;tone(fBus,2400+Math.random()*5200,s,{d:.04+Math.random()*.2,v:.04+Math.random()*.1})}
+   tone(fBus,620,t+.08,{d:.9,v:.1,to:140,vib:22});
+   let g=t+.35,gap=.2,v=.5;for(let i=0;i<9;i++){noise(fBus,g,{f:1500+Math.random()*1800,q:8,d:.03,v});tone(fBus,900+Math.random()*900,g,{d:.05,v:v*.12});g+=gap;gap*=.72;v*=.8}
+   // la música calla un momento y vuelve poco a poco
+   const n=ctx.currentTime;duck=n+2.6;mBus.gain.cancelScheduledValues(n);mBus.gain.setTargetAtTime(0,n,.05);setTimeout(()=>{duck=0;levels(true)},2700)}
+ };
+ function fx(k){if(!run||!cfg.sound||cgMuted()||!FX[k])return;const now=performance.now();if(now-(last[k]||0)<(GAP[k]||0))return;last[k]=now;
+  try{FX[k](ctx.currentTime+.005)}catch(e){}}
+ // el primer toque o tecla despierta el audio; luego cada gesto lo reanuda si el sistema lo había parado
+ for(const ev of ['pointerdown','keydown','touchend'])addEventListener(ev,start,{capture:true,passive:true});
+ document.addEventListener('visibilitychange',update);
+ // app de Android: al pasar a segundo plano o volver
+ if(window.Capacitor&&Capacitor.addListener){try{Capacitor.addListener('App','pause',()=>hold('app',true));Capacitor.addListener('App','resume',()=>hold('app',false))}catch(e){}}
+ // para anuncios o cualquier cosa que deba parar el audio: hold('anuncio',true) … hold('anuncio',false)
+ function hold(why,on){on?holds.add(why):holds.delete(why);update()}
+ return {fx,hold,levels,start,update}})();
+window.relojeroAudio=Sonido;
+function snd(kind){Sonido.fx(kind)}
 
 // Engranaje maestro y Fragmento temporal (+1 % por cada prestigio sin gastar)
 const glob=()=>(AU('topo')?2:1)*TV('maestro',st.perm.maestro,1)*(st.perm.fragmento?1+st.pp*TV('fragmento',1)/100:1);
@@ -928,7 +1017,7 @@ function add(v){const real=v;st.s+=real;st.total+=real;st.mAcc+=real;if(st.s>st.
  // el prestigio sale del tiempo generado en este reloj (clics + avance), aunque luego se gaste
  // prestigio: cada uno pide más tiempo generado que el anterior (cuenta toda la partida, no se reinicia al romper el reloj)
  st.pAcc+=real*(AU('buho')?1.25:1);{let g=0,k=0;while(st.pAcc>=presReq(st.pCount+1)&&k<500){st.pAcc-=presReq(st.pCount+1);st.pCount++;g+=1;k++}
-  if(g){st.pp+=g;st.ppRun+=g;snd('coin');floatAt($('presBox'),tx('f.pp',{g}),false)}}
+  if(g){st.pp+=g;st.ppRun+=g;snd('pres');floatAt($('presBox'),tx('f.pp',{g}),false)}}
  const gs=goldSec(),n=Math.floor(st.mAcc/gs);if(n>0){st.mAcc-=n*gs;award(n)}
 }
 function award(n,mult=1){unlock('oro');
@@ -944,7 +1033,7 @@ function renderAutos(){const n=AUTOS.filter(autoOpen).length,c=autoCost();
   AUTOS.map((a,i)=>{const open=autoOpen(a),on=AU(a.id),u=UPS.find(x=>x.id===a.perm);
    return `<div class="up auto${on?' on':''}${open?'':' lock'}"><svg viewBox="0 0 48 48">${open?FIGS[a.id]:'<g opacity=".25">'+FIGS[a.id]+'</g>'}</svg><div><div class="n">${a.name}<em>${ROM[i]}</em></div><div class="fx">${open?a.fx:tx('auto.lock',{x:u.name})}</div>
    <button class="btn ab" data-a="${a.id}" ${!open||(!on&&(st.gold<c.g||st.s<c.s))?'disabled':''}>${on?tx('auto.off'):open?tx('auto.on'):tx('locked')}</button></div></div>`}).join('')}
-function setAuto(id){if(id&&!AU(id)){const a=AUTOS.find(x=>x.id===id),c=autoCost();if(!a||!autoOpen(a)||st.gold<c.g||st.s<c.s)return;st.gold-=c.g;st.s-=c.s;st.autoN=(st.autoN||0)+1;st.auto=id;snd('coin');unlock('automata')}else{st.auto=null;snd('tick')}renderShop();render();save()}
+function setAuto(id){if(id&&!AU(id)){const a=AUTOS.find(x=>x.id===id),c=autoCost();if(!a||!autoOpen(a)||st.gold<c.g||st.s<c.s)return;st.gold-=c.g;st.s-=c.s;st.autoN=(st.autoN||0)+1;st.auto=id;snd('buy');unlock('automata')}else{st.auto=null;snd('tick')}renderShop();render();save()}
 function showFig(){const a=AUTOS.find(x=>x.id===st.auto),f=$('afig');f.hidden=!a;if(a){f.innerHTML=`<svg viewBox="0 0 48 48">${FIGS[a.id]}</svg>`;f.title=a.name+': '+a.fx}}
 function renderShop(){
 const card=u=>{const lv=L(u)[u.id],maxed=u.max&&lv>=u.max,locked=lockMsg(u);
@@ -991,14 +1080,14 @@ function click(x,y){
   const gs=goldSec(),n=Math.floor(st.cAcc/gs);if(n>0){st.cAcc-=n*gs;award(n,TV('corrupto',st.perm.corrupto,1)*(AU('gato')?2:1))}
   const w=$('watch');snd('fail');floatAt(w,v?'−'+short(v)+' s':'0 s',true,x,y);w.classList.add('hit');setTimeout(()=>w.classList.remove('hit'),80);render();return}
  const cv=clickVal(),v=cv*(AU('carpintero')&&(st.clicks+1)%10===0?10:1),ok=advance(v,cv);st.clicks++;unlock('clic');wearClick();
- const w=$('watch');snd(ok?'tick':'fail');floatAt(w,ok?'+'+short(v)+' s':tx('f.fail',{v:short(cv)}),!ok,x,y);
+ const w=$('watch');snd(ok?'hand':'fail');floatAt(w,ok?'+'+short(v)+' s':tx('f.fail',{v:short(cv)}),!ok,x,y);
  w.classList.add('hit');setTimeout(()=>w.classList.remove('hit'),80);
  render()}
 
 $('watch').addEventListener('pointerdown',e=>{const r=e.currentTarget.getBoundingClientRect();click(e.clientX-r.left,e.clientY-r.top);tutHamSeen()});
 $('watch').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();click()}});
 const buy=e=>{const b=e.target.closest('.up');if(!b||b.disabled)return;if(UPS.find(x=>x.id===b.dataset.id).perm&&!st.inShop)return;const u=UPS.find(x=>x.id===b.dataset.id),c=cost(u);
- if(bal(u)<c)return;if(u.perm){st.pp-=c;setTimeout(()=>say(UPS.some(x=>x.perm&&L(x)[x.id]<10&&cost(x)<=st.pp)?'buy':'broke'))}else if(u.cur)st.gold-=c;else{st.s-=c;unlock('gasto')}L(u)[u.id]++;if(u.id==='cuerda'||u.id==='cuerdaP')acc=0;renderShop();render();save()};
+ if(bal(u)<c)return;if(u.perm){st.pp-=c;setTimeout(()=>say(UPS.some(x=>x.perm&&L(x)[x.id]<10&&cost(x)<=st.pp)?'buy':'broke'))}else if(u.cur)st.gold-=c;else{st.s-=c;unlock('gasto')}snd('buy');L(u)[u.id]++;if(u.id==='cuerda'||u.id==='cuerdaP')acc=0;renderShop();render();save()};
 $('shop').addEventListener('click',buy);$('gshop').addEventListener('click',buy);
 
 // el martillo: romper el reloj (solo tras la primera hora) y visitar al Relojero
@@ -1016,10 +1105,10 @@ $('corrBtn').onclick=()=>{if(!st.perm.corrupto)return;
  else{const c=corrCost();if(st.gold<c)return;st.gold-=c;st.corrOn=true;snd('fail')}
  render();save()};
 $('pno').onclick=()=>{$('prest').classList.remove('on');paused=false;last=performance.now();tutTick()};
-$('fixBtn').onclick=()=>{const fc=fixCost();if(st.fixed||st.gold<fc)return;st.gold-=fc;st.dmg--;st.fixed=st.dmg===0;st.wear=WEAR[st.dmg];snd('coin');if(st.fixed)unlock('arreglo');
+$('fixBtn').onclick=()=>{const fc=fixCost();if(st.fixed||st.gold<fc)return;st.gold-=fc;st.dmg--;st.fixed=st.dmg===0;st.wear=WEAR[st.dmg];snd('fix');if(st.fixed)unlock('arreglo');
  const w=$('watch');floatAt(w,st.fixed?tx('f.fixed'):tx('f.onlyBroken'),false);renderShop();render();save()};
 // ventana intermedia: tras el prestigio se eligen las mejoras permanentes y luego empieza el siguiente reloj
-$('pgo').onclick=()=>{snd('fail');unlock('reinicio');const keep={p:st.p+1,pp:st.pp,perm:st.perm,pCount:st.pCount,pAcc:st.pAcc,startedAt:st.startedAt,auto:null,saved:AU('ardilla')?Math.floor(st.gold*.1):0};st=fresh();Object.assign(st,keep);st.inShop=true;
+$('pgo').onclick=()=>{snd('break');unlock('reinicio');const keep={p:st.p+1,pp:st.pp,perm:st.perm,pCount:st.pCount,pAcc:st.pAcc,startedAt:st.startedAt,auto:null,saved:AU('ardilla')?Math.floor(st.gold*.1):0};st=fresh();Object.assign(st,keep);st.inShop=true;
  acc=0;$('prest').classList.remove('on');save();say('hello');openPerm()};
 function say(k){const key=k==='hello'&&!st.pp?'hello0':k;const a=tx('LINES')[key];$('bubble').textContent=a[Math.floor(Math.random()*a.length)].replace('{pp}',st.pp)}
 // ---- la rueda del Relojero ----
@@ -1042,11 +1131,11 @@ function renderWheel(){const ps=PERMS(),C=150,Rr=112;let last=-1;ps.forEach((u,i
  $('pdetail').querySelector('b').textContent=u.name;$('pdetail').querySelector('.wdd').textContent=u.desc;
  $('wbuy').onclick=()=>buyPerm(wsel)}
 function buyPerm(i){const u=PERMS()[i];if(!st.inShop||!permOpen(i)||st.perm[u.id]>=u.max)return;const c=cost(u);if(st.pp<c)return;
- st.pp-=c;st.perm[u.id]++;snd('coin');{const au=AUTOS.find(x=>x.perm===u.id);if(au&&st.perm[u.id]>=u.max){unlock('automata0');const tt=$('toast');tt.innerHTML=`<svg viewBox="0 0 48 48">${FIGS[au.id]}</svg><div><small>${tx('auto.new')}</small><b></b></div>`;tt.querySelector('b').textContent=au.name+' · '+au.fx;tt.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>tt.classList.remove('on'),3500)}}say(PERMS().some((x,k)=>permOpen(k)&&st.perm[x.id]<x.max&&cost(x)<=st.pp)?'buy':'broke');save();renderShop();render()}
+ st.pp-=c;st.perm[u.id]++;snd('buy');{const au=AUTOS.find(x=>x.perm===u.id);if(au&&st.perm[u.id]>=u.max){unlock('automata0');const tt=$('toast');tt.innerHTML=`<svg viewBox="0 0 48 48">${FIGS[au.id]}</svg><div><small>${tx('auto.new')}</small><b></b></div>`;tt.querySelector('b').textContent=au.name+' · '+au.fx;tt.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>tt.classList.remove('on'),3500)}}say(PERMS().some((x,k)=>permOpen(k)&&st.perm[x.id]<x.max&&cost(x)<=st.pp)?'buy':'broke');save();renderShop();render()}
 $('pwheel').addEventListener('click',e=>{const g=e.target.closest('.wn');if(!g)return;wsel=+g.dataset.i;snd('tick');renderWheel()});
 $('pwheel').addEventListener('keydown',e=>{const g=e.target.closest('.wn');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();wsel=+g.dataset.i;renderWheel()}});
 function openPerm(){{const ps=PERMS();let f=ps.findIndex((u,i)=>permOpen(i)&&st.perm[u.id]<u.max);wsel=f<0?0:f}paused=true;if(!$('bubble').textContent)say('hello');renderShop();render();$('permWin').classList.add('on');$('permWin').querySelector('.mbox').scrollTop=0;setTimeout(()=>$('permGo').focus(),50)}
-$('permGo').onclick=()=>{st.inShop=false;st.lv.cuerda=TV('cuerdaP',st.perm.cuerdaP,0);st.lv.muelle=TV('muelleP',st.perm.muelleP,0);st.gold=TV('herencia',st.perm.herencia,0)+(st.saved||0);st.saved=0;if(TV('reparar',st.perm.reparar,REPAIR_BASE)<=0){st.dmg=0;st.fixed=true;st.wear=0}
+$('permGo').onclick=()=>{snd('wind');st.inShop=false;st.lv.cuerda=TV('cuerdaP',st.perm.cuerdaP,0);st.lv.muelle=TV('muelleP',st.perm.muelleP,0);st.gold=TV('herencia',st.perm.herencia,0)+(st.saved||0);st.saved=0;if(TV('reparar',st.perm.reparar,REPAIR_BASE)<=0){st.dmg=0;st.fixed=true;st.wear=0}
  $('permWin').classList.remove('on');paused=false;last=performance.now();save();renderShop();render()};
 // ---- idioma: aplica el diccionario a la página y a los datos del juego ----
 function locData(){const D=LANG==='es'?null:I18N[LANG].DATA;
@@ -1124,9 +1213,11 @@ renderShop();render();
 
 // ---- ajustes ----
 function saveCfg(){try{localStorage.setItem('relojero-ajustes',JSON.stringify(cfg))}catch(e){}}
-function applyCfg(){document.body.classList.toggle('still',!cfg.motion);$('oSound').checked=cfg.sound;$('oVol').value=cfg.vol;$('oVol').disabled=!cfg.sound;$('oFloats').checked=cfg.floats;$('oMotion').checked=cfg.motion;$('oMode').value=cfg.mode;$('oLang').value=LANG}
-$('oSound').onchange=e=>{cfg.sound=e.target.checked;applyCfg();saveCfg();snd('tick')};
-$('oVol').oninput=e=>{cfg.vol=+e.target.value;saveCfg()};$('oVol').onchange=()=>snd('tick');
+function applyCfg(){document.body.classList.toggle('still',!cfg.motion);$('oMusic').checked=cfg.music;$('oMVol').value=cfg.mvol;$('oMVol').disabled=!cfg.music;$('oSound').checked=cfg.sound;$('oVol').value=cfg.vol;$('oVol').disabled=!cfg.sound;$('oFloats').checked=cfg.floats;$('oMotion').checked=cfg.motion;$('oMode').value=cfg.mode;$('oLang').value=LANG}
+$('oMusic').onchange=e=>{cfg.music=e.target.checked;applyCfg();saveCfg();Sonido.levels();Sonido.update();snd('tick')};
+$('oMVol').oninput=e=>{cfg.mvol=+e.target.value;saveCfg();Sonido.levels()};
+$('oSound').onchange=e=>{cfg.sound=e.target.checked;applyCfg();saveCfg();Sonido.levels();snd('tick')};
+$('oVol').oninput=e=>{cfg.vol=+e.target.value;saveCfg();Sonido.levels()};$('oVol').onchange=()=>snd('coin');
 $('oFloats').onchange=e=>{cfg.floats=e.target.checked;saveCfg()};
 $('oMotion').onchange=e=>{cfg.motion=e.target.checked;applyCfg();saveCfg()};
 $('oMode').onchange=e=>{cfg.mode=e.target.value;saveCfg();snd('tick');menuClock()};
@@ -1264,7 +1355,7 @@ function shopClick(e){const li=e.target.closest('li');if(!li)return;const k=li.d
  if(sc?.dataset.lk||e.target.closest('.colLock')){openAcct();return}
  if(sc){look.col={...(look.col||{}),[id]:sc.dataset.col};prev.m=id;prev.col=sc.dataset.col;snd('tick');try{localStorage.setItem(LOOK_KEY,JSON.stringify(look))}catch(e){}applyLook();renderShopLook();return}
  prev.col=undefined;const act=e.target.closest('button')?.dataset.act;
- prev[k]=id;if(act==='buy'){look.own[id]=1;look[k]=id;snd('coin')}else if(act==='equip'){look[k]=id;snd('tick')}
+ prev[k]=id;if(act==='buy'){look.own[id]=1;look[k]=id;snd('buy')}else if(act==='equip'){look[k]=id;snd('tick')}
  try{localStorage.setItem(LOOK_KEY,JSON.stringify(look))}catch(e){}applyLook();renderShopLook()}
 $('shopM').onclick=shopClick;$('shopH').onclick=shopClick;
 // tienda: se abre desde la partida (a la derecha de Mejoras) y «Volver» regresa al reloj
