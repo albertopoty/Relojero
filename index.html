@@ -19,6 +19,8 @@
 --card:light-dark(#7a2733,#3a1219);--line:light-dark(#8f3a45,#521d26)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+/* CrazyGames pide que no se pueda seleccionar texto (lupa y menú contextual en móvil) */
+html.cg body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body{margin:0;background:radial-gradient(120% 80% at 50% 0%,var(--bg),var(--bg2));color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
 .band{padding:clamp(20px,4vw,48px) max(5vw,16px);max-width:1100px;margin:0 auto}
 h1{font:700 clamp(28px,5vw,44px)/1.05 Cinzel,serif;margin:0;text-align:center;color:var(--brass);letter-spacing:.02em;text-wrap:balance}
@@ -149,8 +151,6 @@ h1{font:700 clamp(28px,5vw,44px)/1.05 Cinzel,serif;margin:0;text-align:center;co
 .aform input.code{letter-spacing:.4em;text-align:center;font-size:22px}.anote{font-size:13px!important;color:var(--soft)}.aerr{color:#ff9a8f!important;font-size:14px!important;min-height:1em}
 .gbtn{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#1f1f1f;border-color:#dadce0;font-weight:700;width:100%}.gbtn svg{width:20px;height:20px}
 .sor{display:flex;align-items:center;gap:10px;color:var(--soft);font-size:13px}.sor:before,.sor:after{content:"";flex:1;border-top:1px solid var(--line)}
-#syncWin{z-index:25}
-.syncL{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:10px;text-align:left}.syncL li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}.syncL b{display:block;color:var(--ink)}.syncL span{font-size:13px;color:var(--soft)}
 .shopkeep{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:end;margin-bottom:18px}.relojero{width:150px;height:auto}
 .shopkeep h3{text-align:left!important}
 .bubble{position:relative;background:var(--dial,#f8f2e4);color:#2b1a12;border-radius:16px;padding:14px 16px;font-size:16px;line-height:1.45;margin:6px 0 10px}
@@ -538,11 +538,6 @@ body.still .tutHi{animation:none;box-shadow:0 0 0 3px #ffe29a}
  </div>
 </div>
 <div class="modal" id="awayWin" role="dialog" aria-modal="true" aria-labelledby="awT"><div class="mbox"><h3 id="awT" data-i="away.t">Mientras no estabas</h3><p id="awP"></p><ul class="awL" id="awL"></ul><div class="mrow"><button class="btn big" id="awOk" data-i="away.ok">¡Genial!</button></div></div></div>
-<div class="modal" id="syncWin" role="dialog" aria-modal="true" aria-labelledby="syT"><div class="mbox"><h3 id="syT" data-i="sync.t">¿Qué partida conservamos?</h3>
- <p data-i="sync.p">Tu cuenta ya tiene una partida guardada y en este dispositivo hay otra distinta. La que no elijas se perderá.</p>
- <ul class="syncL"><li><b data-i="sync.cloud">En la nube</b><span id="syC"></span></li><li><b data-i="sync.here">En este dispositivo</b><span id="syH"></span></li></ul>
- <div class="mrow"><button class="btn big" id="syUseC" data-i="sync.useC">Usar la de la nube</button><button class="btn" id="syUseH" data-i="sync.useH">Usar la de este dispositivo</button></div>
-</div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="tut" id="tut" role="status" aria-live="polite" hidden><p id="tutTx"></p><div class="tutB"><button class="tutSkip" id="tutSkip"></button><button class="btn" id="tutOk" hidden></button></div><i class="tutA" id="tutA"></i></div>
 <div class="modal" id="permWin" role="dialog" aria-modal="true" aria-labelledby="permT"><div class="mbox wide">
@@ -570,7 +565,23 @@ body.still .tutHi{animation:none;box-shadow:0 0 0 3px #ffe29a}
 </div></div>
 <div class="modal" id="prest" role="dialog" aria-modal="true" aria-labelledby="pt"><div class="mbox"><h3 id="pt" data-i="brk.t">¿Romper el reloj?</h3><p id="pd"></p><div class="mrow"><button class="btn big danger2" id="pgo" data-i="hammer">Romper el reloj</button><button class="btn" id="pno" data-i="cancel">Cancelar</button></div></div></div>
 <script>
-{
+(async()=>{
+// ---- CrazyGames: su paquete (npm run crazygames) carga el SDK en <head>. Fuera de CrazyGames no hay SDK y esto no hace nada ----
+const CG_KEYS=['relojero-v6','relojero-logros','relojero-tutorial','relojero-tienda-v2'];
+const CG=await (async()=>{const S=window.CrazyGames&&window.CrazyGames.SDK;if(!S)return null;
+ try{await Promise.race([S.init(),new Promise((_,ko)=>setTimeout(()=>ko(new Error('timeout')),8000))]);
+  if(S.environment==='disabled')return null;
+  try{S.game.loadingStart()}catch(e){}
+  // la partida vive en el módulo Data de CrazyGames (cuenta del jugador, o este dispositivo si es invitado): se copia a localStorage antes de arrancar
+  try{for(const k of CG_KEYS){const v=S.data.getItem(k);if(v!=null)localStorage.setItem(k,v)}}catch(e){console.warn('crazygames data',e)}
+  return S}catch(e){console.warn('crazygames',e);return null}})();
+if(CG)document.documentElement.classList.add('cg');
+// avisa a CrazyGames de cuándo se está jugando (menú cerrado) y cuándo no
+let cgOn=false;const cgPlay=on=>{if(!CG||cgOn===on)return;cgOn=on;try{on?CG.game.gameplayStart():CG.game.gameplayStop()}catch(e){}};
+// CrazyGames puede silenciar el juego, y manda sobre el Sonido de Ajustes
+const cgMute=()=>{try{return !!(CG&&CG.game.settings&&CG.game.settings.muteAudio)}catch(e){return false}};
+// copia la partida guardada en localStorage al módulo Data (él mismo agrupa los envíos)
+const cgPush=()=>{if(!CG)return;try{for(const k of CG_KEYS){const v=localStorage.getItem(k);if(v!=null&&CG.data.getItem(k)!==v)CG.data.setItem(k,v)}}catch(e){console.warn('crazygames data',e)}};
 const $=id=>document.getElementById(id);
 // ---- idiomas: todos los textos del juego. Para añadir un idioma, copia el bloque "en" y tradúcelo ----
 const I18N={
@@ -596,11 +607,11 @@ es:{
  'fx.metroLv':'Metrónomo nv {v}','fx.frag':'+{a} % de tiempo ahora ({b} % por prestigio)','fx.pays':'paga ×{v}','fx.locked':'bloqueado',
  'ach.new':'¡Logro desbloqueado!','auto.new':'¡Nuevo autómata!','ach.count':'{n} de {t} logros desbloqueados','DAY':'DÍA {n}','subDay':'DÍA',
  'w.very':'¡Ahora está muy roto!','w.broke':'¡Lo has forzado! Está roto','f.chest':'+{g} oro del cofre','f.pp':'+{g} de prestigio','f.gold':'+{g} oro','f.lucky':' ¡suerte!',
- 'f.fail':'−1 s ¡falla!','f.fixed':'¡Arreglado!','f.onlyBroken':'Ahora solo está roto',
+ 'f.fail':'−{v} s ¡falla!','f.fixed':'¡Arreglado!','f.onlyBroken':'Ahora solo está roto',
  'needs':'Necesita {x}','auto.note':'{n} de 12 desbloqueados. Cambiar de autómata cuesta <b>{g} oro</b> y <b>{s}</b> de reloj; cada cambio sube el precio y vuelve al inicial con cada reloj nuevo. Quitarlo es gratis.',
  'auto.lock':'Completa «{x}» en la rueda','auto.off':'Quitar','auto.on':'Activar','locked':'Bloqueado',
  'lv':'nv {l}','now':'Ahora {x}','bought':'Comprada','maxlv':'Nivel máximo','costs':'Cuesta {x}','p.pp':'{n} de prestigio','p.gold':'{n} oro',
- 'rep.t':'Tu reloj está {x}','rep.p':'El {f} % de las veces retrocede 1 s en vez de avanzar. Repararlo cuesta {m} minutos de oro y lo deja {r}.','rep.only':'solo roto ({f} % de fallo)','rep.fixed':'arreglado','fixBtn':'Reparar · {c} oro',
+ 'rep.t':'Tu reloj está {x}','rep.p':'El {f} % de las veces retrocede lo mismo que iba a avanzar. Repararlo cuesta {m} minutos de oro y lo deja {r}.','rep.only':'solo roto ({f} % de fallo)','rep.fixed':'arreglado','fixBtn':'Reparar · {c} oro',
  'fail':'{f} % de fallo','wear':'desgaste {a}/{b}','stopped':'Parado','buyCuerda':'compra la Cuerda automática','realps':'+{v} s/s real',
  'pres.title':'Prestigio nº {n}: pide generar {d}','pres.run':' · llevas +{n} en este reloj',
  'corr.off':'Desactivar','corr.on':'Activar · {c} oro','corr.active':'Activo: cada clic retrocede el reloj · {s} s para la siguiente paga ×{x}',
@@ -646,11 +657,11 @@ en:{
  'fx.metroLv':'Metronome lv {v}','fx.frag':'+{a}% time now ({b}% per prestige)','fx.pays':'pays ×{v}','fx.locked':'locked',
  'ach.new':'Achievement unlocked!','auto.new':'New automaton!','ach.count':'{n} of {t} achievements unlocked','DAY':'DAY {n}','subDay':'DAY',
  'w.very':"Now it's wrecked!",'w.broke':"You forced it! It's broken",'f.chest':'+{g} gold from the chest','f.pp':'+{g} prestige','f.gold':'+{g} gold','f.lucky':' lucky!',
- 'f.fail':'−1 s miss!','f.fixed':'Fixed!','f.onlyBroken':"Now it's only broken",
+ 'f.fail':'−{v} s miss!','f.fixed':'Fixed!','f.onlyBroken':"Now it's only broken",
  'needs':'Requires {x}','auto.note':'{n} of 12 unlocked. Switching automaton costs <b>{g} gold</b> and <b>{s}</b> of clock time; each switch raises the price, which resets with every new clock. Removing it is free.',
  'auto.lock':'Complete “{x}” on the wheel','auto.off':'Remove','auto.on':'Activate','locked':'Locked',
  'lv':'lv {l}','now':'Now {x}','bought':'Purchased','maxlv':'Max level','costs':'Costs {x}','p.pp':'{n} prestige','p.gold':'{n} gold',
- 'rep.t':'Your clock is {x}','rep.p':'{f}% of the time it goes back 1 s instead of forward. Repairing it costs {m} minutes of gold and leaves it {r}.','rep.only':'only broken ({f}% failure)','rep.fixed':'fixed','fixBtn':'Repair · {c} gold',
+ 'rep.t':'Your clock is {x}','rep.p':'{f}% of the time it goes back as much as it would have gone forward. Repairing it costs {m} minutes of gold and leaves it {r}.','rep.only':'only broken ({f}% failure)','rep.fixed':'fixed','fixBtn':'Repair · {c} gold',
  'fail':'{f}% failure','wear':'wear {a}/{b}','stopped':'Stopped','buyCuerda':'buy the Automatic winder','realps':'+{v} s/real s',
  'pres.title':'Prestige #{n}: requires generating {d}','pres.run':' · +{n} on this clock so far',
  'corr.off':'Deactivate','corr.on':'Activate · {c} gold','corr.active':'Active: each click winds the clock back · {s} s until the next ×{x} payout',
@@ -812,7 +823,9 @@ let lastClick=0,acc=0,last=performance.now(),paused=true;
 let cfg={music:true,mvol:.5,sound:true,vol:.5,floats:true,motion:true,mode:'auto',lang:'es'};let lookReady=false;
 // modo día / noche: automático según la hora local (de 7:00 a 20:59 es de día), o fijado en Ajustes
 const isNight=()=>cfg.mode==='noche'||(cfg.mode!=='dia'&&(()=>{const H=new Date().getHours();return H<7||H>=21})());
-try{const c=JSON.parse(localStorage.getItem('relojero-ajustes')||'{}');cfg={...cfg,...c}}catch(e){}
+try{const c=JSON.parse(localStorage.getItem('relojero-ajustes')||'{}');cfg={...cfg,...c};
+ // primera vez: idioma del jugador (en CrazyGames, el de su sistema); español si es español, si no inglés
+ if(!c.lang){let loc='';try{loc=(CG&&CG.user.systemInfo&&CG.user.systemInfo.locale)||navigator.language||''}catch(e){}cfg.lang=!loc||/^es/i.test(loc)?'es':'en'}}catch(e){}
 LANG=I18N[cfg.lang]?cfg.lang:'es';
 // ---- logros: se guardan aparte de la partida y no se borran con "Nueva partida" ----
 const LOGROS=[
@@ -844,7 +857,9 @@ const FIGS={
  topo:`<path d="M6 38c0-12 8-20 18-20s16 8 16 14l6 2-6 2c-2 4-8 6-14 6H8z" fill="#6b5a4e" stroke="#3a2c22" stroke-width="1.4"/><circle cx="44" cy="34" r="2.5" fill="#ff9cc8"/><path d="M14 38l-4 4M22 38l-2 5" stroke="#3a2c22" stroke-width="2" stroke-linecap="round"/><circle cx="34" cy="26" r="4.5" fill="none" stroke="#d9b45a" stroke-width="2"/><g transform="translate(34 26)"><circle r="1.4" fill="#2b1a12"/></g><path d="M30 14l2-6 3 5 3-4" fill="none" stroke="#d9b45a" stroke-width="1.6"/>`,
  gato:`<path d="M12 40c-2-10 2-18 10-20l-2-10 6 6h6l6-6-2 10c6 4 6 14 2 20z" fill="#1d1a22" stroke="#9b6bd6" stroke-width="1.4"/><circle cx="23" cy="24" r="2.4" fill="#7ee0a1"/><circle cx="33" cy="24" r="2.4" fill="#7ee0a1"/><path d="M28 28l-1.5 2h3z" fill="#ff9cc8"/><path d="M38 38c6 0 8-6 4-10" fill="none" stroke="#1d1a22" stroke-width="3" stroke-linecap="round"/>${K(28,35,3.5)}`};
 let toastT=0;
+let onLogro=null; // con sesión iniciada, la nube lo usa para subir el logro enseguida
 function unlock(id){if(logros[id])return;logros[id]=Date.now();try{localStorage.setItem('relojero-logros',JSON.stringify(logros))}catch(e){}
+ if(onLogro)onLogro();
  const l=LOGROS.find(x=>x.id===id);const tt=document.getElementById('toast');if(!tt||!l)return;
  tt.innerHTML=MEDAL(true)+'<div><small>'+tx('ach.new')+'</small><b></b></div>';tt.querySelector('b').textContent=l.name;
  tt.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>tt.classList.remove('on'),3200);snd('logro')}
@@ -858,7 +873,7 @@ const Sonido=(()=>{
  const holds=new Set(),last={};
  const mf=m=>440*2**((m-69)/12);
  // CrazyGames puede silenciar el juego desde su web: manda sobre los Ajustes
- const cgMuted=()=>{try{const s=window.CrazyGames&&CrazyGames.SDK&&CrazyGames.SDK.game&&CrazyGames.SDK.game.settings;return !!(s&&s.muteAudio)}catch(e){return false}};
+ const cgMuted=cgMute;
  function ensure(){if(ctx||!AC)return ctx;try{ctx=new AC()}catch(e){return null}
   const comp=ctx.createDynamicsCompressor();comp.threshold.value=-12;comp.ratio.value=4;comp.connect(ctx.destination);
   mBus=ctx.createGain();fBus=ctx.createGain();mBus.gain.value=0;fBus.gain.value=0;mBus.connect(comp);fBus.connect(comp);
@@ -988,10 +1003,11 @@ function hands(){const t=st.s;const sec=t%60,min=t/60%60,hr=t/3600%12;
  const W=$('wsvg');W.querySelector('.lxS').setAttribute('transform',`rotate(${Math.floor(sec)*6})`);W.querySelector('.lx24').setAttribute('transform',`rotate(${t/3600%24*15})`)}
 
 function floatAt(el,txt,bad,x,y){if(!cfg.floats)return;const f=document.createElement('div');f.className='float'+(bad?' bad':'');f.textContent=txt;const r=el.getBoundingClientRect();f.style.left=((x??r.width/2)-24)+'px';f.style.top=((y??r.height*.3)-20)+'px';el.appendChild(f);setTimeout(()=>f.remove(),950)}
-// devuelve false si el reloj roto ha fallado y ha restado 1 s
+// devuelve false si el reloj roto ha fallado: entonces resta lo mismo que habría sumado
+// (un clic resta el valor actual del clic con todas sus mejoras; el avance automático, el suyo)
 // cada clic desgasta el reloj; al pasar 1.000 se rompe y al pasar 1.500 queda muy roto
 function wearClick(){if(st.dmg>=2)return;st.wear++;if(st.wear>=WEAR[st.dmg+1]){st.dmg++;st.fixed=false;const w=$('watch');floatAt(w,st.dmg>1?tx('w.very'):tx('w.broke'),true);snd('fail');renderShop()}}
-function advance(v){if(broken()&&!AU('castor')&&Math.random()<DMG[st.dmg].fail){st.s=Math.max(0,st.s-1);return false}add(v);return true}
+function advance(v,loss=v){if(broken()&&!AU('castor')&&Math.random()<DMG[st.dmg].fail){st.s=Math.max(0,st.s-loss);return false}add(v);return true}
 // el oro sale de cada minuto generado (clics + avance automático), aunque luego gastes ese tiempo
 function add(v){const real=v;st.s+=real;st.total+=real;st.mAcc+=real;if(st.s>st.maxS)st.maxS=st.s;
  // Cofre del tesoro: cada hora generada da un % del oro que tengas (+2 % por nivel)
@@ -1063,8 +1079,8 @@ function click(x,y){
   const v=Math.min(clickVal(),st.s);st.s-=v;st.cAcc+=v;st.clicks++;unlock('clic');wearClick();
   const gs=goldSec(),n=Math.floor(st.cAcc/gs);if(n>0){st.cAcc-=n*gs;award(n,TV('corrupto',st.perm.corrupto,1)*(AU('gato')?2:1))}
   const w=$('watch');snd('fail');floatAt(w,v?'−'+short(v)+' s':'0 s',true,x,y);w.classList.add('hit');setTimeout(()=>w.classList.remove('hit'),80);render();return}
- const v=clickVal()*(AU('carpintero')&&(st.clicks+1)%10===0?10:1),ok=advance(v);st.clicks++;unlock('clic');wearClick();
- const w=$('watch');snd(ok?'hand':'fail');floatAt(w,ok?'+'+short(v)+' s':tx('f.fail'),!ok,x,y);
+ const cv=clickVal(),v=cv*(AU('carpintero')&&(st.clicks+1)%10===0?10:1),ok=advance(v,cv);st.clicks++;unlock('clic');wearClick();
+ const w=$('watch');snd(ok?'hand':'fail');floatAt(w,ok?'+'+short(v)+' s':tx('f.fail',{v:short(cv)}),!ok,x,y);
  w.classList.add('hit');setTimeout(()=>w.classList.remove('hit'),80);
  render()}
 
@@ -1181,7 +1197,7 @@ $('oTut').onclick=()=>{tut={done:{},off:false};tutSave();snd('tick');$('oTut').t
 addEventListener('resize',tutTick);setInterval(tutTick,500);
 
 
-function save(){if(noSave)return;if(!document.hidden)st.lastSeen=Date.now();try{localStorage.setItem('relojero-v6',JSON.stringify(st))}catch(e){$('saved').textContent=tx('noSave')}}
+function save(){if(noSave)return;if(!document.hidden)st.lastSeen=Date.now();try{localStorage.setItem('relojero-v6',JSON.stringify(st))}catch(e){$('saved').textContent=tx('noSave')}cgPush()}
 setInterval(save,5000);
 
 const CIRC=766.5;
@@ -1189,7 +1205,7 @@ function loop(now){
  const dt=Math.min(1,(now-last)/1000);last=now;if(paused){requestAnimationFrame(loop);return}acc+=dt;
  // Tiempo real: cada segundo real suma (nivel) segundos al reloj
  if(st.lv.treal){st.rAcc=(st.rAcc||0)+dt;if(st.rAcc>=1){const n=Math.floor(st.rAcc);st.rAcc-=n;add(n*TV('treal',st.lv.treal,0));render()}}
- let ticked=false;if(!auto())acc=0;else while(acc>=interval()){acc-=interval();if(!advance(passVal())){snd('fail');floatAt($('watch'),tx('f.fail'),true)}else snd('soft');ticked=true}
+ let ticked=false;if(!auto())acc=0;else while(acc>=interval()){acc-=interval();const pv=passVal();if(!advance(pv)){snd('fail');floatAt($('watch'),tx('f.fail',{v:short(pv)}),true)}else snd('soft');ticked=true}
  $('ring').setAttribute('stroke-dashoffset',CIRC*(1-acc/interval()));$('ringSq').setAttribute('stroke-dashoffset',CIRC*(1-acc/interval()));
  if(ticked)render();
  requestAnimationFrame(loop)}
@@ -1223,10 +1239,10 @@ const hasSave=()=>st.total>0||st.p>0||st.pp>0;
 let fromGame=false;
 function view(id){if(id==='mMain')fromGame=false;$('menu').dataset.v=id;for(const v of ['mLogin','mMain','mConfirm','mSettings','mLogros','mTienda'])$(v).hidden=v!==id;const f=$(id).querySelector('button:not(:disabled),input');if(f)f.focus()}
 function menuInfo(){$('mLogN').textContent=LOGROS.filter(l=>logros[l.id]).length+' / '+LOGROS.length;$('mContInfo').textContent=hasSave()?`${tier(st.p)[0]} · ${hms(st.s).txt} · ${tx('p.gold',{n:short(st.gold)})}`:tx('m.none')}
-function openMenu(){paused=true;save();menuInfo();const c=$('mCont');c.disabled=!hasSave();
+function openMenu(){paused=true;cgPlay(false);save();menuInfo();const c=$('mCont');c.disabled=!hasSave();
  c.classList.toggle('big',hasSave());$('mNew').classList.toggle('big',!hasSave());
  fromGame=false;$('menu').classList.add('on');view('mMain')}
-function closeMenu(){$('menu').classList.remove('on');paused=false;last=performance.now();renderShop();render();if(st.inShop)openPerm();else showAway();tutTick()}
+function closeMenu(){$('menu').classList.remove('on');paused=false;cgPlay(true);last=performance.now();renderShop();render();if(st.inShop)openPerm();else showAway();tutTick()}
 function newGame(){st=fresh();st.startedAt=Date.now();acc=0;lastClick=0;$('prest').classList.remove('on');save();closeMenu()}
 $('mCont').onclick=()=>{snd('tick');closeMenu()};
 $('mNew').onclick=()=>{snd('tick');hasSave()?view('mConfirm'):newGame()};
@@ -1371,8 +1387,10 @@ function showAway(){if(!away||$('menu').classList.contains('on')||st.inShop)retu
  $('awL').innerHTML=[tx('away.s',{d:dur(a.s)}),a.g>=1?tx('away.g',{g:short(a.g)}):'',a.pp?tx('away.pp',{n:a.pp}):''].filter(Boolean).map(x=>'<li>'+x+'</li>').join('');
  $('awayWin').classList.add('on');tutTick();setTimeout(()=>$('awOk').focus(),50)}
 $('awOk').onclick=()=>{$('awayWin').classList.remove('on');snd('tick');tutTick()};
-document.addEventListener('visibilitychange',()=>{if(noSave)return;if(document.hidden){st.lastSeen=Date.now();try{localStorage.setItem('relojero-v6',JSON.stringify(st))}catch(e){}}else{offline();renderShop();render();showAway()}});
-addEventListener('pagehide',()=>{if(noSave)return;st.lastSeen=Date.now();try{localStorage.setItem('relojero-v6',JSON.stringify(st))}catch(e){}});
+document.addEventListener('visibilitychange',()=>{if(noSave)return;if(document.hidden){st.lastSeen=Date.now();try{localStorage.setItem('relojero-v6',JSON.stringify(st))}catch(e){}cgPush()}else{offline();renderShop();render();showAway()}});
+addEventListener('pagehide',()=>{if(noSave)return;st.lastSeen=Date.now();try{localStorage.setItem('relojero-v6',JSON.stringify(st))}catch(e){}cgPush()});
+// si el jugador entra o sale de su cuenta de CrazyGames, el SDK cambia de partida guardada: se carga la suya
+if(CG)try{CG.user.addAuthListener(()=>{noSave=true;try{for(const k of CG_KEYS){const v=CG.data.getItem(k);if(v!=null)localStorage.setItem(k,v);else localStorage.removeItem(k)}}catch(e){}location.reload()})}catch(e){}
 // ---- cuenta y guardado en la nube (Supabase). Es opcional: sin sesión se juega como invitado y todo sigue en este dispositivo ----
 // Para activarlo, rellena NUBE con la URL y la clave pública (anon) de tu proyecto de Supabase. Vacío = no aparece nada.
 const NUBE={url:'https://fehgazfbtgcxchroolof.supabase.co',key:'sb_publishable_f4r7qSDzmuuAkFOKSCMWpA_NQcd0-my'};
@@ -1385,12 +1403,12 @@ const NATIVO=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNative
 const APP_VUELTA='com.oriongames.relojero://login';
 const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})();
 // CrazyGames no permite inicios de sesión propios (Google, correo): allí se juega como invitado y más adelante se usará su cuenta
-const onCrazy=(()=>{const a=[location.hostname,document.referrer];try{if(location.ancestorOrigins)a.push(...location.ancestorOrigins)}catch(e){}return a.some(x=>/crazygames\./i.test(x||''))})();
+const onCrazy=!!CG||(()=>{const a=[location.hostname,document.referrer];try{if(location.ancestorOrigins)a.push(...location.ancestorOrigins)}catch(e){}return a.some(x=>/crazygames\./i.test(x||''))})();
 const nubeOn=!!(NUBE.url&&NUBE.key)&&!onCrazy;
 // el botón de Google solo aparece si Google está activado en Supabase
 let googleOn=false;if(nubeOn)fetch(NUBE.url+'/auth/v1/settings',{headers:{apikey:NUBE.key}}).then(r=>r.json()).then(j=>{googleOn=!!(j&&j.external&&j.external.google);gVis()}).catch(()=>{});
 function gVis(){$('aGoogle').hidden=$('aOr').hidden=inFrame||!googleOn}
-let sb=null,user=null,syncing=false,syncT=0,delArm=false,pend=null,mailTo='';
+let sb=null,user=null,syncing=false,syncT=0,delArm=false,mailTo='';
 let sync={};try{sync=JSON.parse(localStorage.getItem(SYNC_KEY)||'{}')}catch(e){}
 // sin cuentas (p. ej. en CrazyGames) los colores son libres; con cuentas, hace falta sesión. Mientras Supabase carga, se fía de la sesión guardada
 let authReady=false;const hadSes=(()=>{try{return !!localStorage.getItem('relojero-sesion')}catch(e){return false}})();
@@ -1401,10 +1419,14 @@ const syncSave=()=>{try{localStorage.setItem(SYNC_KEY,JSON.stringify(sync))}catc
 function blob(){if(!noSave){st.lastSeen=st.lastSeen||Date.now();try{localStorage.setItem('relojero-v6',JSON.stringify(st))}catch(e){}}
  const o={};for(const k of NUBE_KEYS){const v=localStorage.getItem(k);if(v!=null)o[k]=v}o.at=Date.now();return o}
 // huella de la partida sin la hora de guardado, para saber si ha cambiado desde la última sincronización
-function huella(o){let t='';for(const k of NUBE_KEYS){let v=o[k]||'';if(k==='relojero-v6')v=v.replace(/"lastSeen":\d+,?/,'');t+=k+'='+v+'|'}let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h.toString(36)}
+// sinLog: sin los logros, que no se eligen entre nube y dispositivo sino que se juntan
+function huella(o,sinLog){let t='';for(const k of NUBE_KEYS){if(sinLog&&k==='relojero-logros')continue;let v=o[k]||'';if(k==='relojero-v6')v=v.replace(/"lastSeen":\d+,?/,'');t+=k+'='+v+'|'}let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h.toString(36)}
+// logros de la cuenta: se juntan los de la nube y los de este dispositivo (gana la fecha más antigua de cada uno)
+const leerLog=v=>{try{const o=JSON.parse(v||'{}');return o&&typeof o==='object'?o:{}}catch(e){return {}}};
+function juntarLogros(nube){let cambia=false;for(const id in nube){const t=+nube[id];if(t>0&&(!logros[id]||t<logros[id])){logros[id]=t;cambia=true}}
+ if(cambia){try{localStorage.setItem('relojero-logros',JSON.stringify(logros))}catch(e){}menuInfo();if(!$('mLogros').hidden)renderLogs();if(!$('mTienda').hidden)renderShopLook()}
+ return Object.keys(logros).some(id=>!nube[id]||+nube[id]!==logros[id])} // true si a la nube le falta alguno
 const blobHasGame=o=>{try{const g=JSON.parse(o['relojero-v6']||'{}');return (g.total||0)>0||(g.pp||0)>0||(g.p||0)>0}catch(e){return false}};
-function resumen(o){let g={};try{g=JSON.parse(o['relojero-v6']||'{}')}catch(e){}
- return tx('sync.sum',{pp:short(g.pp||0),s:dur(g.s||0),g:short(g.gold||0),t:hace(o.at)})}
 const hace=t=>{if(!t)return '';const d=(Date.now()-t)/1000;return d<60?tx('acc.justNow'):tx('acc.ago',{d:dur(d)})};
 function nubeLib(){return new Promise((ok,ko)=>{if(window.supabase)return ok();const sc=document.createElement('script');sc.src=NUBE_LIB;sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc)})}
 async function nubeInit(){if(!nubeOn)return;renderAcct();
@@ -1420,27 +1442,39 @@ async function nubeInit(){if(!nubeOn)return;renderAcct();
   Capacitor.addListener('App','appUrlOpen',d=>vuelta(d&&d.url));
   Capacitor.nativePromise('App','getLaunchUrl').then(d=>vuelta(d&&d.url)).catch(()=>{})}
  setInterval(()=>{if(user&&!document.hidden&&!paused)syncNow()},60000);
+ onLogro=()=>{if(!user)return;clearTimeout(syncT);syncT=setTimeout(()=>syncNow(),3000)};
  document.addEventListener('visibilitychange',()=>{if(!user||noSave)return;if(document.hidden)subir(blob(),true);else syncNow()})}
 async function leerNube(){const {data,error}=await sb.from('partidas').select('data,updated_at').eq('user_id',user.id).maybeSingle();if(error)throw error;return data}
-async function subir(o,silent){if(!user||noSave)return;const h=huella(o);if(silent&&h===sync.h&&sync.uid===user.id)return;
+async function subir(o,silent){if(!user||noSave)return;if(silent&&huella(o)===sync.hl&&sync.uid===user.id)return;
+ // antes de subir se juntan los logros que haya en la nube (de otro dispositivo), para no borrarlos nunca
+ const r=await leerNube();if(r&&juntarLogros(leerLog(r.data?.['relojero-logros']))!==null){const v=localStorage.getItem('relojero-logros');if(v!=null)o['relojero-logros']=v}
+ const hl=huella(o),h=huella(o,true);
  const {data,error}=await sb.from('partidas').upsert({user_id:user.id,data:o,updated_at:new Date().toISOString()}).select('updated_at').single();if(error)throw error;
- sync={uid:user.id,rev:data.updated_at,h,at:o.at};syncSave();renderAcct()}
-function bajar(row){noSave=true;const o=row.data||{};for(const k of NUBE_KEYS){if(o[k]!=null)localStorage.setItem(k,o[k]);else localStorage.removeItem(k)}
- sync={uid:user.id,rev:row.updated_at,h:huella(o),at:o.at};syncSave();location.reload()}
-// compara la partida de la nube con la de este dispositivo: sube, baja o pregunta cuál conservar
+ sync={v:2,uid:user.id,rev:data.updated_at,h,hl,at:o.at};syncSave();renderAcct()}
+function bajar(row){noSave=true;const o=row.data||{};for(const k of NUBE_KEYS){if(k==='relojero-logros')continue;if(o[k]!=null)localStorage.setItem(k,o[k]);else localStorage.removeItem(k)}
+ juntarLogros(leerLog(o['relojero-logros']));
+ sync={v:2,uid:user.id,rev:row.updated_at,h:huella(o,true),hl:huella(o),at:o.at};syncSave();location.reload()}
+// con sesión iniciada la partida vive en la nube: este dispositivo solo guarda una copia de trabajo y nunca se pregunta cuál conservar.
+// - Primera vez en este dispositivo con la cuenta: si la nube ya tiene partida, se usa la de la nube (la de invitado se aparta y vuelve al cerrar sesión);
+//   si la nube está vacía, la partida de invitado pasa a la cuenta.
+// - Después: si la nube ha cambiado desde la última vez (otro dispositivo), manda la nube; si no, se sube lo de aquí.
+// Los logros no se eligen: se juntan siempre (ver juntarLogros).
 async function syncNow(recien){if(!sb||!user||syncing||noSave)return;syncing=true;renderAcct();
- try{const row=await leerNube(),loc=blob(),lh=huella(loc),mine=sync.uid===user.id;
-  if(!row){await subir(loc)}
-  else{const cloudNew=!mine||row.updated_at!==sync.rev,localNew=!mine?blobHasGame(loc)&&lh!==huella(row.data||{}):lh!==sync.h;
-   if(!cloudNew){if(localNew)await subir(loc)}
-   else if(!localNew||!blobHasGame(loc)){bajar(row);return}
-   else if(!blobHasGame(row.data||{})){await subir(loc)}
-   else{pend={row,loc};$('syC').textContent=resumen(row.data||{});$('syH').textContent=resumen(loc);paused=true;$('syncWin').classList.add('on');setTimeout(()=>$('syUseC').focus(),50)}}
-  if(recien&&!pend)floatMsg(tx('acc.welcome'))}
+ try{const row=await leerNube(),loc0=blob(),mine=sync.uid===user.id,cloudGame=!!row&&blobHasGame(row.data||{});
+  if(!mine&&cloudGame){if(!sync.uid)apartarInvitado(loc0);bajar(row);return}
+  if(mine&&row&&row.updated_at!==sync.rev){bajar(row);return}
+  const faltan=row?juntarLogros(leerLog(row.data?.['relojero-logros'])):false,loc=blob(),lh=huella(loc,true);
+  if(!mine||!row||faltan||(sync.v?lh!==sync.h:huella(loc0)!==sync.h))await subir(loc);
+  if(recien)floatMsg(tx('acc.welcome'))}
  catch(e){console.warn('nube',e)}
  finally{syncing=false;renderAcct()}}
-$('syUseC').onclick=()=>{if(!pend)return;snd('tick');$('syncWin').classList.remove('on');bajar(pend.row)};
-$('syUseH').onclick=async()=>{if(!pend)return;snd('tick');pend=null;$('syncWin').classList.remove('on');paused=$('menu').classList.contains('on');try{await subir(blob())}catch(e){console.warn('nube',e)}};
+// la partida de invitado se guarda aparte mientras hay sesión, para recuperarla al cerrarla (los logros no: se quedan en la cuenta)
+const INV_KEY='relojero-invitado';
+function apartarInvitado(o){if(!blobHasGame(o))return;const g={};for(const k of NUBE_KEYS)if(k!=='relojero-logros'&&o[k]!=null)g[k]=o[k];try{localStorage.setItem(INV_KEY,JSON.stringify(g))}catch(e){}}
+// quita de este dispositivo la copia de la cuenta y deja la partida de invitado apartada (o ninguna). Recarga el juego
+function dejarCuenta(msg){noSave=true;let g={};try{g=JSON.parse(localStorage.getItem(INV_KEY)||'{}')}catch(e){}
+ try{for(const k of NUBE_KEYS){if(g[k]!=null)localStorage.setItem(k,g[k]);else localStorage.removeItem(k)}localStorage.removeItem(INV_KEY);if(msg)sessionStorage.setItem('relojero-aviso',msg)}catch(e){}
+ location.reload()}
 function floatMsg(m){const tt=$('toast');tt.innerHTML='<div><b></b></div>';tt.querySelector('b').textContent=m;tt.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>tt.classList.remove('on'),3500)}
 function renderAcct(){const box=$('acct'),ma=$('mAcct');box.hidden=ma.hidden=!nubeOn;if(!nubeOn)return;ma.textContent=tx(user?'m.out':'m.in');const B=$('acctB');
  if(!user){$('acctL').textContent=tx('acc.guestL');B.innerHTML='';const b=document.createElement('button');b.className='btn big';b.textContent=tx('acc.login');b.onclick=openAcct;B.appendChild(b);return}
@@ -1448,11 +1482,15 @@ function renderAcct(){const box=$('acct'),ma=$('mAcct');box.hidden=ma.hidden=!nu
  B.innerHTML='';const mk=(k,fn,cls)=>{const b=document.createElement('button');b.className='btn'+(cls?' '+cls:'');b.textContent=tx(k);b.onclick=fn;B.appendChild(b);return b};
  mk('acc.now',()=>{snd('tick');syncNow()});mk('acc.out',salir);
  const d=mk(delArm?'acc.delSure':'acc.del',borrar,delArm?'danger2':'');if(delArm)d.style.width='100%'}
-async function salir(){snd('tick');try{await sb.auth.signOut()}catch(e){}user=null;sync={};syncSave();renderAcct();lookAuth();floatMsg(tx('acc.outOk'));if($('menu').classList.contains('on'))openAcct(true)}
+// al cerrar sesión los logros se quedan en la cuenta: se suben antes y este dispositivo vuelve a los de invitado (ninguno)
+// al cerrar sesión se sube todo a la nube y este dispositivo deja de tener la partida y los logros de la cuenta: vuelve la de invitado
+// si no se puede subir (sin conexión), no se cierra la sesión, para no perder lo jugado
+async function salir(){snd('tick');if(user&&!noSave)try{await subir(blob())}catch(e){console.warn('nube',e);floatMsg(tx('acc.err'));return}
+ try{await sb.auth.signOut()}catch(e){}user=null;sync={};syncSave();dejarCuenta('acc.outOk')}
 // menú: con sesión cierra la sesión y vuelve a la pantalla de inicio de sesión; como invitado lleva a ella
 $('mAcct').onclick=()=>{user?salir():openAcct()};
 async function borrar(){if(!delArm){delArm=true;renderAcct();setTimeout(()=>{delArm=false;renderAcct()},6000);return}
- delArm=false;try{const {error}=await sb.rpc('borrar_cuenta');if(error)throw error;await sb.auth.signOut();user=null;sync={};syncSave();noSave=true;for(const k of NUBE_KEYS)localStorage.removeItem(k);location.reload()}catch(e){console.warn('nube',e);floatMsg(tx('acc.err'))}}
+ delArm=false;try{const {error}=await sb.rpc('borrar_cuenta');if(error)throw error;await sb.auth.signOut();user=null;sync={};syncSave();dejarCuenta()}catch(e){console.warn('nube',e);floatMsg(tx('acc.err'))}}
 // ventana de inicio de sesión: Google (fuera de marcos, porque Google no deja iniciar sesión dentro de un iframe) o correo + código
 function acctStep(n){$('aStep1').hidden=n!==1;$('aStep2').hidden=n!==2;$('aErr').textContent=''}
 // la pantalla de inicio de sesión es una vista del menú; «Jugar como invitado» lleva al menú de inicio
@@ -1473,12 +1511,15 @@ $('aBack').onclick=()=>{snd('tick');acctStep(1);$('aMail').focus()};
 
 offline();
 relocalize();
+if(CG)try{CG.game.loadingStop()}catch(e){}
 openMenu();
 // primera pantalla: inicio de sesión (con opción de invitado) salvo que ya haya sesión guardada o se vuelva de Google
 if(nubeOn){let ses=false;try{ses=!!localStorage.getItem('relojero-sesion')}catch(e){}if(!ses&&!/[?&#](code|access_token)=/.test(location.href))openAcct(true)}
 nubeInit();
+// aviso que deja el cierre de sesión antes de recargar
+try{const m=sessionStorage.getItem('relojero-aviso');if(m){sessionStorage.removeItem('relojero-aviso');setTimeout(()=>floatMsg(tx(m)),300)}}catch(e){}
 requestAnimationFrame(loop);
-}
+})();
 </script>
 </body>
 </html>
