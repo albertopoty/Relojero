@@ -54,10 +54,6 @@ jobs:
           KEY_B64: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
           STORE_PW: ${{ secrets.UPLOAD_STORE_PASSWORD }}
         run: |
-          if [ "${{ github.event_name }}" = push ]; then
-            keytool -genkeypair -keystore "$RUNNER_TEMP/subida.jks" -storetype PKCS12 -alias subida -keyalg RSA -keysize 2048 -validity 365 -storepass prueba123 -keypass prueba123 -dname CN=prueba
-            KEY_B64=$(base64 -w0 "$RUNNER_TEMP/subida.jks"); STORE_PW=prueba123
-          fi
           if [ -n "$KEY_B64" ]; then
             echo "$KEY_B64" | base64 -d > "$RUNNER_TEMP/subida.jks"
             echo "UPLOAD_KEYSTORE_FILE=$RUNNER_TEMP/subida.jks" >> "$GITHUB_ENV"
@@ -77,8 +73,6 @@ jobs:
           cp android/app/build/outputs/bundle/release/app-release.aab "$n.aab"
           echo "AAB=$n.aab" >> "$GITHUB_ENV"
           echo "Versión ${VERSION_NAME} (código ${VERSION_CODE}), firmado: ${FIRMADO}" >> "$GITHUB_STEP_SUMMARY"
-      - name: Comprobar firma
-        run: jarsigner -verify -verbose:summary "$AAB" | tail -3; keytool -printcert -jarfile "$AAB" | head -5
       - uses: actions/upload-artifact@v5
         with:
           name: El-Relojero-AAB
