@@ -1,0 +1,87 @@
+# Compila el paquete AAB de versión (release) para Google Play, firmado con la clave de subida.
+# Se lanza a mano: pestaña Actions → «AAB para Google Play» → Run workflow.
+#
+# Secretos del repositorio (Settings → Secrets and variables → Actions):
+#   UPLOAD_KEYSTORE_BASE64   la clave de subida (.jks) en base64
+#   UPLOAD_STORE_PASSWORD    su contraseña
+#   PLAY_SERVICE_ACCOUNT_JSON (opcional) cuenta de servicio de Play Console: si existe y eliges una pista,
+#                            el AAB se sube solo a Play Console como borrador
+#
+# Sin la clave sale un AAB sin firmar: sirve para comprobar que compila, pero Google Play no lo acepta.
+name: AAB para Google Play
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: 'Versión que verán los jugadores (p. ej. 1.0.0)'
+        required: true
+        default: '1.0.0'
+      track:
+        description: 'Subir a Play Console (necesita PLAY_SERVICE_ACCOUNT_JSON)'
+        type: choice
+        options: [no, internal, alpha]
+        default: 'no'
+  push:
+    branches: ['claude/**']
+    paths: ['.github/workflows/aab.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  aab:
+    runs-on: ubuntu-latest
+    env:
+      # versionCode: tiene que subir en cada envío a Google Play; 100 + nº de ejecución de este flujo
+      VERSION_CODE: ${{ 100 + github.run_number }}
+      VERSION_NAME: ${{ inputs.version_name || '1.0.0' }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Preparar la web y Android
+        run: npm ci && npm run sync
+      - name: Recuperar la clave de subida
+        env:
+          KEY_B64: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
+          STORE_PW: ${{ secrets.UPLOAD_STORE_PASSWORD }}
+        run: |
+          if [ -n "$KEY_B64" ]; then
+            echo "$KEY_B64" | base64 -d > "$RUNNER_TEMP/subida.jks"
+            echo "UPLOAD_KEYSTORE_FILE=$RUNNER_TEMP/subida.jks" >> "$GITHUB_ENV"
+            echo "UPLOAD_STORE_PASSWORD=$STORE_PW" >> "$GITHUB_ENV"
+            echo "FIRMADO=si" >> "$GITHUB_ENV"
+          else
+            echo "::warning::No hay clave de subida en los secretos: el AAB saldrá SIN firmar y Google Play no lo aceptará."
+            echo "FIRMADO=no" >> "$GITHUB_ENV"
+          fi
+      - name: Compilar el AAB
+        working-directory: android
+        run: chmod +x gradlew && ./gradlew bundleRelease --no-daemon
+      - name: Renombrar
+        run: |
+          n="El-Relojero-${VERSION_NAME}-${VERSION_CODE}"
+          [ "$FIRMADO" = si ] || n="$n-SIN-FIRMAR"
+          cp android/app/build/outputs/bundle/release/app-release.aab "$n.aab"
+          echo "AAB=$n.aab" >> "$GITHUB_ENV"
+          echo "Versión ${VERSION_NAME} (código ${VERSION_CODE}), firmado: ${FIRMADO}" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v5
+        with:
+          name: El-Relojero-AAB
+          path: ${{ env.AAB }}
+      - name: Subir a Play Console (borrador)
+        if: inputs.track != '' && inputs.track != 'no' && env.FIRMADO == 'si'
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.oriongames.relojero
+          releaseFiles: ${{ env.AAB }}
+          track: ${{ inputs.track }}
+          status: draft

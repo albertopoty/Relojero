@@ -1,6 +1,11 @@
 apply plugin: 'com.android.application'
 
 def buildNumber = (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+// versión de Google Play: el flujo «AAB para Google Play» pasa VERSION_CODE (sube en cada envío) y VERSION_NAME (p. ej. 1.0.0)
+def playCode = System.getenv('VERSION_CODE')
+def playName = System.getenv('VERSION_NAME')
+// clave de subida de Google Play: solo existe en los secretos de GitHub, nunca en el repositorio
+def upKeystore = System.getenv('UPLOAD_KEYSTORE_FILE')
 
 android {
     namespace = "com.oriongames.relojero"
@@ -10,8 +15,8 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         // en GitHub Actions cada compilación sube el número, para que se pueda instalar encima de la anterior
-        versionCode = buildNumber
-        versionName = "0.1." + buildNumber
+        versionCode = playCode ? playCode.toInteger() : buildNumber
+        versionName = playName ?: ("0.1." + buildNumber)
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -28,12 +33,21 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        if (upKeystore) {
+            release {
+                storeFile file(upKeystore)
+                storePassword System.getenv('UPLOAD_STORE_PASSWORD')
+                keyAlias System.getenv('UPLOAD_KEY_ALIAS') ?: 'subida'
+                keyPassword System.getenv('UPLOAD_KEY_PASSWORD') ?: System.getenv('UPLOAD_STORE_PASSWORD')
+            }
+        }
     }
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
         }
         release {
+            if (upKeystore) signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
