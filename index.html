@@ -62,7 +62,7 @@ h1{font:700 clamp(28px,5vw,44px)/1.05 Cinzel,serif;margin:0;text-align:center;co
 .watch.cool svg{animation:nope .25s}
 @keyframes nope{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .top{display:flex;justify-content:flex-end;margin-bottom:-36px}
-.menu{position:fixed;inset:0;display:none;place-items:center;overflow-y:auto;padding:24px 16px;background:radial-gradient(120% 90% at 50% 0%,var(--bg),var(--bg2));z-index:20}.menu.on{display:grid}
+.menu{position:fixed;inset:0;display:none;place-items:start center;overflow-y:auto;padding:24px 16px;background:radial-gradient(120% 90% at 50% 0%,var(--bg),var(--bg2));z-index:20}.menu.on{display:grid}
 .mcard{width:min(100%,380px);text-align:center;display:grid;gap:10px}
 .mclock{width:min(62vw,220px);margin:0 auto 6px;filter:drop-shadow(0 16px 24px rgba(0,0,0,.45))}
 .menu{transition:background .6s}
@@ -73,6 +73,8 @@ h1{font:700 clamp(28px,5vw,44px)/1.05 Cinzel,serif;margin:0;text-align:center;co
 .mclock.night #mS line{stroke:#ff6b6b}
 #mNow{font-weight:700;color:var(--ink);margin:0}
 .menu h1{font-size:clamp(36px,9vw,52px)}
+.menu .mcard{margin:auto 0}
+@media(max-height:600px){.menu{padding:12px 16px}.mclock{width:min(30vh,150px);margin-bottom:0}.menu h1{font-size:clamp(30px,7vh,40px);margin:0}.menu .sub{margin:2px 0 6px}}
 .mview{display:grid;gap:10px;margin-top:14px}.mview[hidden]{display:none}
 .btn.wide{width:100%;font-size:17px;padding:14px;color:var(--ink);border-color:var(--brass2)}
 .btn.big.wide{color:#2b1a12}.btn small{display:block;font-weight:600;font-size:13px;opacity:.8;margin-top:2px}
@@ -824,8 +826,8 @@ let cfg={music:true,mvol:.5,sound:true,vol:.5,floats:true,motion:true,mode:'auto
 // modo día / noche: automático según la hora local (de 7:00 a 20:59 es de día), o fijado en Ajustes
 const isNight=()=>cfg.mode==='noche'||(cfg.mode!=='dia'&&(()=>{const H=new Date().getHours();return H<7||H>=21})());
 try{const c=JSON.parse(localStorage.getItem('relojero-ajustes')||'{}');cfg={...cfg,...c};
- // primera vez: idioma del jugador (en CrazyGames, el de su sistema); español si es español, si no inglés
- if(!c.lang){let loc='';try{loc=(CG&&CG.user.systemInfo&&CG.user.systemInfo.locale)||navigator.language||''}catch(e){}cfg.lang=!loc||/^es/i.test(loc)?'es':'en'}}catch(e){}
+ // primera vez: idioma del jugador (en CrazyGames, el de su sistema); español si es español, si no inglés (en CrazyGames, inglés si no hay idioma)
+ if(!c.lang){let loc='';try{loc=(CG&&CG.user.systemInfo&&CG.user.systemInfo.locale)||navigator.language||''}catch(e){}cfg.lang=/^es/i.test(loc)||(!loc&&!CG)?'es':'en'}}catch(e){}
 LANG=I18N[cfg.lang]?cfg.lang:'es';
 // ---- logros: se guardan aparte de la partida y no se borran con "Nueva partida" ----
 const LOGROS=[
@@ -1513,6 +1515,8 @@ offline();
 relocalize();
 if(CG)try{CG.game.loadingStop()}catch(e){}
 openMenu();
+// en CrazyGames se entra directo a jugar (su guía pide juego inmediato): continúa la partida o empieza una nueva
+if(CG)hasSave()?closeMenu():newGame();
 // primera pantalla: inicio de sesión (con opción de invitado) salvo que ya haya sesión guardada o se vuelva de Google
 if(nubeOn){let ses=false;try{ses=!!localStorage.getItem('relojero-sesion')}catch(e){}if(!ses&&!/[?&#](code|access_token)=/.test(location.href))openAcct(true)}
 nubeInit();
