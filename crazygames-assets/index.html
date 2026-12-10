@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
+<title>El Relojero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: juego de taller de relojería, cálido y artesanal
+   IDEA: la caja de un reloj de bolsillo de latón sobre terciopelo burdeos
+   PICTURE: una esfera grande que se pulsa; las agujas marcan todo tu tiempo
+   COLOUR and TYPE: burdeos profundo, latón, esfera marfil; Cinzel + Figtree
+   LAYOUT: reloj arriba con el marcador, taller de mejoras debajo en tarjetas */
+:root{color-scheme:light dark;
+--bg:light-dark(#6b1f2b,#2a0c12);--bg2:light-dark(#571822,#1d080d);
+--ink:#f7efe0;--soft:light-dark(#e9d6bf,#cdb59a);
+--brass:#d9b45a;--brass2:#a8822f;--dial:#f8f2e4;--dialink:#2b1a12;
+--card:light-dark(#7a2733,#3a1219);--line:light-dark(#8f3a45,#521d26)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+/* CrazyGames pide que no se pueda seleccionar texto (lupa y menú contextual en móvil) */
+html.cg body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,var(--bg),var(--bg2));color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px);max-width:1100px;margin:0 auto}
+h1{font:700 clamp(28px,5vw,44px)/1.05 Cinzel,serif;margin:0;text-align:center;color:var(--brass);letter-spacing:.02em;text-wrap:balance}
+.sub{text-align:center;color:var(--soft);margin:6px 0 0}
+.stage{margin-top:16px!important;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center;margin-top:24px}
+.watch{position:relative;width:min(100%,400px);margin:0 auto;aspect-ratio:1/1.12;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation}
+.watch svg{width:100%;height:100%;display:block;filter:drop-shadow(0 18px 28px rgba(0,0,0,.45));transition:transform .08s}
+.watch:active svg,.watch.hit svg{transform:scale(.97)}
+.watch:focus{outline:none}.watch:focus-visible{outline:3px solid var(--brass);outline-offset:6px;border-radius:50%}
+.float{position:absolute;pointer-events:none;font:800 22px Figtree;color:var(--brass);text-shadow:0 2px 6px rgba(0,0,0,.5);animation:up .9s ease-out forwards;white-space:nowrap}
+@keyframes up{to{transform:translateY(-70px);opacity:0}}
+.board{display:grid;gap:14px}
+.tlab{font-size:12px;color:var(--soft);margin-top:4px}
+.time{font:700 clamp(30px,6vw,50px)/1 Cinzel,serif;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.days{color:var(--brass);font-weight:600;min-height:1.5em}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.stat b{display:block;font-size:22px;color:var(--brass);white-space:nowrap}
+.stat span{font-size:13px;color:var(--soft)}
+.hud{display:flex!important;flex-wrap:nowrap;justify-content:center;gap:8px;max-width:100%;margin:18px auto 0!important}
+.hud .hitem{padding:6px 14px;min-width:0;background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:999px;min-height:46px}
+.hud .hitem.pres{border-color:#8a6bb0;background:linear-gradient(135deg,rgba(185,150,224,.2),rgba(0,0,0,.18));border-radius:999px;padding:6px 14px}
+.hud .hitem.pres{flex-wrap:nowrap}.hud .hitem svg{width:26px;height:26px;flex:none}.hud .hitem b{font-size:clamp(18px,4.6vw,24px)}.hud .hitem{gap:7px}.pbar{position:relative;flex:0 1 auto;width:clamp(64px,22vw,150px);height:16px;background:rgba(0,0,0,.35);border-radius:9px;overflow:hidden;margin-left:4px}.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8a6bb0,#d9c2f5);transition:width .3s}
+.pbar small{position:absolute;inset:0;display:grid;place-items:center;font:700 11px Figtree,sans-serif;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.hitem{position:relative;display:flex;align-items:center;gap:10px}.hitem svg{width:34px;height:34px;transition:transform .2s}.hitem b{font:700 28px/1 Cinzel,serif;color:#ffe29a;white-space:nowrap;font-variant-numeric:tabular-nums}.hitem.pres b{color:#f3e3ff}
+.hitem.pop svg{transform:scale(1.25) rotate(-12deg)}
+.stat.wide2{grid-column:1/-1}
+
+.repair{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:14px;align-items:center;background:linear-gradient(135deg,rgba(217,180,90,.2),rgba(0,0,0,.15));border:2px dashed var(--brass);border-radius:18px;padding:16px;margin-bottom:22px}.repair[hidden]{display:none}
+.repair svg{width:52px;height:52px}.repair h3{font:700 22px/1.1 Cinzel,serif;color:var(--brass);margin:0 0 4px}.repair p{margin:0;font-size:14px;color:var(--soft)}
+@media(max-width:600px){.repair{grid-template-columns:52px minmax(0,1fr)}.repair .btn{grid-column:1/-1}}
+.fx{font-size:13px;color:var(--ink);margin-top:4px}.fx b{color:#ffe29a}
+.gold{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:center;background:linear-gradient(135deg,rgba(217,180,90,.22),rgba(217,180,90,.06));border:1px solid var(--brass2);border-radius:16px;padding:12px 16px}
+.gold .coin{width:44px;height:44px;grid-row:span 2;transition:transform .2s}.gold.pop .coin{transform:scale(1.25) rotate(-12deg)}
+.gold b{font:700 28px/1 Cinzel,serif;color:#ffe29a;white-space:nowrap}.gold span{font-size:13px;color:var(--soft)}
+.gbar{grid-column:1/-1;height:8px;background:rgba(0,0,0,.3);border-radius:5px;overflow:hidden;margin-top:6px}.gbar i{display:block;height:100%;width:0;background:#e8c565}
+.up.pp{background:linear-gradient(160deg,var(--card),rgba(255,255,255,.08));border-style:dashed}
+.up.g{background:linear-gradient(160deg,var(--card),rgba(217,180,90,.12))}
+.watch.cool svg{animation:nope .25s}
+@keyframes nope{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.top{display:flex;justify-content:flex-end;margin-bottom:-36px}
+.menu{position:fixed;inset:0;display:none;place-items:start center;overflow-y:auto;padding:24px 16px;background:radial-gradient(120% 90% at 50% 0%,var(--bg),var(--bg2));z-index:20}.menu.on{display:grid}
+.mcard{width:min(100%,380px);text-align:center;display:grid;gap:10px}
+.mclock{width:min(62vw,220px);margin:0 auto 6px;filter:drop-shadow(0 16px 24px rgba(0,0,0,.45))}
+.menu{transition:background .6s}
+.mclock #mDial,.mclock #mTicks line,.mclock #mH,.mclock #mM{transition:fill .6s,stroke .6s}
+.mclock.night #mDial{fill:url(#gDialN)}
+.mclock.night #mTicks line{stroke:#efe2c6}
+.mclock.night #mH,.mclock.night #mM{fill:#efe2c6}
+.mclock.night #mS line{stroke:#ff6b6b}
+#mNow{font-weight:700;color:var(--ink);margin:0}
+.menu h1{font-size:clamp(36px,9vw,52px)}
+.menu .mcard{margin:auto 0}
+@media(max-height:600px){.menu{padding:12px 16px}.mclock{width:min(30vh,150px);margin-bottom:0}.menu h1{font-size:clamp(30px,7vh,40px);margin:0}.menu .sub{margin:2px 0 6px}}
+.mview{display:grid;gap:10px;margin-top:14px}.mview[hidden]{display:none}
+.btn.wide{width:100%;font-size:17px;padding:14px;color:var(--ink);border-color:var(--brass2)}
+.btn.big.wide{color:#2b1a12}.btn small{display:block;font-weight:600;font-size:13px;opacity:.8;margin-top:2px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.danger2{background:#c2544a;border-color:#c2544a;color:#fff}
+.warn{color:var(--soft);margin:0}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-height:48px;text-align:left}
+.opt select{font:inherit;font-size:15px;background:var(--bg);color:var(--ink);border:1px solid var(--brass2);border-radius:10px;padding:8px 10px;min-height:40px;max-width:60%}
+.opt input[type=checkbox]{width:22px;height:22px;accent-color:var(--brass)}.opt input[type=range]{width:50%;accent-color:var(--brass)}.opt .ctl{display:flex;align-items:center;gap:14px;width:62%}.opt .ctl input[type=range]{flex:1;width:auto;min-width:0}.opt .ctl input:disabled{opacity:.4}
+.still .watch svg,.still .up,.still .menu{transition:none;animation:none}.still .float{animation-duration:.01s}
+.float.bad{color:#ff9a8f}
+#crack{transition:opacity .4s}
+.modal{position:fixed;inset:0;display:none;place-items:center;background:rgba(20,5,8,.72);padding:16px;z-index:10}.modal.on{display:grid}
+.corr{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;background:linear-gradient(135deg,rgba(155,107,214,.25),rgba(126,224,161,.08));border:1px solid #9b6bd6;border-radius:16px;padding:12px 14px}.corr[hidden]{display:none}
+.corr>svg{width:44px;height:44px}.corr b{display:block;color:#e6d2ff;font-weight:800}.corr span{font-size:13px;color:var(--soft)}
+.corr .btn{color:#e6d2ff;border-color:#9b6bd6;font-weight:700}.corr.on{box-shadow:0 0 0 2px #7ee0a1 inset}.corr.on .btn{background:#9b6bd6;color:#1b0e26}
+@media(max-width:600px){.corr{grid-template-columns:44px minmax(0,1fr)}.corr .btn{grid-column:1/-1}}
+.watch.corrupt svg{filter:hue-rotate(230deg) saturate(1.4) drop-shadow(0 0 18px rgba(126,224,161,.55))}
+.float.bad.cr{color:#c9a0ff}
+.hamrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}.hamrow span{font-size:13px;color:var(--soft);flex:1 1 180px}
+.btn.hammer{display:inline-flex;align-items:center;gap:8px;color:var(--ink);border-color:var(--brass2);font-weight:700}.btn.hammer svg{width:26px;height:26px}
+.btn.hammer:not(:disabled):hover{background:rgba(255,255,255,.06)}
+.logs{list-style:none;margin:0;padding:0;display:grid;gap:8px;text-align:left}
+.logs li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.logs li svg{width:40px;height:40px}.logs b{display:block;color:var(--ink)}.logs span{font-size:13px;color:var(--soft)}
+.logs li.off{opacity:.55}.logs li.off b{color:var(--soft)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,140%);background:var(--bg);border:2px solid var(--brass);border-radius:16px;padding:10px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 14px 30px rgba(0,0,0,.45);z-index:30;transition:transform .35s;max-width:calc(100vw - 32px)}
+.toast.on{transform:translate(-50%,0)}.toast svg{width:36px;height:36px;flex:none}.toast small{display:block;color:var(--soft);font-size:12px}.toast b{color:var(--brass)}
+.wsvg .mdl,.wsvg .hv,.wsvg .dc{display:none}
+.wsvg .dsq,.wsvg .gsq,.wsvg .rsq,.wsvg.m-smart .dround,.wsvg.m-smart .ground,.wsvg.m-smart .rg,.wsvg.m-smart .rg0{display:none}.wsvg.m-smart .dsq,.wsvg.m-smart .gsq,.wsvg.m-smart .rsq{display:inline}
+.wsvg.h-navidad .dc-navidad,.wsvg.h-primavera .dc-primavera,.wsvg.h-otono .dc-otono,.wsvg.h-otono .hv-otono{display:inline}.wsvg.m-smart .dc-round,.wsvg:not(.m-smart) .dc-rect{display:none}
+.wsvg.m-clasico .m-clasico,.wsvg.m-lujoso .m-lujoso,.wsvg.m-smart .m-smart,.wsvg.h-clasicas .hv-clasicas,.wsvg.h-navidad .hv-navidad,.wsvg.h-primavera .hv-primavera{display:inline}
+.wsvg.m-lujoso .dial{fill:url(#gDialLux)}.wsvg.m-lujoso .tk line{stroke:#cfd6de}.wsvg.m-lujoso .nm{fill:#e9edf2;font-size:15px}.wsvg.m-lujoso .sd{fill:#e9edf2}.wsvg.m-lujoso .sdc{stroke:#cfd6de;stroke-opacity:.8}
+.wsvg.m-lujoso .n3,.wsvg.m-lujoso .n9{display:none}
+.wsvg.m-lujoso .rg,.wsvg.m-lujoso .rg0{stroke:#cfd6de}.wsvg.m-lujoso .hub{fill:url(#gSilver)}
+.wsvg.m-smart .dial{fill:url(#gScreen)}.wsvg.m-smart .tk line{stroke:#5ee0ff}.wsvg.m-smart .nm{display:none}.wsvg.m-smart .sd{display:none}.wsvg.m-smart .sdc{stroke:#5ee0ff}
+.wsvg.m-smart .tk,.wsvg.m-smart .hH,.wsvg.m-smart .hM,.wsvg.m-smart .hS,.wsvg.m-smart .hub,.wsvg.m-smart .sdc{display:none}
+.wsvg.m-smart .dT{fill:#e8fbff}.wsvg.m-smart .dS,.wsvg.m-smart .dD{fill:#5ee0ff}
+.wsvg.m-smart.h-navidad .dT{fill:#ff6b6b}.wsvg.m-smart.h-navidad .dS,.wsvg.m-smart.h-navidad .dD,.wsvg.m-smart.h-navidad .sd{fill:#7ddc95}.wsvg.m-smart.h-navidad .rg,.wsvg.m-smart.h-navidad .rg0,.wsvg.m-smart.h-navidad .rsq{stroke:#7ddc95}
+.wsvg.m-smart.h-primavera .dT{fill:#ffb3d1}.wsvg.m-smart.h-primavera .dS,.wsvg.m-smart.h-primavera .dD,.wsvg.m-smart.h-primavera .sd{fill:#9be07a}.wsvg.m-smart.h-primavera .rg,.wsvg.m-smart.h-primavera .rg0,.wsvg.m-smart.h-primavera .rsq{stroke:#9be07a}
+.wsvg.h-pascua .dc-pascua,.wsvg.h-pascua .hv-pascua{display:inline}
+.wsvg.m-smart.h-pascua .dT{fill:#c9a7ff}.wsvg.m-smart.h-pascua .dS,.wsvg.m-smart.h-pascua .dD,.wsvg.m-smart.h-pascua .sd{fill:#ffe27a}.wsvg.m-smart.h-pascua .rg,.wsvg.m-smart.h-pascua .rg0,.wsvg.m-smart.h-pascua .rsq{stroke:#ffe27a}
+.wsvg.h-verano .dc-verano,.wsvg.h-verano .hv-verano{display:inline}
+.wsvg.m-smart.h-verano .dT{fill:#ffd34d}.wsvg.m-smart.h-verano .dS,.wsvg.m-smart.h-verano .dD,.wsvg.m-smart.h-verano .sd{fill:#4fd1e8}.wsvg.m-smart.h-verano .rg,.wsvg.m-smart.h-verano .rg0,.wsvg.m-smart.h-verano .rsq{stroke:#4fd1e8}
+.wsvg.h-halloween .dc-halloween,.wsvg.h-halloween .hv-halloween{display:inline}
+.wsvg.m-smart.h-halloween .dT{fill:#ff8c1a}.wsvg.m-smart.h-halloween .dS,.wsvg.m-smart.h-halloween .dD,.wsvg.m-smart.h-halloween .sd{fill:#b46cff}.wsvg.m-smart.h-halloween .rg,.wsvg.m-smart.h-halloween .rg0,.wsvg.m-smart.h-halloween .rsq{stroke:#b46cff}
+.wsvg.m-smart.h-otono .dT{fill:#ffa64d}.wsvg.m-smart.h-otono .dS,.wsvg.m-smart.h-otono .dD,.wsvg.m-smart.h-otono .sd{fill:#e0a526}.wsvg.m-smart.h-otono .rg,.wsvg.m-smart.h-otono .rg0,.wsvg.m-smart.h-otono .rsq{stroke:#e0a526}
+.wsvg.m-smart .rg,.wsvg.m-smart .rg0,.wsvg.m-smart .rsq{stroke:#5ee0ff}.wsvg.m-smart .hub{fill:#5ee0ff;stroke:#0a0c0f}
+.wsvg.m-lujoso .hv-clasicas path,.wsvg.m-smart .hv-clasicas path{fill:#f4ead2}.wsvg.m-smart .hv-clasicas line,.wsvg.m-smart .hv-clasicas circle{stroke:#ff5a7a;fill:#ff5a7a}
+.wsvg.night.m-clasico .dial{fill:url(#gDialN)}.wsvg.night.m-clasico .tk line{stroke:#efe2c6}.wsvg.night.m-clasico .nm{fill:#efe2c6}.wsvg.night.m-clasico .sd{fill:#ffb3b3}.wsvg.night.m-clasico .sdc{stroke:#efe2c6}
+.wsvg.night.m-clasico .rg,.wsvg.night.m-clasico .rg0{stroke:#efe2c6}.wsvg.night.m-clasico .hv-clasicas path{fill:#efe2c6}.wsvg.night.m-clasico .hv-clasicas line,.wsvg.night.m-clasico .hv-clasicas circle{stroke:#ff6b6b;fill:#ff6b6b}
+.wsvg.day.m-lujoso .dial{fill:url(#gDialLuxDay)}.wsvg.day.m-lujoso .tk line{stroke:#4a5260}.wsvg.day.m-lujoso .nm,.wsvg.day.m-lujoso .sd{fill:#2b3340}.wsvg.day.m-lujoso .sdc{stroke:#4a5260}.wsvg.day.m-lujoso .rg,.wsvg.day.m-lujoso .rg0{stroke:#6f767e}
+.wsvg.day.m-lujoso .hv-clasicas path{fill:#1d2330}.wsvg.day.m-lujoso .luxsub circle[r="23"]{fill:#e9edf2}.wsvg.day.m-lujoso .luxsub text{fill:#3a4250}.wsvg.day.m-lujoso .sTk line,.wsvg.day.m-lujoso .hTk line{stroke:#6f767e}.wsvg.day.m-lujoso .lx24 path,.wsvg.day.m-lujoso .luxsub circle[r="2.2"]{fill:#2b3340}
+.wsvg.day.m-smart .dial{fill:url(#gScreenDay)}.wsvg.day.m-smart .dT{fill:#10161c}.wsvg.day.m-smart .dS,.wsvg.day.m-smart .dD,.wsvg.day.m-smart .sd{fill:#0a7fa0}.wsvg.day.m-smart .rg,.wsvg.day.m-smart .rg0,.wsvg.day.m-smart .rsq{stroke:#0a7fa0}
+.wsvg.day.m-smart.h-navidad .dT{fill:#c81e1e}.wsvg.day.m-smart.h-navidad .dS,.wsvg.day.m-smart.h-navidad .dD,.wsvg.day.m-smart.h-navidad .sd{fill:#1f7a3a}
+.wsvg.day.m-smart.h-primavera .dT{fill:#d6407e}.wsvg.day.m-smart.h-primavera .dS,.wsvg.day.m-smart.h-primavera .dD,.wsvg.day.m-smart.h-primavera .sd{fill:#3f8f3a}
+.wsvg.day.m-smart.h-otono .dT{fill:#c4501b}.wsvg.day.m-smart.h-otono .dS,.wsvg.day.m-smart.h-otono .dD,.wsvg.day.m-smart.h-otono .sd{fill:#9a6a10}
+.wsvg.day.m-smart.h-pascua .dT{fill:#7a4fc4}.wsvg.day.m-smart.h-pascua .dS,.wsvg.day.m-smart.h-pascua .dD,.wsvg.day.m-smart.h-pascua .sd{fill:#a67c00}
+.wsvg.day.m-smart.h-verano .dT{fill:#d98a00}.wsvg.day.m-smart.h-verano .dS,.wsvg.day.m-smart.h-verano .dD,.wsvg.day.m-smart.h-verano .sd{fill:#0a8fa8}
+.wsvg.day.m-smart.h-halloween .dT{fill:#e06a00}.wsvg.day.m-smart.h-halloween .dS,.wsvg.day.m-smart.h-halloween .dD,.wsvg.day.m-smart.h-halloween .sd{fill:#6b3fa0}
+.wsvg.day.m-smart .tk line{stroke:#0a7fa0}
+.shopPrev{display:grid;place-items:center;background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:16px;padding:14px}.shopPrev svg{width:min(56vw,190px);height:auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.4))}
+.shopNote{font:500 12px Figtree,sans-serif;color:var(--soft)}
+.shopSec{font:700 18px Cinzel,serif;color:var(--brass);margin:12px 0 0;text-align:left}
+.items{list-style:none;margin:0;padding:0;display:grid;gap:8px;text-align:left}
+.items li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
+.items li.sel{border-color:var(--brass);box-shadow:0 0 0 1px var(--brass) inset}
+.items b{display:block;color:var(--ink)}.items span{font-size:13px;color:var(--soft)}.items .btn{padding:8px 12px;min-height:40px;font-size:14px;color:var(--ink);border-color:var(--brass2)}
+.items li.locked b{color:var(--soft)}.items em{font-style:normal;color:var(--brass);font-size:12px}
+.sw{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.swc{width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,.35);cursor:pointer;padding:0}.swc.on{border-color:#fff;box-shadow:0 0 0 2px var(--brass)}.swc:focus-visible{outline:2px solid var(--brass);outline-offset:2px}.swc.lk{position:relative;opacity:.45;filter:grayscale(.5)}.swc.lk:after{content:'';position:absolute;inset:3px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='5' y='11' width='14' height='10' rx='2' fill='%23fff' stroke='%23000' stroke-width='1.5'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3' fill='none' stroke='%23fff' stroke-width='3'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E")}
+.colLock{display:block;margin-top:6px;background:none;border:0;padding:4px 0;min-height:32px;font:600 13px Figtree,system-ui,sans-serif;color:var(--brass);text-decoration:underline;cursor:pointer;text-align:left}
+.items .btn.eq{background:var(--brass);color:#2b1a12;border-color:var(--brass)}
+.mrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.acct{display:grid;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;text-align:left}.acct[hidden]{display:none}.acct b{color:var(--ink)}.acct small{color:var(--soft);font-size:13px}.acct .mrow{justify-content:flex-start}
+.aform{display:grid;gap:10px;text-align:left;margin:0 0 14px}.aform[hidden]{display:none}.aform input{font:inherit;font-size:17px;background:var(--card);color:var(--ink);border:1px solid var(--brass2);border-radius:10px;padding:10px 12px;min-height:44px;width:100%;box-sizing:border-box}
+.aform input.code{letter-spacing:.4em;text-align:center;font-size:22px}.anote{font-size:13px!important;color:var(--soft)}.aerr{color:#ff9a8f!important;font-size:14px!important;min-height:1em}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#1f1f1f;border-color:#dadce0;font-weight:700;width:100%}.gbtn svg{width:20px;height:20px}
+.sor{display:flex;align-items:center;gap:10px;color:var(--soft);font-size:13px}.sor:before,.sor:after{content:"";flex:1;border-top:1px solid var(--line)}
+.shopkeep{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:end;margin-bottom:18px}.relojero{width:150px;height:auto}
+.shopkeep h3{text-align:left!important}
+.bubble{position:relative;background:var(--dial,#f8f2e4);color:#2b1a12;border-radius:16px;padding:14px 16px;font-size:16px;line-height:1.45;margin:6px 0 10px}
+.bubble::before{content:"";position:absolute;left:-12px;bottom:18px;border:8px solid transparent;border-right:12px solid var(--dial,#f8f2e4);border-left:0}
+.ppline{margin:0;color:var(--soft);text-align:left!important}
+@media(max-width:600px){.shopkeep{grid-template-columns:90px minmax(0,1fr);gap:12px}.relojero{width:90px}.bubble{font-size:15px}}
+.wheelWrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:20px;align-items:center;margin:4px 0 22px}
+.wheel svg{width:100%;max-width:440px;display:block;margin:0 auto}
+.wbg{fill:#3a1219;stroke:url(#gBrass);stroke-width:8}.wtrack{fill:none;stroke:rgba(255,255,255,.12);stroke-width:4}.warc{fill:none;stroke:#d9b45a;stroke-width:4;stroke-linecap:round}
+.wn{cursor:pointer;outline:none}.wn .wc{fill:#571822;stroke:#a8822f;stroke-width:2.5;transition:stroke .2s}.wn.can .wc{stroke:#ffe29a;stroke-width:3}.wn.sel .wc{fill:#7a2733;stroke:#fff;stroke-width:3}
+.wn.lock .wc{fill:#2a1015;stroke:#5a3a40}.wn:focus-visible .wc{stroke:#fff;stroke-width:4}
+.wr{font:700 13px Cinzel,serif;fill:#d9b45a;text-anchor:middle}.wn.lock .wr{fill:#7a6a70}
+.wcen{fill:#f8f2e4;stroke:url(#gBrass);stroke-width:5}.wpp{font:700 30px Cinzel,serif;fill:#6b1f2b;text-anchor:middle}.wppl{font:600 11px Figtree,sans-serif;fill:#6b4a3a;text-anchor:middle}
+.wdet{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;text-align:left}
+.wdh{display:flex;gap:12px;align-items:center}.wdh svg{width:48px;height:48px;flex:none}.wdh small{display:block;color:var(--soft);font-size:13px}.wdh b{font:700 20px/1.15 Cinzel,serif;color:var(--brass)}
+.wdd{margin:10px 0 6px;color:var(--soft);font-size:14px;text-align:left!important}.wdet .fx{font-size:15px;margin:0 0 12px;text-align:left!important}.wdet .btn{width:100%}
+@media(max-width:700px){.wheelWrap{grid-template-columns:minmax(0,1fr)}}
+.mbox.wide{max-width:960px;width:100%;max-height:calc(100vh - 32px);overflow-y:auto;text-align:left}.mbox.wide h3,.mbox.wide>p{text-align:center}.mbox.wide .shop{margin:4px 0 22px}.mbox.wide #permGo{display:block;margin:0 auto}
+.ppnum{font:700 22px Cinzel,serif;color:#f3e3ff}
+.mbox{background:var(--bg);border:2px solid var(--brass);border-radius:22px;padding:clamp(22px,4vw,36px);max-width:460px;text-align:center;box-shadow:0 30px 60px rgba(0,0,0,.5)}
+.mbox h3{font:700 clamp(28px,5vw,40px)/1.05 Cinzel,serif;color:var(--brass);margin:0 0 10px}.mbox p{margin:0 0 18px;color:var(--soft)}
+.btn.big{background:var(--brass);color:#2b1a12;border-color:var(--brass);font-weight:800;font-size:17px;padding:14px 22px}.btn.big:hover{color:#2b1a12;filter:brightness(1.1)}
+.tier{display:inline-block;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px;color:var(--ink)}
+.hint{font-size:14px;color:var(--soft);margin:0}
+h2{font:700 26px/1.1 Cinzel,serif;color:var(--brass);margin:8px 0 4px}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:12px;margin-top:14px}
+.up{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;color:var(--ink);font:inherit;cursor:pointer;min-height:44px;transition:transform .1s,border-color .2s,opacity .2s}
+.up:hover:not(:disabled){border-color:var(--brass);transform:translateY(-2px)}
+.up:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.up:disabled{opacity:.5;cursor:not-allowed}
+.up svg{width:52px;height:52px}
+.up .n{font-weight:800;display:flex;justify-content:space-between;gap:8px}
+.up .n em{font-style:normal;color:var(--brass);font-size:14px;white-space:nowrap}
+.up .d{font-size:13px;color:var(--soft);line-height:1.35}
+.up .c{font-weight:700;color:var(--brass);font-size:14px;white-space:nowrap;margin-top:4px}
+.foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:24px;color:var(--soft);font-size:13px}
+.btn{background:transparent;border:1px solid var(--line);color:var(--soft);border-radius:10px;padding:10px 14px;font:inherit;cursor:pointer;min-height:44px}
+.btn:hover{border-color:var(--brass);color:var(--ink)}
+.btn.danger{border-color:#e0806f;color:#ffd2c8}
+@media(max-width:700px){.stage{grid-template-columns:minmax(0,1fr)}.time{text-align:center}.days{text-align:center}.tlab{text-align:center}.watch{width:min(100%,320px)}}
+@media(prefers-reduced-motion:reduce){.watch.cool svg{animation:none}.float{animation-duration:.01s}.watch svg,.up{transition:none}}
+
+/* ---- pantallas fijas, sin desplazamiento vertical ---- */
+html,body{height:100%}body{overflow:hidden}
+.app{height:100vh;height:100dvh;display:flex;flex-direction:column;max-width:1100px;margin:0 auto;padding:max(8px,var(--safe-area-inset-top,env(safe-area-inset-top))) 12px max(8px,var(--safe-area-inset-bottom,env(safe-area-inset-bottom)))}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ttl{font-size:clamp(20px,5.5vw,30px)!important;margin:0}
+.ibtn{width:44px;height:44px;flex:none;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.22);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.ibtn svg{width:24px;height:24px}.ibtn:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.ibtn .i-clock,.app.onup .ibtn .i-up{display:none}.app.onup .ibtn .i-clock{display:block}
+.app .hud{margin:8px auto 0!important;flex:none}
+.scr{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding-top:8px}.scr[hidden]{display:none}
+.wwrap{flex:1 1 auto;min-height:120px;display:flex;justify-content:center}
+#scrGame .watch{width:auto;height:100%;max-width:100%;margin:0}
+.info{flex:none;display:grid;gap:8px}
+.info .time{font-size:clamp(26px,7vw,42px);text-align:center}.info .tlab,.info .days{text-align:center}
+.info .stats{gap:8px}.info .stat{padding:8px 12px}.info .stat b{font-size:18px}
+.info .repair{margin:0;padding:10px 12px;gap:10px;grid-template-columns:36px minmax(0,1fr) auto}.info .repair svg{width:36px;height:36px}.info .repair h3{font-size:17px}.info .repair p{font-size:12px}
+.info .repair .btn{padding:10px 14px;font-size:15px}
+.info .corr{padding:8px 12px}.info .corr>svg{width:34px;height:34px}.info .hamrow span{font-size:12px}
+@media(max-width:600px){.info .repair{grid-template-columns:36px minmax(0,1fr)}.info .repair .btn{grid-column:1/-1}}
+@media(min-width:820px) and (min-aspect-ratio:1/1){#scrGame{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-items:center}#scrGame[hidden]{display:none}.wwrap{height:100%;min-height:0;align-items:center}#scrGame .watch{height:100%;max-height:100%;width:auto;max-width:100%}.info{align-content:center}}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;flex:none}
+.tab{font:700 15px Cinzel,serif;color:var(--soft);background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:12px;padding:8px;min-height:48px;cursor:pointer}
+.tab small{display:block;font:500 11px Figtree,sans-serif;margin-top:2px}.tab.on{color:var(--brass);border-color:var(--brass);background:var(--card)}
+.tpanel{flex:1;min-height:0;overflow-y:auto}
+.tpanel .shop{margin:0;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}.tpanel .shop[hidden]{display:none}
+.tpanel .up{padding:10px 12px;grid-template-columns:40px minmax(0,1fr);gap:10px}.tpanel .up svg{width:40px;height:40px}
+.tpanel .up .d{font-size:12px}.tpanel .up .fx{font-size:13px;margin-top:2px}.tpanel .up .c{margin-top:2px}
+.scr .foot{margin:0;flex:none;justify-content:center;font-size:12px}
+.toast:not(.on){transform:translate(-50%,calc(100% + 40px));visibility:hidden}
+@media(max-height:720px){.tpanel .up .d{display:none}.info .hamrow span,.info .repair p,.info .tlab{display:none}.info .time{font-size:26px}.info .stat{padding:6px 10px}}
+.afig{position:absolute;right:max(0px,calc(50% - 48vw));top:4px;width:clamp(52px,14vw,76px);height:clamp(52px,14vw,76px);padding:4px;border-radius:50%;border:2px solid var(--brass);background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.18),rgba(0,0,0,.25));cursor:pointer;z-index:2;animation:bob 2.4s ease-in-out infinite}
+.afig svg{width:100%;height:100%}.afig[hidden]{display:none}
+@keyframes bob{50%{transform:translateY(-4px) rotate(-3deg)}}
+.wwrap{position:relative}
+.autos .up.auto{cursor:default}.autos .up.auto.on{border-color:#7ee0a1;box-shadow:0 0 0 1px #7ee0a1 inset}.autos .up.lock .n{color:var(--soft)}
+.autos .ab{margin-top:6px;padding:6px 12px;min-height:36px;font-size:14px;color:var(--ink);border-color:var(--brass2)}.autos .up.on .ab{border-color:#7ee0a1}
+.anote{grid-column:1/-1;margin:0 0 4px;font-size:13px;color:var(--soft)}.anote b{color:var(--brass)}
+@media(prefers-reduced-motion:reduce){.afig{animation:none}}
+.still .afig{animation:none}
+
+/* tutorial: burbuja con flecha que señala dónde tocar; no bloquea los toques */
+.tut{position:fixed;z-index:15;pointer-events:none;background:#fff8e6;color:#2b1a12;border:2px solid var(--brass);border-radius:14px;padding:10px 12px 6px;box-shadow:0 8px 24px rgba(0,0,0,.4);font-size:15px;line-height:1.35;text-align:left}
+.tut[hidden]{display:none}.tut p{margin:0;font-weight:600}
+.tutB{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:4px}
+.tutB button{pointer-events:auto}
+.tutSkip{background:none;border:0;color:#7d5c1c;font:600 13px Figtree,system-ui,sans-serif;text-decoration:underline;padding:6px 0;min-height:32px;cursor:pointer}
+.tut .btn{padding:6px 16px;min-height:36px;font-size:14px;color:#2b1a12;background:var(--brass);border-color:#7d5c1c}
+.tutA{position:absolute;z-index:-1;width:14px;height:14px;background:#fff8e6;border:2px solid var(--brass);transform:translateX(-50%) rotate(45deg)}
+.tutA.up{top:-9px;border-right:0;border-bottom:0}.tutA.down{bottom:-9px;border-left:0;border-top:0}.tutA[hidden]{display:none}
+.tutHi{animation:tutHi 1.4s ease-in-out infinite}
+@keyframes tutHi{0%,100%{box-shadow:0 0 0 0 rgba(255,226,154,.9)}50%{box-shadow:0 0 0 8px rgba(255,226,154,0)}}
+body.still .tutHi{animation:none;box-shadow:0 0 0 3px #ffe29a}
+#oTut{font-size:15px;padding:10px}
+.awL{list-style:none;padding:0;margin:4px 0 16px;display:grid;gap:6px}.awL li{background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-weight:800;color:#ffe29a;font-size:18px}
+
+/* ---- reorganización: casa y engranaje arriba, Mejoras abajo, inicio de sesión como primera pantalla ---- */
+.bar{gap:6px}.bar .hud{margin:0!important;flex:1 1 auto;min-width:0;gap:6px}
+.bar .hud .hitem{padding:4px 10px;min-height:44px;gap:5px}.bar .hud .hitem svg{width:22px;height:22px}.bar .hud .hitem b{font-size:clamp(16px,4.4vw,22px)}
+.bar .pbar{width:clamp(40px,16vw,150px)}
+.dock{flex:none;display:flex;justify-content:center;padding-top:8px}
+.upbtn{width:min(100%,520px);min-height:58px;display:flex;align-items:center;justify-content:center;gap:12px;border-radius:16px;border:2px solid #ffe29a;background:linear-gradient(180deg,#f0cf78,#c99a3a);color:#2b1a12;font:700 21px Cinzel,serif;letter-spacing:.03em;cursor:pointer;box-shadow:0 6px 0 #7d5c1c,0 12px 22px rgba(0,0,0,.4);margin-bottom:6px;transition:transform .08s,box-shadow .08s}
+.upbtn svg{width:28px;height:28px}.upbtn .i-clock{display:none}
+.upbtn:active{transform:translateY(4px);box-shadow:0 2px 0 #7d5c1c,0 6px 12px rgba(0,0,0,.4)}
+.upbtn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.app.onup .upbtn{background:rgba(0,0,0,.25);color:var(--brass);border-color:var(--brass);box-shadow:none;margin-bottom:0}
+.app.onup .upbtn .i-up{display:none}.app.onup .upbtn .i-clock{display:block}
+.toast{bottom:92px}
+.mpair{display:grid;grid-template-columns:1fr;gap:10px;margin-top:6px;padding-top:12px;border-top:1px solid var(--line)}.mpair .btn{min-height:44px}
+.menu[data-v=mSettings] .mclock,.menu[data-v=mSettings] .sub,.menu[data-v=mTienda] .mclock,.menu[data-v=mTienda] .sub,.menu[data-v=mLogros] .mclock,.menu[data-v=mLogros] .sub,.menu[data-v=mLogin] .sub{display:none}
+.menu[data-v=mLogin] .mclock{width:min(34vw,120px)}
+.lgT{margin:0;text-align:center}.lwhy{margin:0 0 4px;color:var(--soft);font-size:14px}
+#mLogin .aform{margin:0}.lpriv{text-align:center;margin:0}
+.btn.guest{color:var(--ink);border:2px solid var(--brass2);font-weight:700}
+.gbtn[hidden],.sor[hidden]{display:none}
+
+/* partida simplificada: Reparar a la izquierda, clics y cuerda a la derecha; martillo con marco rojo bajo Mejoras */
+.panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.panel .stat{padding:8px 12px}.panel .stat b{font-size:18px}.panel .stat span{font-size:12px;line-height:1.3;display:block}
+.info .panel .repair{grid-row:span 2;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:8px 10px;border-width:2px}
+.info .panel .repair svg{width:30px;height:30px}.info .panel .repair h3{font-size:15px;margin:0}.info .panel .repair p{display:none}
+.info .panel .repair .btn{width:100%;padding:8px 10px;font-size:15px;min-height:44px}
+.dock{flex-direction:column;align-items:center;gap:8px}
+.dock .hamrow{width:min(100%,520px);flex-wrap:nowrap;gap:10px;border:2px solid #c2544a;border-radius:14px;background:rgba(194,84,74,.12);padding:4px 10px 4px 4px}
+.dock .hamrow .btn.hammer{border:0;color:#ffd2c8;min-height:40px;padding:6px 8px;flex:none}.dock .hamrow .btn.hammer:not(:disabled){color:#fff}
+.dock .hamrow>span{font-size:12px;flex:1 1 auto;text-align:right}
+.app.onup .dock .hamrow{display:none}.info .panel .repair[hidden]{display:none}
+.dock .upbtn{margin-bottom:6px}
+/* Tienda a la derecha de Mejoras, dentro de la partida */
+.uprow{width:min(100%,520px);display:flex;gap:10px;align-items:stretch}.uprow .upbtn{flex:1 1 auto;width:auto;min-width:0}
+.shopbtn{flex:none;min-height:58px;margin-bottom:6px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 16px;border-radius:16px;border:2px solid var(--brass);background:rgba(0,0,0,.25);color:#ffe29a;font:700 17px Cinzel,serif;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.35);transition:transform .08s,box-shadow .08s}
+.shopbtn svg{width:24px;height:24px}.shopbtn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.35)}.shopbtn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.app.onup .shopbtn{box-shadow:none;margin-bottom:0}
+@media(max-width:380px){.shopbtn span{display:none}.shopbtn{padding:0 14px}}
+@media(max-height:720px){.upbtn,.shopbtn{min-height:50px}.info .panel .repair svg{display:none}}
+</style>
+</head>
+<body>
+<svg class="sdefs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
+          <radialGradient id="gBrass" cx="35%" cy="30%" r="80%">
+            <stop offset="0" stop-color="#ffe7a3"/><stop offset=".45" stop-color="#d9b45a"/><stop offset="1" stop-color="#7d5c1c"/>
+          </radialGradient>
+          <radialGradient id="gGold" cx="35%" cy="28%" r="80%">
+            <stop offset="0" stop-color="#fff6cf"/><stop offset=".4" stop-color="#f0c94a"/><stop offset="1" stop-color="#8f6510"/>
+          </radialGradient>
+          <radialGradient id="gSilver" cx="35%" cy="28%" r="85%">
+            <stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#cdd3da"/><stop offset="1" stop-color="#6f767e"/>
+          </radialGradient>
+          <radialGradient id="gDial" cx="40%" cy="35%" r="75%">
+            <stop offset="0" stop-color="#fffdf7"/><stop offset="1" stop-color="#e8dcc4"/>
+          </radialGradient>
+          <radialGradient id="gDialLux" cx="40%" cy="35%" r="75%">
+            <stop offset="0" stop-color="#26304f"/><stop offset="1" stop-color="#0b1022"/>
+          </radialGradient>
+          <radialGradient id="gScreen" cx="40%" cy="30%" r="80%">
+            <stop offset="0" stop-color="#18222c"/><stop offset="1" stop-color="#05080b"/>
+          </radialGradient>
+          <radialGradient id="gDialLuxDay" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d5dbe2"/></radialGradient>
+          <radialGradient id="gScreenDay" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#f4f8fa"/><stop offset="1" stop-color="#c9d3da"/></radialGradient>
+          <linearGradient id="gCase" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#5a5f68"/><stop offset=".5" stop-color="#2b2e34"/><stop offset="1" stop-color="#15171a"/>
+          </linearGradient>
+          <linearGradient id="gGlass" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/>
+          </linearGradient>
+          <pattern id="pCane" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><rect width="10" height="10" fill="#fff"/><rect width="5" height="10" fill="#d0202e"/></pattern>
+        <radialGradient id="gDialN" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#2a3350"/><stop offset="1" stop-color="#0c1020"/></radialGradient></defs></svg>
+<div class="app" id="app">
+  <header class="bar">
+    <button class="ibtn" id="toMenu" data-ia="nav.menu" aria-label="Menú de inicio" title="Menú de inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5L12 4l9 7.5M5.5 9.5V20h4.5v-6h4v6h4.5V9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <section class="hud" data-ia="hud" aria-label="Oro y prestigio">
+    <div class="hitem" id="goldBox" data-it="gold" title="Oro"><svg class="coin" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#a8822f"/><circle cx="20" cy="18.5" r="16" fill="#e8c565"/><circle cx="20" cy="18.5" r="11.5" fill="none" stroke="#a8822f" stroke-width="2"/><path d="M20 11v15M16 14.5h6a3 3 0 0 1 0 4h-4a3 3 0 0 0 0 4h6" fill="none" stroke="#7d5c1c" stroke-width="2.2" stroke-linecap="round"/></svg><b id="gold">0</b></div>
+    <div class="hitem pres" id="presBox" title="Prestigio"><svg class="star" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3l4.6 10.4 11.3 1.1-8.5 7.5 2.5 11.1L20 27.4l-9.9 5.7 2.5-11.1-8.5-7.5 11.3-1.1z" fill="#f3e3ff" stroke="#b996e0" stroke-width="2" stroke-linejoin="round"/></svg><b id="ppBig">0</b><div class="pbar" data-ia="pbar" aria-label="Progreso hacia el siguiente prestigio"><i id="pbar"></i><small id="pnextL">24h 00m</small></div></div>
+    </section>
+    <button class="ibtn" id="toSet" data-ia="nav.set" aria-label="Ajustes" title="Ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.5 7.5 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.5 7.5 0 0 0 7 6.5l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.5 7.5 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.5 7.5 0 0 0 2.6-1.5l2.4 1 2-3.4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+  </header>
+
+  <!-- pantalla 1: el reloj -->
+  <section class="scr" id="scrGame">
+    <div class="wwrap"><button class="afig" id="afig" hidden data-ia="afig" aria-label="Autómata activo"></button>
+    <div class="watch" id="watch" tabindex="0" role="button" data-ia="watch" aria-label="Pulsar el reloj">
+      <svg class="wsvg m-clasico h-clasicas" id="wsvg" viewBox="0 0 300 336" aria-hidden="true">
+        
+        <!-- modelo clásico: reloj de bolsillo de latón -->
+        <g class="mdl m-clasico">
+          <circle cx="150" cy="22" r="16" fill="none" stroke="url(#gBrass)" stroke-width="7"/>
+          <rect x="136" y="34" width="28" height="18" rx="4" fill="url(#gBrass)"/>
+          <rect x="132" y="48" width="36" height="8" rx="3" fill="#a8822f"/>
+          <circle cx="150" cy="186" r="146" fill="url(#gBrass)"/>
+          <circle cx="150" cy="186" r="134" fill="#8d6a24"/>
+        </g>
+        <!-- modelo lujoso: oro pulido con brillantes -->
+        <g class="mdl m-lujoso">
+          <!-- correa de eslabones de plata -->
+          <path d="M96 0h108v44l-8 10H104l-8-10z" fill="#5d646c"/>
+          <g class="links"></g>
+          <rect x="112" y="40" width="76" height="18" rx="5" fill="url(#gSilver)" stroke="#6f767e"/>
+          <circle cx="150" cy="186" r="148" fill="url(#gSilver)"/>
+          <circle cx="150" cy="186" r="140" fill="none" stroke="#ffffff" stroke-opacity=".7" stroke-width="1.5"/>
+          <g class="stones"></g>
+          <circle cx="150" cy="186" r="132" fill="#141a30"/>
+        </g>
+        <!-- modelo inteligente: caja negra con correa -->
+        <g class="mdl m-smart">
+          <rect class="sstrap" x="92" y="0" width="116" height="70" rx="10" fill="#1d2025"/><rect class="sstrap" x="92" y="302" width="116" height="34" rx="10" fill="#1d2025"/>
+          <path d="M100 8h100M100 18h100M100 318h100" stroke="#2b2f36" stroke-width="3"/>
+          <rect class="scase" x="14" y="44" width="272" height="284" rx="78" fill="url(#gCase)"/>
+          <rect x="284" y="150" width="10" height="44" rx="4" fill="#3b3f47"/><rect x="284" y="206" width="8" height="22" rx="3" fill="#5ee0ff"/>
+          <rect x="22" y="52" width="256" height="268" rx="72" fill="#0a0c0f"/>
+        </g>
+        <!-- adornos de temporada sobre la caja: nieve (navideñas) y flores (primaverales) -->
+        <g class="dc dc-navidad"><g class="dc-round snowcap"></g><g class="dc-rect snowcapR"></g></g>
+        <g class="dc dc-primavera"><g class="dc-round rimflowers"></g><g class="dc-rect cornerflowers"></g></g>
+        <g class="dc dc-otono"><g class="dc-round rimleaves"></g><g class="dc-rect cornerleaves"></g></g>
+        <g class="dc dc-pascua"><g class="dc-round" data-x="pascua-rim"></g><g class="dc-rect" data-x="pascua-cor"></g></g>
+        <g class="dc dc-verano"><g class="dc-round" data-x="verano-rim"></g><g class="dc-rect" data-x="verano-cor"></g></g>
+        <g class="dc dc-halloween"><g class="dc-round" data-x="halloween-rim"></g><g class="dc-rect" data-x="halloween-cor"></g></g>
+        <circle class="dial dround" cx="150" cy="186" r="128" fill="url(#gDial)"/>
+        <!-- inteligente: pantalla cuadrada con esquinas redondeadas -->
+        <rect class="dial dsq" x="32" y="62" width="236" height="248" rx="54" fill="url(#gScreen)"/>
+        <g class="dc dc-navidad flakes"></g>
+        <g class="dc dc-primavera petals"></g>
+        <g class="dc dc-otono fallen"></g>
+        <g class="dc dc-pascua"><g class="dc-round" data-x="pascua-dial"></g><g class="dc-rect" data-x="pascua-scr"></g></g>
+        <g class="dc dc-verano"><g class="dc-round" data-x="verano-dial"></g><g class="dc-rect" data-x="verano-scr"></g></g>
+        <g class="dc dc-halloween"><g class="dc-round" data-x="halloween-dial"></g><g class="dc-rect" data-x="halloween-scr"></g></g>
+        <!-- anillo de progreso del tic pasivo -->
+        <circle class="rg0" cx="150" cy="186" r="122" fill="none" stroke="#6b1f2b" stroke-opacity=".12" stroke-width="5"/>
+        <circle id="ring" class="rg" cx="150" cy="186" r="122" fill="none" stroke="#6b1f2b" stroke-width="5" stroke-linecap="round" transform="rotate(-90 150 186)" stroke-dasharray="766.5" stroke-dashoffset="766.5"/>
+        <rect class="rsq rsq0" x="38" y="68" width="224" height="236" rx="48" fill="none" stroke="#5ee0ff" stroke-opacity=".15" stroke-width="5"/>
+        <rect id="ringSq" class="rsq" x="38" y="68" width="224" height="236" rx="48" fill="none" stroke="#5ee0ff" stroke-width="5" stroke-linecap="round" pathLength="766.5" stroke-dasharray="766.5" stroke-dashoffset="766.5"/>
+        <g id="ticks" class="tk"></g>
+        <g id="nums" class="nm" font-family="Cinzel,serif" font-weight="700" font-size="19" fill="#2b1a12" text-anchor="middle" dominant-baseline="central"></g>
+        <!-- lujoso: dos esferas pequeñas (segundero pequeño y 24 horas) -->
+        <g class="mdl m-lujoso luxsub">
+          <g transform="translate(88 186)"><circle r="23" fill="#0c1124" stroke="url(#gSilver)" stroke-width="2.5"/><g class="sTk"></g><text y="11" text-anchor="middle" font-family="Figtree" font-weight="800" font-size="6.5" fill="#cfd6de" data-i="sec">SEG</text><g class="lxS"><line y1="4" y2="-18" stroke="#ff5a7a" stroke-width="1.4"/></g><circle r="2.2" fill="#e9edf2"/></g>
+          <g transform="translate(212 186)"><circle r="23" fill="#0c1124" stroke="url(#gSilver)" stroke-width="2.5"/><g class="hTk"></g><text y="-12" text-anchor="middle" font-family="Figtree" font-weight="800" font-size="6.5" fill="#cfd6de">24</text><text y="15" text-anchor="middle" font-family="Figtree" font-weight="800" font-size="6.5" fill="#cfd6de">12</text><g class="lx24"><path d="M-1.6 2L0-18L1.6 2Z" fill="#e9edf2"/></g><circle r="2.2" fill="#e9edf2"/></g>
+        </g>
+        <!-- inteligente: pantalla digital (día y hora del juego) -->
+        <g class="mdl m-smart digi" font-family="Figtree,system-ui,sans-serif" font-weight="800" text-anchor="middle">
+          <text class="dD" x="150" y="130" font-size="15" letter-spacing="2">DÍA 0</text>
+          <text class="dT" x="140" y="203" font-size="54">00:00</text>
+          <text class="dS" x="236" y="203" font-size="22">00</text>
+        </g>
+        <!-- subesfera: día actual del reloj (en el inteligente ya sale arriba en la pantalla) -->
+        <circle class="sdc" cx="150" cy="240" r="24" fill="none" stroke="#2b1a12" stroke-opacity=".3"/>
+        <text id="subDays" class="sd" text-anchor="middle" font-family="Figtree" font-weight="800" fill="#6b1f2b"><tspan id="subDayL" x="150" y="234" font-size="8" letter-spacing="1.5">DÍA</tspan><tspan id="subDayN" x="150" y="252" font-size="16">0</tspan></text>
+        <!-- agujas: clásicas, navideñas y primaverales -->
+        <g id="hH" class="hH">
+          <g class="hv hv-clasicas"><path d="M146 186 L148 118 L150 110 L152 118 L154 186 Z" fill="#2b1a12"/></g>
+          <g class="hv hv-navidad"><path d="M145 190 L145 124 Q145 108 157 108 Q166 108 166 118" fill="none" stroke="#8a0f1a" stroke-width="10" stroke-linecap="round"/><path d="M145 190 L145 124 Q145 108 157 108 Q166 108 166 118" fill="none" stroke="url(#pCane)" stroke-width="7" stroke-linecap="round"/></g>
+          <g class="hv hv-otono" data-o="h"></g>
+          <g class="hv hv-pascua" data-x="pascua-h"></g>
+          <g class="hv hv-verano" data-x="verano-h"></g>
+          <g class="hv hv-halloween" data-x="halloween-h"></g>
+          <g class="hv hv-primavera"><path d="M150 188 L150 122" stroke="#3f8f3a" stroke-width="4" stroke-linecap="round"/><path d="M150 132c-14-4-20-16-18-26 12 2 20 12 18 26z" fill="#6cc04a"/><path d="M150 150c12-4 18-14 16-22-10 2-17 10-16 22z" fill="#4fa83a"/></g>
+        </g>
+        <g id="hM" class="hM">
+          <g class="hv hv-clasicas"><path d="M147.5 186 L149 82 L150 74 L151 82 L152.5 186 Z" fill="#2b1a12"/></g>
+          <g class="hv hv-navidad"><path d="M148 188 L148 96 L152 96 L152 188 Z" fill="#7a4a26"/><path d="M150 72 L162 98 L156 98 L166 116 L134 116 L144 98 L138 98 Z" fill="#1f7a3a" stroke="#0f4d22" stroke-width="1.5"/><path d="M150 62l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#ffd34d"/><circle cx="144" cy="108" r="2.2" fill="#d0202e"/><circle cx="157" cy="104" r="2.2" fill="#ffd34d"/></g>
+          <g class="hv hv-otono" data-o="m"></g>
+          <g class="hv hv-pascua" data-x="pascua-m"></g>
+          <g class="hv hv-verano" data-x="verano-m"></g>
+          <g class="hv hv-halloween" data-x="halloween-m"></g>
+          <g class="hv hv-primavera"><path d="M150 188 L150 84" stroke="#3f8f3a" stroke-width="3" stroke-linecap="round"/><path d="M150 100c-12-6-16-18-12-26 10 4 15 14 12 26z" fill="#7ad15a"/><path d="M150 128c10-6 14-16 10-22-8 3-12 12-10 22z" fill="#4fa83a"/><path d="M150 84c10-6 12-14 8-20-8 2-10 10-8 20z" fill="#9be07a"/></g>
+        </g>
+        <g id="hS" class="hS">
+          <g class="hv hv-clasicas"><line x1="150" y1="210" x2="150" y2="70" stroke="#a3202f" stroke-width="2"/><circle cx="150" cy="210" r="5" fill="#a3202f"/></g>
+          <g class="hv hv-navidad"><line x1="150" y1="210" x2="150" y2="76" stroke="#d0202e" stroke-width="2"/><path d="M150 210c-8-2-12 4-14 8 6 0 10-2 14-8zM150 210c8-2 12 4 14 8-6 0-10-2-14-8z" fill="#1f7a3a"/><circle cx="148" cy="212" r="2.6" fill="#d0202e"/><circle cx="153" cy="213" r="2.6" fill="#d0202e"/><path d="M150 64l2.4 5 5.6.8-4 4 1 5.6-5-2.6-5 2.6 1-5.6-4-4 5.6-.8z" fill="#ffd34d"/></g>
+          <g class="hv hv-otono" data-o="s"></g>
+          <g class="hv hv-pascua" data-x="pascua-s"></g>
+          <g class="hv hv-verano" data-x="verano-s"></g>
+          <g class="hv hv-halloween" data-x="halloween-s"></g>
+          <g class="hv hv-primavera"><line x1="150" y1="206" x2="150" y2="80" stroke="#e46aa0" stroke-width="2"/><g transform="translate(150 74)"><circle r="5" cy="-6" fill="#ffb3d1"/><circle r="5" cx="5.7" cy="-1.9" fill="#ffb3d1"/><circle r="5" cx="3.5" cy="4.9" fill="#ffb3d1"/><circle r="5" cx="-3.5" cy="4.9" fill="#ffb3d1"/><circle r="5" cx="-5.7" cy="-1.9" fill="#ffb3d1"/><circle r="3.2" fill="#ffd34d"/></g><circle cx="150" cy="206" r="4" fill="#e46aa0"/></g>
+        </g>
+        <circle class="hub" cx="150" cy="186" r="7" fill="url(#gBrass)" stroke="#2b1a12" stroke-width="1.5"/>
+        <!-- cristal -->
+        <circle class="glass ground" cx="150" cy="186" r="128" fill="url(#gGlass)"/>
+        <rect class="glass gsq" x="32" y="62" width="236" height="248" rx="54" fill="url(#gGlass)"/>
+        <g id="crack2" class="ck" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="1.4" stroke-linecap="round"><path d="M88 236l24-18 10-22 26-8M112 218l-6 30-18 14M122 196l-30-14-18 8M146 188l8 30 22 20M154 218l30-4"/><path d="M88 236l24-18 10-22" stroke="#2b1a12" stroke-opacity=".35" transform="translate(1.5 1.5)"/></g>
+        <g id="crack" class="ck" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.6" stroke-linecap="round"><path d="M212 96l-22 34-18 6-14 26-4 22M190 130l26 14 30 2M172 136l-12-30-26-16M158 162l-30 6-26 20M216 144l6 30"/><path d="M212 96l-22 34-18 6-14 26" stroke="#2b1a12" stroke-opacity=".35" transform="translate(1.5 1.5)"/></g>
+      </svg>
+    </div>
+    </div>
+    <div class="info">
+      <div>
+        <div class="days"><span class="tier" id="tier">Reloj roto</span> <span id="days"></span></div>
+      </div>
+      <div class="corr" id="corrBox" hidden><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="28" r="20" fill="#2a1638" stroke="#9b6bd6" stroke-width="3"/><path d="M26 28V14M26 28l-9 5" stroke="#d7b6ff" stroke-width="3" stroke-linecap="round"/><path d="M8 10l6 5-6 4 7 4" fill="none" stroke="#7ee0a1" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 30a12 12 0 0 1 22-7" fill="none" stroke="#9b6bd6" stroke-width="2" stroke-dasharray="3 3"/></svg><div><b data-i="corr">Tiempo corrupto</b><span id="corrL"></span></div><button class="btn" id="corrBtn"></button></div>
+      <div class="panel">
+        <div class="repair" id="repair">
+    <svg viewBox="0 0 52 52" aria-hidden="true"><path d="M34 6a11 11 0 0 0-10 15L8 37a4 4 0 0 0 6 6l16-16A11 11 0 0 0 45 17l-6 6-6-2-2-6 6-6a11 11 0 0 0-3-3z" fill="#d9b45a" stroke="#7d5c1c" stroke-width="2" stroke-linejoin="round"/></svg>
+    <div><h3 id="repT">Tu reloj está muy roto</h3><p id="repP"></p></div>
+    <button class="btn big" id="fixBtn">Reparar · 5 oro</button>
+  </div>
+        <div class="stat"><b id="sClick">+1 s</b><span data-i="perclick">por clic</span></div>
+        <div class="stat"><b id="sPass">+1 s</b><span id="sPassL">cada 5 s</span></div>
+      </div>
+    </div>
+  </section>
+  <!-- pantalla 2: las mejoras, en dos pestañas -->
+  <section class="scr" id="scrUp" hidden>
+    <div class="tabs" role="tablist">
+      <button class="tab on" role="tab" data-t="shop" aria-selected="true"><span data-i="tab.shop">Taller del relojero</span><small data-i="tab.shop.s">se paga con oro</small></button>
+      <button class="tab" role="tab" data-t="gshop" aria-selected="false"><span data-i="tab.gshop">Orfebrería</span><small data-i="tab.gshop.s">se paga con tiempo</small></button>
+      <button class="tab" role="tab" data-t="ashop" aria-selected="false"><span data-i="tab.ashop">Autómatas</span><small data-i="tab.ashop.s">uno activo</small></button>
+    </div>
+    <div class="tpanel"><div class="shop" id="shop"></div><div class="shop" id="gshop" hidden></div><div class="shop autos" id="ashop" hidden></div></div>
+    <div class="foot"><span id="playTime">Tiempo de partida: 0 min</span><span id="saved" hidden></span></div>
+  </section>
+  <nav class="dock"><div class="uprow"><button class="upbtn" id="toUp" aria-label="Mejoras"><svg class="i-up" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-4M12 16V8M17 16V5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M14.5 6.5L17 4l2.5 2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="i-clock" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9v4l3 2M10 3h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="toUpL">Mejoras</span></button><button class="shopbtn" id="toShop" data-ia="m.shop" aria-label="Tienda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span data-i="m.shop">Tienda</span></button></div>
+    <div class="hamrow"><button class="btn hammer" id="hammer" disabled><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="6" width="22" height="11" rx="2" fill="#c9ccd1" stroke="#6d717a" stroke-width="2" transform="rotate(-30 17 11)"/><rect x="17" y="14" width="6" height="24" rx="2" fill="#8a5a33" stroke="#5c3a1f" stroke-width="1.5" transform="rotate(-30 20 26)"/></svg><span data-i="hammer">Romper el reloj</span></button><span id="hammerL"></span></div></nav>
+</div>
+
+<div class="menu on" id="menu" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+ <div class="mcard">
+  <svg class="mclock" viewBox="0 0 200 224" aria-hidden="true">
+   <circle cx="100" cy="16" r="11" fill="none" stroke="url(#gBrass)" stroke-width="5"/><rect x="90" y="24" width="20" height="13" rx="3" fill="url(#gBrass)"/>
+   <circle cx="100" cy="124" r="96" fill="url(#gBrass)"/><circle cx="100" cy="124" r="86" fill="#8d6a24"/><circle id="mDial" cx="100" cy="124" r="82" fill="url(#gDial)"/>
+   <g id="mTicks"></g>
+   <path id="mH" d="M97 124 L99 80 L100 74 L101 80 L103 124 Z" fill="#2b1a12"/>
+   <path id="mM" d="M98 124 L99.5 56 L100 50 L100.5 56 L102 124 Z" fill="#2b1a12"/>
+   <g id="mS"><line x1="100" y1="140" x2="100" y2="52" stroke="#a3202f" stroke-width="1.6"/></g>
+   <circle cx="100" cy="124" r="5" fill="url(#gBrass)" stroke="#2b1a12"/>
+  </svg>
+  <h1 id="mTitle">El Relojero</h1>
+  <p class="sub" id="mNow"></p>
+  <p class="sub" data-i="m.sub">Arregla un reloj roto y haz que los días vuelen</p>
+  <div class="mview" id="mLogin" hidden>
+   <h2 class="lgT" data-i="acc.in">Iniciar sesión</h2>
+   <p class="lwhy" data-i="acc.why">Guarda tu partida en la nube y sigue jugando en cualquier dispositivo. Es opcional: puedes jugar como invitado.</p>
+ <div class="aform" id="aStep1">
+  <button class="btn gbtn" id="aGoogle"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.2l7.9 6.2C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C1 16.6 0 20.2 0 24s1 7.4 2.7 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.8l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg><span data-i="acc.google">Continuar con Google</span></button>
+  <div class="sor" id="aOr"><span data-i="acc.or">o con tu correo</span></div>
+  <input type="email" id="aMail" autocomplete="email" inputmode="email" data-ip="acc.mail" placeholder="tu@correo.com">
+  <button class="btn big" id="aSend" data-i="acc.send">Enviarme un código</button>
+ </div>
+ <div class="aform" id="aStep2" hidden>
+  <p class="anote" id="aSent"></p>
+  <input class="code" id="aCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="······">
+  <button class="btn big" id="aVerify" data-i="acc.verify">Entrar</button>
+  <button class="btn" id="aBack" data-i="acc.other">Usar otro correo</button>
+ </div>
+ <p class="aerr" id="aErr" role="alert"></p>
+ <p class="anote lpriv" data-i="acc.privacy">Solo guardamos tu correo y tu partida. Si tienes menos de 14 años, pide permiso a tu madre, padre o tutor.</p><p class="anote lpriv"><a href="privacidad.html" target="_blank" rel="noopener" style="color:inherit">Privacidad / Privacy</a></p>
+   <div class="sor"><span data-i="acc.orGuest">o sin cuenta</span></div>
+   <button class="btn wide guest" id="aClose" data-i="acc.play">Jugar como invitado</button>
+  </div>
+  <div class="mview" id="mMain">
+   <button class="btn big wide" id="mCont"><span data-i="m.cont">Continuar</span><small id="mContInfo"></small></button>
+   <button class="btn wide" id="mNew" data-i="m.new">Nueva partida</button>
+   <button class="btn wide" id="mSet" data-i="m.set">Ajustes</button>
+   <button class="btn wide" id="mAcct" hidden>Cerrar sesión</button>
+   <div class="mpair"><button class="btn" id="mLog"><span data-i="m.log">Logros</span> <small id="mLogN"></small></button></div>
+  </div>
+  <div class="mview" id="mConfirm" hidden>
+   <p class="warn" data-i="m.warn">Empezar de nuevo borra tu partida actual, incluido el prestigio y las mejoras permanentes.</p>
+   <button class="btn big wide danger2" id="mNewYes" data-i="m.yes">Sí, empezar de 0</button>
+   <button class="btn wide" id="mNewNo" data-i="back">Volver</button>
+  </div>
+  <div class="mview" id="mTienda" hidden>
+   <div class="shopPrev" id="shopPrev"></div>
+   <p class="warn" data-i="shop.free">Los diseños son gratis; algunos se desbloquean con logros.</p>
+   <h4 class="shopSec" data-i="shop.clocks">Relojes</h4><ul class="items" id="shopM"></ul>
+   <h4 class="shopSec"><span data-i="shop.hands">Agujas</span> <small class="shopNote" data-i="shop.handsNote">(en el inteligente cambian los colores de la pantalla)</small></h4><ul class="items" id="shopH"></ul>
+   <button class="btn wide" id="mShopBack" data-i="back">Volver</button>
+  </div>
+  <div class="mview" id="mLogros" hidden>
+   <p class="warn" id="logCount"></p>
+   <ul class="logs" id="logList"></ul>
+   <button class="btn wide" id="mLogBack" data-i="back">Volver</button>
+  </div>
+  <div class="mview" id="mSettings" hidden>
+   <div class="opt"><span data-i="set.music">Música</span><span class="ctl"><input type="range" id="oMVol" min="0" max="1" step="0.05" data-ia="set.mvol" aria-label="Volumen de la música"><input type="checkbox" id="oMusic" data-ia="set.music" aria-label="Música"></span></div>
+   <div class="opt"><span data-i="set.sound">Efectos</span><span class="ctl"><input type="range" id="oVol" min="0" max="1" step="0.05" data-ia="set.vol" aria-label="Volumen de los efectos"><input type="checkbox" id="oSound" data-ia="set.sound" aria-label="Efectos"></span></div>
+   <label class="opt"><span data-i="set.floats">Números flotantes</span><input type="checkbox" id="oFloats"></label>
+   <label class="opt"><span data-i="set.motion">Animaciones</span><input type="checkbox" id="oMotion"></label>
+   <label class="opt"><span data-i="set.mode">Modo</span><select id="oMode"><option value="auto" data-i="set.auto">Automático (según la hora)</option><option value="dia" data-i="set.day">Día</option><option value="noche" data-i="set.night">Noche</option></select></label>
+   <label class="opt"><span data-i="set.lang">Idioma</span><select id="oLang"><option value="es">Español</option><option value="en">English</option></select></label>
+   <div class="acct" id="acct" hidden><b data-i="acc.t">Cuenta</b><small id="acctL"></small><div class="mrow" id="acctB"></div></div>
+   <button class="btn wide" id="oTut" data-i="set.tut">Ver el tutorial de nuevo</button>
+   <button class="btn wide" id="mSetBack" data-i="back">Volver</button>
+  </div>
+ </div>
+</div>
+<div class="modal" id="awayWin" role="dialog" aria-modal="true" aria-labelledby="awT"><div class="mbox"><h3 id="awT" data-i="away.t">Mientras no estabas</h3><p id="awP"></p><ul class="awL" id="awL"></ul><div class="mrow"><button class="btn big" id="awOk" data-i="away.ok">¡Genial!</button></div></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="tut" id="tut" role="status" aria-live="polite" hidden><p id="tutTx"></p><div class="tutB"><button class="tutSkip" id="tutSkip"></button><button class="btn" id="tutOk" hidden></button></div><i class="tutA" id="tutA"></i></div>
+<div class="modal" id="permWin" role="dialog" aria-modal="true" aria-labelledby="permT"><div class="mbox wide">
+ <div class="shopkeep"><svg class="relojero" viewBox="0 0 160 190" aria-hidden="true">
+  <ellipse cx="80" cy="184" rx="58" ry="6" fill="#000" opacity=".25"/>
+  <path d="M22 186c2-38 22-58 58-58s56 20 58 58z" fill="#3b2a20"/>
+  <path d="M50 186l6-52h48l6 52z" fill="#8a5a33"/><path d="M56 150h48" stroke="#6b4426" stroke-width="3"/>
+  <rect x="64" y="156" width="32" height="18" rx="3" fill="#6b4426"/><circle cx="80" cy="165" r="5" fill="#d9b45a"/>
+  <path d="M70 124h20l-4 14h-12z" fill="#e9b98f"/>
+  <ellipse cx="80" cy="84" rx="34" ry="40" fill="#f1c9a5"/>
+  <path d="M46 78c-6 2-8 16-2 22M114 78c6 2 8 16 2 22" stroke="#e8e2d6" stroke-width="9" stroke-linecap="round" fill="none"/>
+  <path d="M50 96c0 30 14 44 30 44s30-14 30-44c-8 8-16 10-30 10s-22-2-30-10z" fill="#efe9de"/>
+  <path d="M64 104c6-5 26-5 32 0-6 3-26 3-32 0z" fill="#e2dbcd"/>
+  <ellipse cx="80" cy="96" rx="6" ry="5" fill="#e3a982"/>
+  <path d="M58 72q8-6 16 0M86 72q8-6 16 0" stroke="#c9c2b4" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <circle cx="66" cy="84" r="9" fill="#fff" opacity=".5" stroke="#4a3526" stroke-width="2.5"/>
+  <circle cx="66" cy="84" r="3" fill="#2b1a12"/>
+  <circle cx="96" cy="84" r="13" fill="#bfe4f2" opacity=".55" stroke="#d9b45a" stroke-width="4"/>
+  <circle cx="96" cy="84" r="4.5" fill="#2b1a12"/><path d="M75 84h8" stroke="#4a3526" stroke-width="2.5"/>
+  <path d="M109 84q10 2 12 14" stroke="#d9b45a" stroke-width="2" fill="none"/>
+  <path d="M48 70c4-30 60-30 64 0-8-14-56-14-64 0z" fill="#f1c9a5"/>
+</svg><div><h3 id="permT" data-i="perm.t">El taller del Relojero</h3><div class="bubble" id="bubble"></div><p class="ppline" id="ppline">Tienes <b class="ppnum" id="pts">0</b> de prestigio. Lo que le compres se queda para siempre.</p></div></div>
+ <div class="wheelWrap"><div class="wheel" id="pwheel"></div><div class="wdet" id="pdetail"></div></div>
+ <button class="btn big" id="permGo" data-i="perm.go">Llevarme el reloj nuevo</button>
+</div></div>
+<div class="modal" id="prest" role="dialog" aria-modal="true" aria-labelledby="pt"><div class="mbox"><h3 id="pt" data-i="brk.t">¿Romper el reloj?</h3><p id="pd"></p><div class="mrow"><button class="btn big danger2" id="pgo" data-i="hammer">Romper el reloj</button><button class="btn" id="pno" data-i="cancel">Cancelar</button></div></div></div>
+<script>
+(async()=>{
+// ---- CrazyGames: su paquete (npm run crazygames) carga el SDK en <head>. Fuera de CrazyGames no hay SDK y esto no hace nada ----
+const CG_KEYS=['relojero-v6','relojero-logros','relojero-tutorial','relojero-tienda-v2'];
+const CG=await (async()=>{const S=window.CrazyGames&&window.CrazyGames.SDK;if(!S)return null;
+ try{await Promise.race([S.init(),new Promise((_,ko)=>setTimeout(()=>ko(new Error('timeout')),8000))]);
+  if(S.environment==='disabled')return null;
+  try{S.game.loadingStart()}catch(e){}
+  // la partida vive en el módulo Data de CrazyGames (cuenta del jugador, o este dispositivo si es invitado): se copia a localStorage antes de arrancar
+  try{for(const k of CG_KEYS){const v=S.data.getItem(k);if(v!=null)localStorage.setItem(k,v)}}catch(e){console.warn('crazygames data',e)}
+  return S}catch(e){console.warn('crazygames',e);return null}})();
+if(CG)document.documentElement.classList.add('cg');
+// avisa a CrazyGames de cuándo se está jugando (menú cerrado) y cuándo no
+let cgOn=false;const cgPlay=on=>{if(!CG||cgOn===on)return;cgOn=on;try{on?CG.game.gameplayStart():CG.game.gameplayStop()}catch(e){}};
+// CrazyGames puede silenciar el juego, y manda sobre el Sonido de Ajustes
+const cgMute=()=>{try{return !!(CG&&CG.game.settings&&CG.game.settings.muteAudio)}catch(e){return false}};
+// copia la partida guardada en localStorage al módulo Data (él mismo agrupa los envíos)
+const cgPush=()=>{if(!CG)return;try{for(const k of CG_KEYS){const v=localStorage.getItem(k);if(v!=null&&CG.data.getItem(k)!==v)CG.data.setItem(k,v)}}catch(e){console.warn('crazygames data',e)}};
+const $=id=>document.getElementById(id);
+// ---- idiomas: todos los textos del juego. Para añadir un idioma, copia el bloque "en" y tradúcelo ----
+const I18N={
+es:{
+ 'nav.menu':'Menú de inicio','nav.up':'Mejoras','nav.back':'Volver al reloj','nav.set':'Ajustes','m.in':'Iniciar sesión','m.out':'Cerrar sesión','acc.play':'Jugar como invitado','acc.orGuest':'o sin cuenta','hud':'Oro y prestigio','gold':'Oro',
+ 'pbar':'Progreso hacia el siguiente prestigio','afig':'Autómata activo','watch':'Pulsar el reloj','sec':'SEG',
+ 'tlab':'día : hora : minuto : segundo','perclick':'por clic','corr':'Tiempo corrupto','hammer':'Romper el reloj',
+ 'tab.shop':'Taller del relojero','tab.shop.s':'se paga con oro','tab.gshop':'Orfebrería','tab.gshop.s':'se paga con tiempo','tab.ashop':'Autómatas','tab.ashop.s':'uno activo',
+ 'm.sub':'Arregla un reloj roto y haz que los días vuelen','m.cont':'Continuar','m.new':'Nueva partida','m.shop':'Tienda','m.log':'Logros','m.set':'Ajustes',
+ 'm.warn':'Empezar de nuevo borra tu partida actual, incluido el prestigio y las mejoras permanentes.','m.yes':'Sí, empezar de 0','back':'Volver',
+ 'm.day':'De día · {t}','m.night':'De noche · {t}','m.none':'No hay partida guardada',
+ 'shop.free':'Los diseños son gratis; algunos se desbloquean con logros.','shop.clocks':'Relojes','shop.hands':'Agujas','shop.handsNote':'(en el inteligente cambian los colores de la pantalla)',
+ 'shop.req':'Se desbloquea con el logro «{n}»: {d}','shop.colLock':'Inicia sesión para desbloquear todos los colores','eq':'Equipado','equip':'Equipar','get':'Conseguir · Gratis',
+ 'acc.t':'Cuenta','acc.in':'Iniciar sesión','acc.why':'Guarda tu partida en la nube y sigue jugando en cualquier dispositivo. Es opcional: puedes jugar como invitado.','acc.google':'Continuar con Google','acc.or':'o con tu correo','acc.send':'Enviarme un código','acc.verify':'Entrar','acc.other':'Usar otro correo','acc.guest':'Seguir como invitado','acc.privacy':'Solo guardamos tu correo y tu partida. Si tienes menos de 14 años, pide permiso a tu madre, padre o tutor.','acc.mail':'tu@correo.com','acc.sent':'Te hemos enviado un código a {m}. Escríbelo aquí (mira también en spam).','acc.badMail':'Escribe un correo válido.','acc.badCode':'El código no es correcto o ha caducado.','acc.err':'No se ha podido conectar. Inténtalo de nuevo.','acc.guestL':'Juegas como invitado: tu partida solo está en este dispositivo.','acc.login':'Iniciar sesión o crear cuenta','acc.as':'Conectado como {m}','acc.synced':'Guardada en la nube {t}','acc.never':'Aún sin guardar en la nube','acc.syncing':'Guardando…','acc.now':'Guardar ahora','acc.out':'Cerrar sesión','acc.del':'Borrar cuenta','acc.delSure':'Pulsa otra vez para borrar tu cuenta y toda tu partida (progreso, logros y tienda), en la nube y en este dispositivo. No se puede deshacer.','acc.deleted':'Cuenta borrada','acc.outOk':'Sesión cerrada. Sigues jugando como invitado.','acc.ago':'hace {d}','acc.justNow':'ahora mismo','acc.welcome':'Sesión iniciada: tu partida se guarda en la nube','sync.t':'¿Qué partida conservamos?','sync.p':'Tu cuenta ya tiene una partida guardada y en este dispositivo hay otra distinta. La que no elijas se perderá.','sync.cloud':'En la nube','sync.here':'En este dispositivo','sync.useC':'Usar la de la nube','sync.useH':'Usar la de este dispositivo','sync.sum':'{pp} de prestigio · {s} de reloj · {g} de oro · guardada {t}',
+ 'set.music':'Música','set.mvol':'Volumen de la música','set.sound':'Efectos','set.vol':'Volumen de los efectos','set.floats':'Números flotantes','set.motion':'Animaciones','set.mode':'Modo','set.auto':'Automático (según la hora)','set.day':'Día','set.night':'Noche','set.lang':'Idioma','set.tut':'Ver el tutorial de nuevo','set.tutOk':'El tutorial volverá a aparecer en la partida',
+ 'perm.t':'El taller del Relojero','perm.have':'Tienes {pp} de prestigio. Lo que le compres se queda para siempre.','perm.go':'Llevarme el reloj nuevo',
+ 'brk.t':'¿Romper el reloj?','cancel':'Cancelar',
+ 'brk.d':'Con el martillo rompes tu {c} y empiezas de nuevo: pierdes los segundos, el oro y las mejoras de esta partida. Te quedas con tu prestigio (<b>{pp}</b>) y el Relojero te ofrecerá sus mejoras permanentes antes de darte un reloj nuevo (que vendrá roto otra vez).',
+ 'd.s':'{n} s','d.min':'{m} min {s} s','d.h':'{h} h {m} min','d.day':'{n} día','d.days':'{n} días',
+ 'fx.every':'cada {v} s','fx.stopped':'parado','fx.perclick':'+{v} s/clic','fx.treal':'+{v} s por segundo real','fx.none':'sin efecto','fx.goldEvery':'oro cada {v} s',
+ 'fx.perTick':'+{v} s por avance','fx.perReward':'{v} oro por recompensa','fx.cofre':'+{v} % de tu oro cada hora','fx.nothing':'nada','fx.startGold':'{v} oro al empezar',
+ 'fx.cuerdaLv':'Cuerda nv {v}','fx.fixed':'llega arreglado','fx.repairPct':'reparar cuesta el {v} %','fx.discount':'−{v} % de precio','fx.luck':'+{v} % de oro doble',
+ 'fx.metroLv':'Metrónomo nv {v}','fx.frag':'+{a} % de tiempo ahora ({b} % por prestigio)','fx.pays':'paga ×{v}','fx.locked':'bloqueado',
+ 'ach.new':'¡Logro desbloqueado!','auto.new':'¡Nuevo autómata!','ach.count':'{n} de {t} logros desbloqueados','DAY':'DÍA {n}','subDay':'DÍA',
+ 'w.very':'¡Ahora está muy roto!','w.broke':'¡Lo has forzado! Está roto','f.chest':'+{g} oro del cofre','f.pp':'+{g} de prestigio','f.gold':'+{g} oro','f.lucky':' ¡suerte!',
+ 'f.fail':'−{v} s ¡falla!','f.fixed':'¡Arreglado!','f.onlyBroken':'Ahora solo está roto',
+ 'needs':'Necesita {x}','auto.note':'{n} de 12 desbloqueados. Cambiar de autómata cuesta <b>{g} oro</b> y <b>{s}</b> de reloj; cada cambio sube el precio y vuelve al inicial con cada reloj nuevo. Quitarlo es gratis.',
+ 'auto.lock':'Completa «{x}» en la rueda','auto.off':'Quitar','auto.on':'Activar','locked':'Bloqueado',
+ 'lv':'nv {l}','now':'Ahora {x}','bought':'Comprada','maxlv':'Nivel máximo','costs':'Cuesta {x}','p.pp':'{n} de prestigio','p.gold':'{n} oro',
+ 'rep.t':'Tu reloj está {x}','rep.p':'El {f} % de las veces retrocede lo mismo que iba a avanzar. Repararlo cuesta {m} minutos de oro y lo deja {r}.','rep.only':'solo roto ({f} % de fallo)','rep.fixed':'arreglado','fixBtn':'Reparar · {c} oro',
+ 'fail':'{f} % de fallo','wear':'desgaste {a}/{b}','stopped':'Parado','buyCuerda':'compra la Cuerda automática','realps':'+{v} s/s real',
+ 'pres.title':'Prestigio nº {n}: pide generar {d}','pres.run':' · llevas +{n} en este reloj',
+ 'corr.off':'Desactivar','corr.on':'Activar · {c} oro','corr.active':'Activo: cada clic retrocede el reloj · {s} s para la siguiente paga ×{x}',
+ 'corr.info':'Tus clics retroceden el reloj; cada minuto retrocedido da ×{x} de oro. Cuesta el 20 % de tu oro (mín. {m})',
+ 'ham.ok':'Rompe el reloj para empezar uno nuevo y visitar al Relojero','ham.no':'Disponible al completar el primer día (1:00:00:00)',
+ 'pt':'Tiempo de partida: {x}','noSave':'Este navegador no permite guardar la partida','tierN':'Nº {n}',
+ 'w.aria':'{r}: {n}, nivel {l} de {m}','w.pp':'de prestigio','w.lv':'{r} · nivel {l}/{m}','w.lockFirst':'Bloqueada: primero {r}','w.buy':'Comprar · {c} de prestigio',
+ 'tut.tap':'Toca el reloj para que avance un segundo.',
+ 'tut.gold':'Cada minuto que genera el reloj te da oro. ¡Sigue tocando!',
+ 'tut.fix':'Tu reloj está muy roto: a veces retrocede en vez de avanzar. Repáralo por {c} de oro.',
+ 'tut.up':'Aquí están las mejoras: el Taller se paga con oro y la Orfebrería con tiempo.',
+ 'tut.buy':'Compra la Cuerda automática: el reloj avanzará solo, sin tocarlo.',
+ 'tut.back':'Vuelve al reloj desde aquí. Sigue mejorando y generando tiempo.',
+ 'tut.pres':'La estrella es tu prestigio. La barra muestra cuánto tiempo falta por generar para conseguir el siguiente.',
+ 'tut.ham':'¡Primer día completado! Cuando quieras puedes romper el reloj: pierdes el oro y las mejoras, pero el Relojero te venderá mejoras permanentes con tu prestigio. No es obligatorio: puedes seguir jugando y acumular más.',
+ 'tut.ok':'Entendido','tut.skip':'Saltar tutorial',
+ 'away.t':'Mientras no estabas','away.p':'Has estado fuera {d}. Tu Tiempo real ha seguido moviendo el reloj:','away.s':'+{d} de reloj','away.g':'+{g} de oro','away.pp':'+{n} de prestigio','away.ok':'¡Genial!',
+ LINES:{
+  hello0:['¡Menudo martillazo! Tranquilo, de relojes rotos vivo yo. Sin prestigio poco te puedo ofrecer: vuelve cuando tu reloj haya dado alguna vuelta de 24 horas.','Vaya, otro reloj hecho trizas… Aún no tienes prestigio para mis piezas buenas. Llévate este nuevo y que corra el tiempo.'],
+  hello:['¡Menudo martillazo! Tranquilo, de relojes rotos vivo yo. Tienes {pp} de prestigio: elige algo de mi taller y te doy un reloj nuevo.','Ah, ya estás aquí otra vez. Mira mis piezas: con {pp} de prestigio algo bueno te llevas.','Cada día que has completado vale oro para mí. Tienes {pp} de prestigio, ¿qué te monto en el próximo reloj?'],
+  buy:['¡Buena elección! Esa pieza no se rompe con ningún martillo.','Hecho. Te la monto en todos tus relojes a partir de ahora.','Ja, ja, ese era mi favorito. Te quedan {pp} de prestigio.','Apuntado. ¿Algo más? Te quedan {pp} de prestigio.'],
+  broke:['Te quedan {pp} de prestigio; no te llega para más. ¡A por otro día!']}
+},
+en:{
+ 'nav.menu':'Main menu','nav.up':'Upgrades','nav.back':'Back to the clock','nav.set':'Settings','m.in':'Sign in','m.out':'Sign out','acc.play':'Play as guest','acc.orGuest':'or without an account','hud':'Gold and prestige','gold':'Gold',
+ 'pbar':'Progress to the next prestige','afig':'Active automaton','watch':'Tap the clock','sec':'SEC',
+ 'tlab':'day : hour : minute : second','perclick':'per click','corr':'Corrupted time','hammer':'Break the clock',
+ 'tab.shop':"Watchmaker's workshop",'tab.shop.s':'paid with gold','tab.gshop':'Goldsmith','tab.gshop.s':'paid with time','tab.ashop':'Automatons','tab.ashop.s':'one active',
+ 'm.sub':'Fix a broken clock and make the days fly by','m.cont':'Continue','m.new':'New game','m.shop':'Shop','m.log':'Achievements','m.set':'Settings',
+ 'm.warn':'Starting over deletes your current game, including prestige and permanent upgrades.','m.yes':'Yes, start from scratch','back':'Back',
+ 'm.day':'Daytime · {t}','m.night':'Night · {t}','m.none':'No saved game',
+ 'shop.free':'Designs are free; some are unlocked with achievements.','shop.clocks':'Clocks','shop.hands':'Hands','shop.handsNote':'(on the smartwatch they change the screen colours)',
+ 'shop.req':'Unlocked with the achievement “{n}”: {d}','shop.colLock':'Sign in to unlock every colour','eq':'Equipped','equip':'Equip','get':'Get · Free',
+ 'acc.t':'Account','acc.in':'Sign in','acc.why':'Save your game in the cloud and keep playing on any device. It is optional: you can play as a guest.','acc.google':'Continue with Google','acc.or':'or with your email','acc.send':'Send me a code','acc.verify':'Sign in','acc.other':'Use another email','acc.guest':'Keep playing as guest','acc.privacy':'We only store your email and your game. If you are under 14, ask a parent or guardian for permission.','acc.mail':'you@email.com','acc.sent':'We sent a code to {m}. Type it here (check your spam folder too).','acc.badMail':'Enter a valid email.','acc.badCode':'The code is wrong or has expired.','acc.err':'Could not connect. Please try again.','acc.guestL':'You are playing as a guest: your game is only on this device.','acc.login':'Sign in or create an account','acc.as':'Signed in as {m}','acc.synced':'Saved to the cloud {t}','acc.never':'Not saved to the cloud yet','acc.syncing':'Saving…','acc.now':'Save now','acc.out':'Sign out','acc.del':'Delete account','acc.delSure':'Tap again to delete your account and your whole game (progress, achievements and shop), in the cloud and on this device. This cannot be undone.','acc.deleted':'Account deleted','acc.outOk':'Signed out. You keep playing as a guest.','acc.ago':'{d} ago','acc.justNow':'just now','acc.welcome':'Signed in: your game is saved in the cloud','sync.t':'Which game do we keep?','sync.p':'Your account already has a saved game and this device has a different one. The one you do not pick will be lost.','sync.cloud':'In the cloud','sync.here':'On this device','sync.useC':'Use the cloud one','sync.useH':'Use this device\'s','sync.sum':'{pp} prestige · {s} of clock · {g} gold · saved {t}',
+ 'set.music':'Music','set.mvol':'Music volume','set.sound':'Sound effects','set.vol':'Effects volume','set.floats':'Floating numbers','set.motion':'Animations','set.mode':'Mode','set.auto':'Auto (time of day)','set.day':'Day','set.night':'Night','set.lang':'Language','set.tut':'Show the tutorial again','set.tutOk':'The tutorial will show again in your game',
+ 'perm.t':"The Watchmaker's workshop",'perm.have':'You have {pp} prestige. Whatever you buy from him stays forever.','perm.go':'Take the new clock',
+ 'brk.t':'Break the clock?','cancel':'Cancel',
+ 'brk.d':"The hammer smashes your {c} and you start over: you lose this run's seconds, gold and upgrades. You keep your prestige (<b>{pp}</b>) and the Watchmaker will offer you his permanent upgrades before giving you a new clock (which will arrive broken again).",
+ 'd.s':'{n} s','d.min':'{m} min {s} s','d.h':'{h} h {m} min','d.day':'{n} day','d.days':'{n} days',
+ 'fx.every':'every {v} s','fx.stopped':'stopped','fx.perclick':'+{v} s/click','fx.treal':'+{v} s per real second','fx.none':'no effect','fx.goldEvery':'gold every {v} s',
+ 'fx.perTick':'+{v} s per tick','fx.perReward':'{v} gold per reward','fx.cofre':'+{v}% of your gold every hour','fx.nothing':'nothing','fx.startGold':'{v} gold at start',
+ 'fx.cuerdaLv':'Winder lv {v}','fx.fixed':'arrives fixed','fx.repairPct':'repairs cost {v}%','fx.discount':'−{v}% price','fx.luck':'+{v}% double gold',
+ 'fx.metroLv':'Metronome lv {v}','fx.frag':'+{a}% time now ({b}% per prestige)','fx.pays':'pays ×{v}','fx.locked':'locked',
+ 'ach.new':'Achievement unlocked!','auto.new':'New automaton!','ach.count':'{n} of {t} achievements unlocked','DAY':'DAY {n}','subDay':'DAY',
+ 'w.very':"Now it's wrecked!",'w.broke':"You forced it! It's broken",'f.chest':'+{g} gold from the chest','f.pp':'+{g} prestige','f.gold':'+{g} gold','f.lucky':' lucky!',
+ 'f.fail':'−{v} s miss!','f.fixed':'Fixed!','f.onlyBroken':"Now it's only broken",
+ 'needs':'Requires {x}','auto.note':'{n} of 12 unlocked. Switching automaton costs <b>{g} gold</b> and <b>{s}</b> of clock time; each switch raises the price, which resets with every new clock. Removing it is free.',
+ 'auto.lock':'Complete “{x}” on the wheel','auto.off':'Remove','auto.on':'Activate','locked':'Locked',
+ 'lv':'lv {l}','now':'Now {x}','bought':'Purchased','maxlv':'Max level','costs':'Costs {x}','p.pp':'{n} prestige','p.gold':'{n} gold',
+ 'rep.t':'Your clock is {x}','rep.p':'{f}% of the time it goes back as much as it would have gone forward. Repairing it costs {m} minutes of gold and leaves it {r}.','rep.only':'only broken ({f}% failure)','rep.fixed':'fixed','fixBtn':'Repair · {c} gold',
+ 'fail':'{f}% failure','wear':'wear {a}/{b}','stopped':'Stopped','buyCuerda':'buy the Automatic winder','realps':'+{v} s/real s',
+ 'pres.title':'Prestige #{n}: requires generating {d}','pres.run':' · +{n} on this clock so far',
+ 'corr.off':'Deactivate','corr.on':'Activate · {c} gold','corr.active':'Active: each click winds the clock back · {s} s until the next ×{x} payout',
+ 'corr.info':'Your clicks wind the clock back; each minute rewound gives ×{x} gold. Costs 20% of your gold (min. {m})',
+ 'ham.ok':'Break the clock to start a new one and visit the Watchmaker','ham.no':'Available after completing the first day (1:00:00:00)',
+ 'pt':'Play time: {x}','noSave':"This browser can't save your game",'tierN':'#{n}',
+ 'w.aria':'{r}: {n}, level {l} of {m}','w.pp':'prestige','w.lv':'{r} · level {l}/{m}','w.lockFirst':'Locked: {r} first','w.buy':'Buy · {c} prestige',
+ 'tut.tap':'Tap the clock to move it forward one second.',
+ 'tut.gold':'Every minute the clock generates gives you gold. Keep tapping!',
+ 'tut.fix':'Your clock is wrecked: sometimes it goes back instead of forward. Repair it for {c} gold.',
+ 'tut.up':'Upgrades are here: the Workshop is paid with gold and the Goldsmith with time.',
+ 'tut.buy':'Buy the Automatic winder: the clock will move on its own.',
+ 'tut.back':'Go back to the clock from here. Keep upgrading and generating time.',
+ 'tut.pres':'The star is your prestige. The bar shows how much time is left to generate for the next one.',
+ 'tut.ham':'First day complete! Whenever you like you can break the clock: you lose gold and upgrades, but the Watchmaker will sell you permanent upgrades for your prestige. It is optional: you can keep playing and build up more.',
+ 'tut.ok':'Got it','tut.skip':'Skip tutorial',
+ 'away.t':'While you were away','away.p':'You were away for {d}. Your Real time kept the clock moving:','away.s':'+{d} of clock time','away.g':'+{g} gold','away.pp':'+{n} prestige','away.ok':'Great!',
+ LINES:{
+  hello0:["What a smash! Don't worry, broken clocks are my trade. Without prestige I can't offer you much: come back when your clock has gone round 24 hours.","Another clock in pieces… You don't have the prestige for my good parts yet. Take this new one and let time run."],
+  hello:["What a smash! Don't worry, broken clocks are my trade. You have {pp} prestige: pick something from my workshop and I'll give you a new clock.","Ah, back again. Have a look at my parts: with {pp} prestige you'll get something good.","Every day you've completed is worth gold to me. You have {pp} prestige, what shall I fit in your next clock?"],
+  buy:['Good choice! No hammer can break that part.',"Done. I'll fit it in all your clocks from now on.",'Ha ha, that was my favourite. You have {pp} prestige left.','Noted. Anything else? You have {pp} prestige left.'],
+  broke:['You have {pp} prestige left; not enough for more. Off you go for another day!']},
+ // nombres y descripciones de los datos del juego (en español están junto a cada dato)
+ DATA:{
+  ups:{cuerda:['Automatic winder','The clock advances on its own. Each level winds it tighter so it ticks more often'],muelle:['Metronome','More seconds per click'],engranaje:['Double gear','Multiplies every click: +×2 per level'],treal:['Real time','The clock also advances with real time even while the game is closed'],pendulo:['Brass pendulum','Shortens the time you need to generate for each gold reward'],
+   mreal:['Mainspring','Each automatic tick adds more seconds'],bolsa:['Leather pouch','More coins in each gold reward'],balanza:["Jeweller's scale",'Multiplies gold: +×2 per level'],cofre:['Treasure chest','Every hour the clock generates gives you a percentage of your gold'],
+   manos:["Watchmaker's hands",'Multiplies your click'],herencia:['Inheritance','Each new clock starts with gold'],oroP:['Old gold','Multiplies gold'],cuerdaP:['Built-in winder','Each new clock comes with the Automatic winder'],motor:['Eternal motor','Multiplies the automatic tick'],reparar:['Quick repair','Makes clock repairs cheaper; at max level it arrives fixed'],
+   ahorro:['Haggling','Discounts upgrades paid with gold'],suerteP:['Four-leaf clover','Chance to collect double gold each minute'],muelleP:['Built-in metronome','Each new clock comes with the Metronome'],fragmento:['Time shard','All the time you generate increases by 1% for each unspent prestige point'],maestro:['Master gear','Multiplies all the time you gain'],corrupto:['Corrupted time','Forbidden mode: your clicks wind the clock back, but every minute rewound pays much more gold']},
+  autos:{colibri:['Hummingbird','Clicks ×3'],ardilla:['Squirrel','Keeps 10% of your gold when you break the clock'],urraca:['Magpie','Gold ×2'],grillo:['Cricket','Automatic tick twice as fast'],tortuga:['Tortoise','Automatic tick ×3'],castor:['Beaver','The broken clock never fails'],hormiga:['Ant','Gold upgrades −30%'],conejo:['Rabbit','Double gold twice as often (min. 10%)'],carpintero:['Woodpecker','Every 10th click is worth ×10'],buho:['Owl','Prestige progress +25%'],topo:['Mole','All time ×2'],gato:['Black cat','Corrupted time pays double']},
+  logros:{clic:['Every second counts','Tap the clock once'],oro:['Time is money','Earn your first coin'],arreglo:['Right on time!','Fix the clock'],hora:['Time flies','Reach 1 hour on the clock'],reinicio:['Back to the future','Reset the clock with the hammer'],gasto:['Waste of time','Spend time on an upgrade'],anio:['Happy New Year!','Reach 365 days without resetting'],millon:['Golden time','Gather 1 million coins'],automata0:['Workshop open','Unlock your first automaton'],automata:["It's alive!",'Activate an automaton']},
+  shop:{clasico:['Classic','Brass pocket watch'],lujoso:['Luxury','Silver with diamonds, link bracelet and two small dials: seconds and 24 hours'],smart:['Smart','Digital: screen with the in-game day and time, case and strap'],
+   clasicas:['Classic','Black hands and a red second hand'],navidad:['Christmas','Candy cane, fir tree and star'],primavera:['Spring','Stems, leaves and a flower on the second hand'],otono:['Autumn','Branches with dry leaves, an acorn and fallen leaves'],pascua:['Easter','Pastel colours, painted eggs and a chick'],verano:['Summer','Sun, palm tree, beach ball, starfish and shells'],halloween:['Halloween','Pumpkin, bat, ghost and spider web']},
+  cols:{lujoso:{plata:'Silver',oro:'Gold',bronce:'Bronze',azul:'Metallic blue'},smart:{negro:'Black',blanco:'White',rojo:'Red',amarillo:'Yellow',verde:'Green',azul:'Blue',naranja:'Orange',magenta:'Magenta'}},
+  dmg:[['Fixed clock'],['Broken clock','broken'],['Wrecked clock','wrecked']],
+  tiers:[['Repaired clock','repaired'],['Silver clock','silver'],['Gold clock','gold'],['Master clock','master']]}
+}};
+let LANG='es';
+const tx=(k,p)=>{let s=I18N[LANG][k]??I18N.es[k]??k;if(p&&typeof s==='string')s=s.replace(/\{(\w+)\}/g,(m,n)=>p[n]!=null?p[n]:m);return s};
+const LOC=()=>LANG==='en'?'en-US':'es-ES';
+const ICON={
+ spring:'<path d="M14 12h24M14 40h24" stroke="#d9b45a" stroke-width="3" stroke-linecap="round"/><path d="M18 16c14 0 14 5 0 5s-14 5 0 5 14 5 0 5" transform="translate(8 0)" fill="none" stroke="#f7efe0" stroke-width="3"/>',
+ gear:'<g transform="translate(26 26)"><g fill="#d9b45a">'+Array.from({length:8},(_,i)=>`<rect x="-3.5" y="-22" width="7" height="9" rx="1.5" transform="rotate(${i*45})"/>`).join('')+'</g><circle r="15" fill="#d9b45a"/><circle r="6" fill="#571822"/></g>',
+ pend:'<line x1="26" y1="6" x2="34" y2="38" stroke="#f7efe0" stroke-width="3"/><circle cx="35" cy="40" r="8" fill="#d9b45a"/><rect x="16" y="4" width="20" height="5" rx="2" fill="#a8822f"/>',
+ esc:'<path d="M10 40 L26 10 L42 40 Z" fill="none" stroke="#d9b45a" stroke-width="3.5" stroke-linejoin="round"/><path d="M26 22v8" stroke="#f7efe0" stroke-width="3" stroke-linecap="round"/><circle cx="26" cy="35" r="2" fill="#f7efe0"/>',
+ crono:'<circle cx="26" cy="29" r="17" fill="none" stroke="#d9b45a" stroke-width="3.5"/><rect x="22" y="5" width="8" height="6" rx="1" fill="#d9b45a"/><path d="M26 29V18M26 29l7 4" stroke="#f7efe0" stroke-width="3" stroke-linecap="round"/>',
+ key:'<circle cx="18" cy="18" r="10" fill="none" stroke="#d9b45a" stroke-width="4"/><path d="M25 25l17 17M35 35l5-5M39 39l4-4" stroke="#d9b45a" stroke-width="4" stroke-linecap="round"/><circle cx="18" cy="18" r="3" fill="#f7efe0"/>',
+ bag:'<path d="M18 10h16l-4 8h-8z" fill="#a8822f"/><path d="M22 18h8c10 6 12 26-4 26s-14-20-4-26z" fill="#d9b45a"/><path d="M20 18h12" stroke="#f7efe0" stroke-width="3" stroke-linecap="round"/>',
+ scale:'<path d="M26 8v34M14 44h24M10 16h32" stroke="#d9b45a" stroke-width="3" stroke-linecap="round"/><path d="M10 16l-6 12h12zM42 16l-6 12h12z" fill="none" stroke="#f7efe0" stroke-width="2.5" stroke-linejoin="round"/>',
+ coin:'<circle cx="26" cy="26" r="18" fill="#e8c565" stroke="#a8822f" stroke-width="3"/><path d="M26 16c3 5 3 5 8 6-4 3-4 3-3 9-5-3-5-3-10 0 1-6 1-6-3-9 5-1 5-1 8-6z" fill="#7d5c1c"/>',
+ chest:'<rect x="8" y="22" width="36" height="20" rx="3" fill="#a8822f"/><path d="M8 24c0-12 36-12 36 0z" fill="#d9b45a"/><rect x="23" y="24" width="6" height="8" rx="1" fill="#f7efe0"/><path d="M8 30h36" stroke="#7d5c1c" stroke-width="2"/>',
+ corr:'<circle cx="26" cy="28" r="20" fill="#2a1638" stroke="#9b6bd6" stroke-width="3"/><path d="M26 28V14M26 28l-9 5" stroke="#d7b6ff" stroke-width="3" stroke-linecap="round"/><path d="M8 10l6 5-6 4 7 4" fill="none" stroke="#7ee0a1" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 30a12 12 0 0 1 22-7" fill="none" stroke="#9b6bd6" stroke-width="2" stroke-dasharray="3 3"/>',
+ wrench:'<path d="M34 6a11 11 0 0 0-10 15L8 37a4 4 0 0 0 6 6l16-16A11 11 0 0 0 45 17l-6 6-6-2-2-6 6-6a11 11 0 0 0-3-3z" fill="#d9b45a" stroke="#7d5c1c" stroke-width="2" stroke-linejoin="round"/>',
+ cal:'<rect x="8" y="10" width="36" height="34" rx="4" fill="#f7efe0" stroke="#a8822f" stroke-width="2.5"/><rect x="8" y="10" width="36" height="10" rx="3" fill="#a3202f"/><path d="M16 6v8M36 6v8" stroke="#7d5c1c" stroke-width="3" stroke-linecap="round"/><text x="26" y="38" text-anchor="middle" font-family="Figtree" font-weight="800" font-size="15" fill="#2b1a12">365</text>',
+ metro:'<path d="M18 46h16l-4-36h-8z" fill="#a8822f" stroke="#7d5c1c" stroke-width="2" stroke-linejoin="round"/><path d="M12 46h28" stroke="#7d5c1c" stroke-width="4" stroke-linecap="round"/><path d="M26 40L36 14" stroke="#f7efe0" stroke-width="2.5" stroke-linecap="round"/><rect x="31" y="20" width="7" height="5" rx="1" fill="#d9b45a" transform="rotate(22 34 22)"/>',
+ sand:'<path d="M14 6h24M14 46h24M17 6c0 14 18 14 18 20s-18 6-18 20M35 6c0 14-18 14-18 20s18 6 18 20" fill="none" stroke="#d9b45a" stroke-width="3"/><path d="M21 40h10l-5-6z" fill="#f7efe0"/>'
+};
+const T=n=>n*(n+1)/2; // 1, 3, 6, 10… cada nivel da más que el anterior
+const P=(n,s)=>{let r=1;for(let k=1;k<=n;k++)r*=1+s*k;return r}; // ×(1+s)·(1+2s)·(1+3s)…
+const fm=n=>n<1000?(Math.round(n*100)/100).toLocaleString(LOC()):short(n);
+const X=n=>'×'+fm(n);
+// cada nivel de la Cuerda hace que el avance automático (+1 s) llegue antes
+const CUERDA=[5,4.4,3.9,3.5,3.1,2.7,2.4,2.1,1.9,1.7,1.5,1.3,1.15,1,.9,.8,.72,.64,.56,.5];
+// el Péndulo acorta la recompensa de oro: de 1 minuto a 1 segundo, en curva
+const PEND=[60,49,40,32,26,22,18,14,12,9.5,7.7,6.3,5.1,4.2,3.4,2.8,2.3,1.85,1.5,1.2,1];
+// Muelle real (Orfebrería): multiplica los segundos de cada avance automático; se paga con tiempo (nivel 5 = 6 h)
+// Metrónomo y Muelle real: segundos por clic / por avance automático según la tabla TBL (hoja de mejoras)
+const MET=[0,...[1,3,5,10,30,50,100,200,300,500,1000,2000,3000,5000,10000,20000,30000,50000,100000,200000].map((v,i,a)=>a.slice(0,i+1).reduce((s,x)=>s+x,0))];
+const MREAL=MET.map(v=>v*1.5);
+const MREAL_COST=[267,800,2400,7200,21600,64800,194400,583200,1749600,5248800,15746400,47239200,141717600,425152800,1275458400,3826375200,11479125600,34437376800,103312130400,309936391200];
+const PEND_COST=[8,30,150,1200,7500,19000,48000,120000,300000,750000,1875000,4687500,11718750,29296875,73242188,183105470,457763675,1144409188,2861022970,7152557425];
+const goldSec=()=>TV('pendulo',st.lv.pendulo,60);
+const CUERDA_COST=[5,20,100,800,5000,12500,32000,80000,200000,500000,1250000,3125000,7812500,19531250,48828125,122070312,305175780,762939450,1907348625,4768371562]; // precio de cada nivel de la Cuerda
+const CORR=[0,5,6,7,8,10];
+// valores y costes de cada nivel, sacados de Relojero_mejoras.xlsx (v = lo que da el nivel, c = lo que cuesta)
+const TBL={"muelle":{"v":[2,4,6,8,10,15,20,25,30,40,50,60,80,100,120,150,200,250,300,500],"c":[3,5,15,50,150,333,800,2000,6250,20000,88888,450000,3000000,30000000,400000000,7800000000,250000000000,12800000000000,1101101101101100,200000000000000000]},"engranaje":{"v":[1.5,2,4,6,8,10,15,20,25,30,35,40,48,55,60,70,80,90,100,150],"c":[100,175,325,650,1500,3600,10000,30000,100000,400000,1800000,10000000,70000000,610000000,7000000000,100000000000,2000000000000,60000000000000,270000000000000,1450000000000000]},"cuerda":{"v":[5,4.5,4,3.5,3,2.7,2.5,2.2,2,1.7,1.5,1.3,1.2,1.1,1,0.9,0.8,0.7,0.6,0.5],"c":[5,25,125,625,3000,15000,80000,390000,1950000,9750000,48000000,245000000,1200000000,6100000000,30500000000,150000000000,750000000000,3000000000000,19000000000000,95000000000000]},"pendulo":{"v":[55,50,45,40,35,30,25,22,18,15,13,10,8,6,4,3,2,1.5,1.2,1],"c":[10,30,100,450,1500,5000,25000,150000,650000,1500000,6500000,31000000,175000000,1150000000,9000000000,89000000000,110000000000,1400000000000,30000000000000,700000000000000]},"mreal":{"v":[2,4,8,10,15,20,30,45,60,80,100,150,200,250,300,500,750,1000,1500,2000],"c":[180,400,1000,2600,8800,21000,60000,177000,600000,2250000,7250000,25600000,100000000,450000000,2000000000,6666666666,20000000000,62500000000,220000000000,810000000000]},"bolsa":{"v":[2,4,8,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,90,100],"c":[250,450,800,1500,3000,6666,16000,42000,121000,400000,1400000,5500000,25000000,135000000,800000000,6000000000,55000000000,650000000000,1000000000000,15000000000000]},"balanza":{"v":[1.5,2,2.5,3,5,7,10,13,16,18,20,22,25,28,30,32,34,36,38,40],"c":[3000,13000,80000,750000,5500000,55000000,800000000,6200000000,60000000000,700000000000,10101010101010,200000000000000,2700000000000000,45000000000000000,960000000000000000,1750000000000000000,30000000000000000000,280000000000000000000,3000000000000000000000,20259999999999998951424]},"cofre":{"v":[2,3,5,7,8.5,10,12,14,15.5,17,19,20.5,22,23.5,25,26,27,28,29,30],"c":[10000,17000,30000,55000,105000,210000,430000,1000000,2300000,5555555,14100000,37500000,100000000,300000000,967676767,3333333333,12500000000,50000000000,200000000000,950000000000]},"manos":{"v":[1.5,3,8,20,50],"c":[1,3,9,27,81]},"herencia":{"v":[2,5,10,50,200],"c":[3,5,7,9,11]},"oroP":{"v":[1.25,1.75,3,5,10],"c":[2,5,10,50,500]},"cuerdaP":{"v":[2,4,7,10,15],"c":[5,15,60,180,360]},"motor":{"v":[1.2,1.8,2.5,5.5,10],"c":[10,30,100,350,1000]},"reparar":{"v":[80,60,40,20,0],"c":[15,75,200,1000,3000]},"ahorro":{"v":[5,15,25,35,45],"c":[25,50,75,100,125]},"suerteP":{"v":[5,10,15,20,25],"c":[5,7,12,18,29]},"muelleP":{"v":[1,3,5,7,10],"c":[50,125,400,1000,2500]},"fragmento":{"v":[1],"c":[25]},"maestro":{"v":[1.25,1.875,3.28125,6.5625,14.765625],"c":[6,10,15,25,39]},"corrupto":{"v":[3,6,9,12,15],"c":[67,67,67,67,67]},"treal":{"v":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20],"c":[100,220,484,1065,2343,5155,11341,24950,54890,120758,265668,584470,1285834,2828835,6223437,13691561,30121434,66267155,145787741,320733030]}};
+const TV=(id,l,base)=>l?TBL[id].v[l-1]:base;
+const DAYS_=86400;
+const UPS=[
+ // Taller del relojero: mejoran el tiempo y se pagan con oro
+ {id:'cuerda',t:1,cur:1,name:'Cuerda automática',icon:'key',base:2,grow:7,costs:CUERDA_COST,desc:'El reloj avanza solo. Cada nivel le da más cuerda y avanza más a menudo',fx:l=>l?tx('fx.every',{v:fm(TV('cuerda',l))}):tx('fx.stopped')},
+ {id:'muelle',t:1,cur:1,name:'Metrónomo',icon:'metro',base:5,grow:3,desc:'Más segundos por cada clic',fx:l=>tx('fx.perclick',{v:fm(TV('muelle',l,1))})},
+ {id:'engranaje',t:1,cur:1,name:'Engranaje doble',icon:'gear',base:80,grow:5,noacc:1,desc:'Multiplica todos los clics: +×2 por nivel',fx:l=>X(TV('engranaje',l,1))},
+ {id:'treal',t:1,cur:1,name:'Tiempo real',icon:'crono',base:100,grow:2.2,desc:'El reloj avanza también con el tiempo real incluso con el juego cerrado',fx:l=>l?tx('fx.treal',{v:fm(TV('treal',l,0))}):tx('fx.none')},
+ {id:'pendulo',t:1,cur:1,name:'Péndulo de latón',icon:'pend',base:8,grow:7,costs:PEND_COST,desc:'Acorta el tiempo que hay que generar para cobrar cada recompensa de oro',fx:l=>tx('fx.goldEvery',{v:fm(TV('pendulo',l,60))})},
+ // Orfebrería: mejoran el oro y se pagan con segundos (todos los niveles caben en un día)
+ {id:'mreal',name:'Muelle real',icon:'spring',costs:MREAL_COST,need:'cuerda',desc:'Cada avance automático suma más segundos',fx:l=>tx('fx.perTick',{v:fm(TV('mreal',l,1))})},
+ {id:'bolsa',name:'Bolsa de cuero',icon:'bag',base:300,grow:2.5,desc:'Más monedas en cada recompensa de oro',fx:l=>tx('fx.perReward',{v:fm(TV('bolsa',l,1))})},
+ {id:'balanza',name:'Balanza de joyero',icon:'scale',base:3000,grow:2.5,desc:'Multiplica el oro: +×2 por nivel',fx:l=>X(TV('balanza',l,1))},
+ {id:'cofre',name:'Cofre del tesoro',icon:'chest',base:20000,grow:3,desc:'Cada hora que genera el reloj te da un porcentaje del oro que tienes',fx:l=>l?tx('fx.cofre',{v:fm(TV('cofre',l))}):tx('fx.nothing')},
+ // Mejoras permanentes: se pagan con prestigio (1 por cada día completado) y no se pierden al reiniciar
+ // Rueda del Relojero: 12 mejoras permanentes (5 niveles), se desbloquean en orden de I a XII y se pagan con prestigio
+ {id:'manos',perm:1,max:5,name:'Manos de relojero',icon:'spring',desc:'Multiplica el clic',fx:l=>X(TV('manos',l,1))},
+ {id:'herencia',perm:1,max:5,name:'Herencia',icon:'chest',desc:'Cada reloj nuevo empieza con oro',fx:l=>tx('fx.startGold',{v:fm(TV('herencia',l,0))})},
+ {id:'oroP',perm:1,max:5,name:'Oro viejo',icon:'bag',desc:'Multiplica el oro',fx:l=>X(TV('oroP',l,1))},
+ {id:'cuerdaP',perm:1,max:5,name:'Cuerda de serie',icon:'key',desc:'Cada reloj nuevo trae la Cuerda automática',fx:l=>tx('fx.cuerdaLv',{v:TV('cuerdaP',l,0)})},
+ {id:'motor',perm:1,max:5,name:'Motor eterno',icon:'pend',desc:'Multiplica el avance automático',fx:l=>X(TV('motor',l,1))},
+ {id:'reparar',perm:1,max:5,name:'Reparación rápida',icon:'wrench',desc:'Abarata las reparaciones del reloj; al máximo, llega ya arreglado',fx:l=>TV('reparar',l,REPAIR_BASE)<=0?tx('fx.fixed'):tx('fx.repairPct',{v:fm(TV('reparar',l,REPAIR_BASE))})},
+ {id:'ahorro',perm:1,max:5,name:'Regateo',icon:'scale',desc:'Rebaja las mejoras que se pagan con oro',fx:l=>tx('fx.discount',{v:fm(TV('ahorro',l,0))})},
+ {id:'suerteP',perm:1,max:5,name:'Trébol de cuatro hojas',icon:'coin',desc:'Probabilidad de cobrar el doble de oro cada minuto',fx:l=>tx('fx.luck',{v:fm(TV('suerteP',l,0))})},
+ {id:'muelleP',perm:1,max:5,name:'Metrónomo de serie',icon:'metro',desc:'Cada reloj nuevo trae el Metrónomo',fx:l=>tx('fx.metroLv',{v:TV('muelleP',l,0)})},
+ {id:'fragmento',perm:1,max:1,name:'Fragmento temporal',icon:'sand',desc:'Todo el tiempo que generas sube un 1 % por cada punto de prestigio que tengas sin gastar',fx:l=>tx('fx.frag',{a:fm(st.pp*TV('fragmento',1)),b:fm(TV('fragmento',1))})},
+ {id:'maestro',perm:1,max:5,name:'Engranaje maestro',icon:'crono',desc:'Multiplica todo el tiempo que ganas',fx:l=>X(TV('maestro',l,1))},
+ {id:'corrupto',perm:1,max:5,name:'Tiempo corrupto',icon:'corr',desc:'Modo prohibido: tus clics hacen retroceder el reloj, pero cada minuto retrocedido paga mucho más oro',fx:l=>l?tx('fx.pays',{v:fm(TV('corrupto',l))}):tx('fx.locked')}
+];
+for(const u of UPS)u.max=u.max||(u.perm?5:20); // mejoras normales: 20 niveles; rueda del Relojero: 5
+// Cofre: +2 % por nivel hasta el 10 (20 %), luego +1 % por nivel hasta el 20 (30 %)
+function cofrePct(l){return TV('cofre',l,0)}
+const L=u=>u.perm?st.perm:st.lv;
+// ---- autómatas: uno por cada mejora de la rueda; se desbloquea al completarla y solo puede haber uno activo ----
+const AUTOS=[
+ {id:'colibri',perm:'manos',name:'Colibrí',fx:'Clics ×3'},
+ {id:'ardilla',perm:'herencia',name:'Ardilla',fx:'Al romper el reloj guarda el 10 % de tu oro'},
+ {id:'urraca',perm:'oroP',name:'Urraca',fx:'Oro ×2'},
+ {id:'grillo',perm:'cuerdaP',name:'Grillo',fx:'Avance automático el doble de rápido'},
+ {id:'tortuga',perm:'motor',name:'Tortuga',fx:'Avance automático ×3'},
+ {id:'castor',perm:'reparar',name:'Castor',fx:'El reloj roto no falla'},
+ {id:'hormiga',perm:'ahorro',name:'Hormiga',fx:'Mejoras de oro −30 %'},
+ {id:'conejo',perm:'suerteP',name:'Conejo',fx:'Oro doble el doble de veces (mín. 10 %)'},
+ {id:'carpintero',perm:'muelleP',name:'Pájaro carpintero',fx:'Cada 10.º clic vale ×10'},
+ {id:'buho',perm:'fragmento',name:'Búho',fx:'Progreso hacia el prestigio +25 %'},
+ {id:'topo',perm:'maestro',name:'Topo',fx:'Todo el tiempo ×2'},
+ {id:'gato',perm:'corrupto',name:'Gato negro',fx:'Tiempo corrupto paga el doble'}];
+const AU=id=>st.auto===id;
+const autoOpen=a=>{const u=UPS.find(x=>x.id===a.perm);return st.perm[a.perm]>=u.max};
+// cambiar de autómata cuesta 1M de oro y 1 día de reloj; cada cambio eleva el precio a la 1,2 (se reinicia con cada reloj nuevo)
+const autoCost=()=>{const e=1.2**(st.autoN||0);return{g:Math.round(1e6**e),s:Math.round(DAY**e)}};
+
+const fresh=()=>({s:0,total:0,clicks:0,gold:0,gtotal:0,mAcc:0,fixed:false,dmg:2,wear:1500,inShop:false,p:0,done:false,pp:0,ppRun:0,pCount:0,pAcc:0,maxS:0,auto:null,autoN:0,saved:0,corrOn:false,cAcc:0,hAcc:0,lv:Object.fromEntries(UPS.filter(u=>!u.perm).map(u=>[u.id,0])),perm:Object.fromEntries(UPS.filter(u=>u.perm).map(u=>[u.id,0]))});
+let st=fresh();let noSave=false;
+try{const raw=localStorage.getItem('relojero-v6');if(raw){const o=JSON.parse(raw);st={...fresh(),...o,lv:{...fresh().lv,...(o.lv||{})},perm:{...fresh().perm,...(o.perm||{})}};if(o.fixed==null)st.fixed=Object.values(st.lv).some(v=>v>0)}}catch(e){}
+// el Metrónomo ya no existe: se devuelve el prestigio gastado en su versión permanente
+// rueda nueva: se devuelve todo el prestigio gastado en las mejoras permanentes antiguas
+if(!st.wheel){const o=st.perm;let r=0;for(const k of ['manos','motor','oroP','herencia','cuerdaP'])for(let l=0;l<(o[k]||0);l++)r+=Math.round(1.6**l);if(o.corrupto)r+=10;st.pp+=r;st.perm=fresh().perm;st.wheel=1;st.corrOn=false}
+if(st.perm.metroP){st.pp+=2*T(st.perm.metroP)}delete st.perm.metroP;delete st.lv.arena;delete st.lv.crono;delete st.lv.escape;delete st.lv.trebol;
+const DAY=86400;
+// tiempo generado que pide el prestigio nº n: 24 h el 1º, luego ×1,25 hasta el 10º, ×1,5 hasta el 60º y ×2 a partir de ahí
+function presReq(n){let r=DAY;for(let k=2;k<=n;k++)r*=k<=10?1.25:k<=60?1.5:2;return r}
+if(st.maxS<st.s)st.maxS=st.s;if(st.pCount==null){st.pCount=0;st.pAcc=0}if(st.fixed)st.dmg=0;if(st.wear==null)st.wear=WEAR[st.dmg];if(!st.startedAt)st.startedAt=Date.now();
+// el Calendario perpetuo ya no existe: se devuelve el prestigio gastado en él
+if(st.perm.calendario){for(let l=0;l<st.perm.calendario;l++)st.pp+=[6,9,14,23,36][l]||0}delete st.perm.calendario;delete st.dayMax;st.done=false;
+// cada reloj empieza roto; el nombre al repararlo depende de cuántos días llevas
+const TIERS=[['Reloj reparado','reparado'],['Reloj de plata','plata'],['Reloj de oro','oro'],['Reloj de maestro','maestro']];
+const tierOf=p=>p<TIERS.length?TIERS[p]:[TIERS[3][0]+' '+tx('tierN',{n:p-2}),tx('tierN',{n:p-2})];
+// estado del reloj: 2 = muy roto, 1 = roto, 0 = arreglado. Cada reloj nuevo llega muy roto
+const DMG=[{name:'Reloj arreglado',fail:0},{name:'Reloj roto',short:'roto',fail:.1,fix:5},{name:'Reloj muy roto',short:'muy roto',fail:.25,fix:2}];
+const tier=p=>p===st.p&&st.dmg>0?[DMG[st.dmg].name,DMG[st.dmg].short]:tierOf(p);
+const broken=()=>st.dmg>0;
+// la Reparación rápida rebaja el coste de cada reparación (su valor es el % del precio que se paga) y al máximo el reloj llega arreglado
+const REPAIR_BASE=100;
+// desgaste: 1.000 clics desde la última reparación completa lo dejan roto y 1.500 muy roto
+const WEAR=[0,1000,1500];
+// reparar se paga en "minutos de oro": el oro que dan 2 o 5 minutos de reloj con tus mejoras actuales
+// (sin mejoras, 1 oro por minuto → 2 y 5 monedas; la Bolsa, la Balanza, el Péndulo, etc. lo multiplican)
+const goldPerClockMin=()=>goldPerMin()*(60/goldSec())*(1+luck());
+// ×valor del clic: cada "minuto" equivale a 60 clics, así el precio crece con lo que generas al clicar
+const fixCost=()=>{if(st.dmg<=0)return 0;const m=st.dmg>1?2:5;return Math.ceil(m*goldPerClockMin()*clickVal()*TV('reparar',st.perm.reparar,REPAIR_BASE)/REPAIR_BASE)};
+
+let lastClick=0,acc=0,last=performance.now(),paused=true;
+let cfg={music:true,mvol:.5,sound:true,vol:.5,floats:true,motion:true,mode:'auto',lang:'es'};let lookReady=false;
+// modo día / noche: automático según la hora local (de 7:00 a 20:59 es de día), o fijado en Ajustes
+const isNight=()=>cfg.mode==='noche'||(cfg.mode!=='dia'&&(()=>{const H=new Date().getHours();return H<7||H>=21})());
+try{const c=JSON.parse(localStorage.getItem('relojero-ajustes')||'{}');cfg={...cfg,...c};
+ // primera vez: idioma del jugador (en CrazyGames, el de su sistema); español si es español, si no inglés (en CrazyGames, inglés si no hay idioma)
+ if(!c.lang){let loc='';try{loc=(CG&&CG.user.systemInfo&&CG.user.systemInfo.locale)||navigator.language||''}catch(e){}cfg.lang=/^es/i.test(loc)||(!loc&&!CG)?'es':'en'}}catch(e){}
+LANG=I18N[cfg.lang]?cfg.lang:'es';
+// ---- logros: se guardan aparte de la partida y no se borran con "Nueva partida" ----
+const LOGROS=[
+ {id:'clic',name:'Cada segundo cuenta',desc:'Pulsa una vez el reloj'},
+ {id:'oro',name:'El tiempo es oro',desc:'Gana la primera moneda'},
+ {id:'arreglo',name:'¡En hora!',desc:'Arregla el reloj'},
+ {id:'hora',name:'El tiempo vuela',desc:'Alcanza 1 hora en el reloj'},
+ {id:'reinicio',name:'Regreso al futuro',desc:'Reinicia el reloj con el martillo'},
+ {id:'gasto',name:'Pérdida de tiempo',desc:'Gasta tiempo en una mejora'},
+ {id:'anio',name:'¡Feliz año nuevo!',desc:'Alcanza 365 días sin reiniciar'},
+ {id:'millon',name:'Tiempo de oro',desc:'Reúne 1 millón de monedas'},
+ {id:'automata0',name:'Taller abierto',desc:'Desbloquea tu primer autómata'},
+ {id:'automata',name:'Cobra vida',desc:'Activa un autómata'}
+];
+let logros={};try{logros=JSON.parse(localStorage.getItem('relojero-logros')||'{}')}catch(e){}
+const MEDAL=on=>`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M13 2h6l3 10h-6zM27 2h-6l-3 10h6z" fill="${on?'#a3202f':'#6b5a5a'}"/><circle cx="20" cy="25" r="13" fill="${on?'#e8c565':'#8a8080'}" stroke="${on?'#a8822f':'#5f5656'}" stroke-width="3"/>${on?'<path d="M14 25l4 4 8-8" fill="none" stroke="#7d5c1c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>':'<rect x="15.5" y="23" width="9" height="8" rx="1.5" fill="#5f5656"/><path d="M17 23v-2.5a3 3 0 0 1 6 0V23" fill="none" stroke="#5f5656" stroke-width="2"/>'}</svg>`;
+const B='fill="#d9b45a" stroke="#7d5c1c" stroke-width="1.6" stroke-linejoin="round"',C='fill="#b98a3a" stroke="#7d5c1c" stroke-width="1.4"',E='<circle r="1.8" fill="#2b1a12"/>',K=(x,y,r=4)=>`<g transform="translate(${x} ${y})"><circle r="${r}" fill="none" stroke="#7d5c1c" stroke-width="1.6" stroke-dasharray="1.6 1.2"/><circle r="${r/2.4}" fill="#7d5c1c"/></g>`;
+const FIGS={
+ colibri:`<path d="M10 26c6-8 16-10 22-6l12-6-9 9c1 7-6 12-14 11-5 0-9-3-11-8z" ${B}/><path d="M22 20c-2-8 2-14 10-16-1 8-4 13-10 16z" ${C}/><g transform="translate(33 22)">${E}</g>${K(20,29,3.5)}<path d="M12 33l-6 8M16 35l-4 9" stroke="#7d5c1c" stroke-width="1.6"/>`,
+ ardilla:`<path d="M30 40c10-2 14-12 10-22-3-8-12-8-12 0 0 6 6 8 6 14" ${C}/><path d="M10 40c0-10 4-18 12-18s10 6 10 12-2 6-6 6z" ${B}/><circle cx="16" cy="20" r="7" ${B}/><path d="M12 14l-1-5 4 3M18 13l2-5 1 5" ${B}/><g transform="translate(14 19)">${E}</g>${K(23,32)}`,
+ urraca:`<path d="M8 30c4-10 16-14 26-10l8-4-4 8c0 8-8 14-18 12-6-1-10-3-12-6z" fill="#2b2f36" stroke="#7d5c1c" stroke-width="1.4"/><path d="M18 30c6-2 12-2 16 2-6 4-12 4-16-2z" fill="#f1ebe0"/><path d="M38 22l7-1-6 4z" fill="#d9b45a"/><g transform="translate(35 21)"><circle r="1.8" fill="#d9b45a"/></g><circle cx="12" cy="40" r="4" fill="#ffe29a" stroke="#a8822f"/>${K(24,24,3)}`,
+ grillo:`<ellipse cx="22" cy="28" rx="14" ry="7" ${B}/><circle cx="36" cy="24" r="6" ${B}/><path d="M38 19c4-8 6-12 8-14M36 18c0-8-1-12-2-15" stroke="#7d5c1c" stroke-width="1.4" fill="none"/><path d="M18 30l-6 10M26 32l2 9M14 24c-6-8-10-6-12 0" stroke="#7d5c1c" stroke-width="2" fill="none" stroke-linecap="round"/><g transform="translate(38 23)">${E}</g>${K(20,27)}`,
+ tortuga:`<path d="M8 32c0-10 8-16 16-16s16 6 16 16z" ${B}/><path d="M14 32l4-10h12l4 10M24 16v16" stroke="#7d5c1c" stroke-width="1.4" fill="none"/><circle cx="42" cy="28" r="5" ${C}/><path d="M10 32v6h5v-6M33 32v6h5v-6" ${C}/><g transform="translate(43 27)">${E}</g>${K(24,26,3)}`,
+ castor:`<path d="M6 36c2-4 8-6 12-4-2 6-8 8-12 4z" ${C}/><ellipse cx="24" cy="30" rx="12" ry="10" ${B}/><circle cx="34" cy="20" r="7" ${B}/><rect x="36" y="24" width="4" height="4" fill="#fff" stroke="#7d5c1c" stroke-width=".8"/><g transform="translate(35 18)">${E}</g><path d="M12 36l18-12" stroke="#7d5c1c" stroke-width="3" stroke-linecap="round"/>${K(22,32,3)}`,
+ hormiga:`<circle cx="12" cy="30" r="6" ${B}/><circle cx="23" cy="27" r="5" ${B}/><circle cx="35" cy="23" r="6" ${B}/><path d="M38 17c2-6 6-8 8-8M34 17c0-6-2-9-4-11M20 30l-4 10M24 31l2 10M28 30l6 9M18 25l-6-6" stroke="#7d5c1c" stroke-width="1.6" fill="none" stroke-linecap="round"/><g transform="translate(37 22)">${E}</g><rect x="28" y="6" width="10" height="7" rx="1.5" fill="#ffe29a" stroke="#a8822f"/>`,
+ conejo:`<ellipse cx="22" cy="32" rx="13" ry="9" ${B}/><circle cx="34" cy="24" r="7" ${B}/><path d="M32 18c-2-10 0-14 3-14s3 6 1 14M37 18c1-9 4-12 6-11s0 7-3 12" ${B}/><circle cx="9" cy="30" r="3.5" fill="#f1ebe0" stroke="#7d5c1c"/><g transform="translate(36 23)">${E}</g>${K(20,32)}`,
+ carpintero:`<path d="M14 40c-2-12 0-24 10-26 6-1 10 3 10 8l10 2-10 3c-2 8-8 14-20 13z" ${B}/><path d="M22 10c4-4 10-4 12 2-4-1-8 0-12-2z" fill="#a3202f"/><g transform="translate(29 20)">${E}</g><path d="M14 40l-4 6M20 40l2 6" stroke="#7d5c1c" stroke-width="1.6"/>${K(20,30,3.5)}<rect x="40" y="4" width="5" height="40" rx="2" fill="#8a5a33"/>`,
+ buho:`<path d="M10 40c-2-14 2-26 14-26s16 12 14 26z" ${B}/><path d="M12 14l4 6M36 14l-4 6" stroke="#7d5c1c" stroke-width="2"/><circle cx="18" cy="24" r="6" fill="#fff8e0" stroke="#7d5c1c"/><circle cx="30" cy="24" r="6" fill="#fff8e0" stroke="#7d5c1c"/><circle cx="18" cy="24" r="2.5" fill="#2b1a12"/><circle cx="30" cy="24" r="2.5" fill="#2b1a12"/><path d="M22 29l2 4 2-4z" fill="#a8822f"/>${K(24,36,3.5)}`,
+ topo:`<path d="M6 38c0-12 8-20 18-20s16 8 16 14l6 2-6 2c-2 4-8 6-14 6H8z" fill="#6b5a4e" stroke="#3a2c22" stroke-width="1.4"/><circle cx="44" cy="34" r="2.5" fill="#ff9cc8"/><path d="M14 38l-4 4M22 38l-2 5" stroke="#3a2c22" stroke-width="2" stroke-linecap="round"/><circle cx="34" cy="26" r="4.5" fill="none" stroke="#d9b45a" stroke-width="2"/><g transform="translate(34 26)"><circle r="1.4" fill="#2b1a12"/></g><path d="M30 14l2-6 3 5 3-4" fill="none" stroke="#d9b45a" stroke-width="1.6"/>`,
+ gato:`<path d="M12 40c-2-10 2-18 10-20l-2-10 6 6h6l6-6-2 10c6 4 6 14 2 20z" fill="#1d1a22" stroke="#9b6bd6" stroke-width="1.4"/><circle cx="23" cy="24" r="2.4" fill="#7ee0a1"/><circle cx="33" cy="24" r="2.4" fill="#7ee0a1"/><path d="M28 28l-1.5 2h3z" fill="#ff9cc8"/><path d="M38 38c6 0 8-6 4-10" fill="none" stroke="#1d1a22" stroke-width="3" stroke-linecap="round"/>${K(28,35,3.5)}`};
+let toastT=0;
+let onLogro=null; // con sesión iniciada, la nube lo usa para subir el logro enseguida
+function unlock(id){if(logros[id])return;logros[id]=Date.now();try{localStorage.setItem('relojero-logros',JSON.stringify(logros))}catch(e){}
+ if(onLogro)onLogro();
+ const l=LOGROS.find(x=>x.id===id);const tt=document.getElementById('toast');if(!tt||!l)return;
+ tt.innerHTML=MEDAL(true)+'<div><small>'+tx('ach.new')+'</small><b></b></div>';tt.querySelector('b').textContent=l.name;
+ tt.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>tt.classList.remove('on'),3200);snd('logro')}
+function renderLogs(){const n=LOGROS.filter(l=>logros[l.id]).length;document.getElementById('logCount').textContent=tx('ach.count',{n,t:LOGROS.length});
+ document.getElementById('logList').innerHTML=LOGROS.map(l=>{const d=logros[l.id];return `<li class="${d?'':'off'}">${MEDAL(!!d)}<div><b>${l.name}</b><span>${l.desc}${d?' · '+new Date(d).toLocaleDateString(LOC()):''}</span></div></li>`}).join('')}
+// ---- audio: todo sintetizado con Web Audio (sin archivos ni licencias). Música en bucle con tic-tac y efectos ----
+// Solo suena tras el primer toque o tecla (lo exigen los navegadores), se para en segundo plano y con Sonido.hold('anuncio',true)
+const Sonido=(()=>{
+ const AC=window.AudioContext||window.webkitAudioContext;
+ let ctx=null,mBus,fBus,mOut,noiseBuf,started=false,run=false,timer=null,nextT=0,step=0,duck=0,tic=false,cgL=false;
+ const holds=new Set(),last={};
+ const mf=m=>440*2**((m-69)/12);
+ // CrazyGames puede silenciar el juego desde su web: manda sobre los Ajustes
+ const cgMuted=cgMute;
+ function ensure(){if(ctx||!AC)return ctx;try{ctx=new AC()}catch(e){return null}
+  const comp=ctx.createDynamicsCompressor();comp.threshold.value=-12;comp.ratio.value=4;comp.connect(ctx.destination);
+  mBus=ctx.createGain();fBus=ctx.createGain();mBus.gain.value=0;fBus.gain.value=0;mBus.connect(comp);fBus.connect(comp);
+  // la música pasa por un eco corto, como en un taller de madera
+  mOut=ctx.createGain();mOut.connect(mBus);const d=ctx.createDelay(1),fb=ctx.createGain(),lp=ctx.createBiquadFilter(),wet=ctx.createGain();
+  d.delayTime.value=.27;fb.gain.value=.3;lp.type='lowpass';lp.frequency.value=2400;wet.gain.value=.3;
+  mOut.connect(wet).connect(d);d.connect(lp).connect(fb).connect(d);lp.connect(mBus);
+  noiseBuf=ctx.createBuffer(1,ctx.sampleRate/2|0,ctx.sampleRate);const ch=noiseBuf.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=Math.random()*2-1;
+  return ctx}
+ const env=(g,t,a,v,d)=>{g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(v,.0002),t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)};
+ function tone(out,f,t,{type='sine',a=.003,d=.2,v=.3,to=0,vib=0}={}){const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+a+d);
+  if(vib){const l=ctx.createOscillator(),lg=ctx.createGain();l.frequency.value=vib;lg.gain.value=f*.08;l.connect(lg).connect(o.frequency);l.start(t);l.stop(t+a+d+.05)}
+  env(g,t,a,v,d);o.connect(g).connect(out);o.start(t);o.stop(t+a+d+.05)}
+ function noise(out,t,{f=3000,q=1,type='bandpass',a=.001,d=.05,v=.3,to=0}={}){const s=ctx.createBufferSource(),b=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=noiseBuf;s.loop=true;
+  b.type=type;b.frequency.setValueAtTime(f,t);if(to)b.frequency.exponentialRampToValueAtTime(to,t+a+d);b.Q.value=q;env(g,t,a,v,d);s.connect(b).connect(g).connect(out);s.start(t,Math.random()*.4);s.stop(t+a+d+.05)}
+ const bell=(out,f,t,v,d=1)=>{tone(out,f,t,{d,v});tone(out,f*2.76,t,{d:d*.4,v:v*.3});tone(out,f*5.4,t,{d:d*.15,v:v*.12})};
+ // ---- música: caja de música en La menor a 60 ppm, así el tic-tac marca segundos de verdad. 8 compases (32 s) que se repiten ----
+ const SD=.5,MEL=[
+  76,0,81,83,84,0,83,81, 77,0,81,0,84,83,81,0, 79,0,84,0,88,86,84,0, 83,0,86,0,83,79,0,0,
+  76,0,81,83,84,0,88,0, 89,88,86,84,81,0,77,0, 86,0,84,81,77,0,81,0, 80,0,83,0,88,0,0,0],
+  BASS=[45,41,48,43,45,41,50,40];
+ function tictac(t,hi){noise(mBus,t,{f:hi?4200:2700,q:9,d:.03,v:.55});tone(mBus,hi?1900:1350,t,{d:.035,v:.05})}
+ function playStep(i,t){const k=i%64,bar=k>>3,s=k&7,odd=i>=64;
+  if(!(s&1))tictac(t,!(s&2));
+  if(s===0||s===4){const r=BASS[bar]+(s?7:0);tone(mOut,mf(r),t,{type:'triangle',a:.02,d:1.7,v:.14});tone(mOut,mf(r+12),t,{a:.02,d:.9,v:.04})}
+  const n=MEL[k];if(!n)return;
+  if(odd){tone(mOut,mf(n-12),t,{type:'triangle',a:.004,d:.9,v:.11});if(s===0)bell(mOut,mf(n+12),t,.025,1.4)}
+  else bell(mOut,mf(n),t,.09,1.3)}
+ function sched(){if(!run)return;if(!cfg.music||cgMuted()){nextT=0;step=0;return}
+  if(nextT<ctx.currentTime)nextT=ctx.currentTime+.08;
+  while(nextT<ctx.currentTime+.3){playStep(step,nextT);step=(step+1)%128;nextT+=SD}}
+ function levels(slow){if(!ctx)return;const n=ctx.currentTime,m=cgMuted();
+  if(n>=duck)mBus.gain.setTargetAtTime(cfg.music&&!m?cfg.mvol*1.8:0,n,slow?.8:.08);
+  fBus.gain.setTargetAtTime(cfg.sound&&!m?cfg.vol:0,n,.03)}
+ function update(){if(!ctx)return;run=started&&!document.hidden&&!holds.size;
+  if(run){if(ctx.state!=='running')ctx.resume().catch(()=>{});if(!timer)timer=setInterval(sched,50);sched()}
+  else{clearInterval(timer);timer=null;if(ctx.state==='running')ctx.suspend().catch(()=>{})}}
+ function start(){if(!ensure())return;if(!started){started=true;levels(true)}
+  if(!cgL)try{const g=window.CrazyGames&&CrazyGames.SDK&&CrazyGames.SDK.game;if(g&&g.addSettingsChangeListener){g.addSettingsChangeListener(()=>{levels();sched()});cgL=true}}catch(e){}
+  update()}
+ // ---- efectos ----
+ const GAP={hand:35,soft:60,coin:80,buy:60,tick:30,fail:80,pres:300,logro:300};
+ const ratchet=(t,n,gap,v)=>{for(let i=0;i<n;i++){noise(fBus,t,{f:3600,q:7,d:.016,v});t+=gap;gap*=.93}return t};
+ const FX={
+  // botones
+  tick:t=>{noise(fBus,t,{f:2400,q:5,d:.025,v:.3});tone(fBus,1700,t,{d:.03,v:.05})},
+  // agujas: el clic en el reloj (tic y tac alternos, metálico)
+  hand:t=>{tic=!tic;const f=tic?3600:2600;noise(fBus,t,{f,q:12,d:.04,v:.8});tone(fBus,f*.55,t,{d:.05,v:.07});noise(fBus,t,{f:220,type:'lowpass',d:.04,v:.35})},
+  // agujas: el avance automático, más suave
+  soft:t=>{tic=!tic;noise(fBus,t,{f:tic?3200:2300,q:12,d:.028,v:.3})},
+  // el reloj roto falla
+  fail:t=>{tone(fBus,190,t,{type:'sawtooth',d:.2,v:.12,to:70});noise(fBus,t,{f:500,q:2,d:.12,v:.4});tone(fBus,900,t+.03,{type:'square',d:.05,v:.03,to:500})},
+  // moneda: «cling» metálico con un poco de variación
+  coin:t=>{const j=1+(Math.random()-.5)*.05;tone(fBus,1976*j,t,{type:'triangle',d:.07,v:.12});tone(fBus,2637*j,t+.07,{type:'triangle',d:.3,v:.12});tone(fBus,2637*j*2.76,t+.07,{d:.12,v:.03})},
+  // compra: varias monedas que caen y la última suena
+  buy:t=>{for(let i=0;i<3;i++)tone(fBus,2800+Math.random()*1800,t+i*.045,{d:.06,v:.07});FX.coin(t+.14)},
+  // logro: tres campanitas
+  logro:t=>{[72,76,79,84].forEach((m,i)=>bell(fBus,mf(m+12),t+i*.09,.12,.9))},
+  // arreglar: dar cuerda (carraca) y campanita
+  fix:t=>{t=ratchet(t,9,.06,.35);bell(fBus,mf(88),t+.02,.16,1);bell(fBus,mf(95),t+.1,.1,1.2)},
+  // reloj nuevo del Relojero: dar cuerda más larga
+  wind:t=>{t=ratchet(t,14,.07,.3);bell(fBus,mf(81),t,.12,1.4)},
+  // prestigio: arpegio de campanas que sube, brillo y acorde suave
+  pres:t=>{[69,73,76,81,85,88,93].forEach((m,i)=>bell(fBus,mf(m+12),t+i*.075,.13-i*.008,1.3));
+   noise(fBus,t+.1,{f:7000,type:'highpass',a:.35,d:.9,v:.06});[57,64,69,73].forEach(m=>tone(fBus,mf(m),t,{a:.25,d:1.4,v:.05}))},
+  // romper el reloj: martillazo, cristal que se rompe, muelle suelto y engranajes que rebotan
+  break:t=>{tone(fBus,150,t,{d:.4,v:.9,to:38});noise(fBus,t,{f:1400,type:'lowpass',d:.5,v:.9,to:180});noise(fBus,t+.01,{f:5500,type:'highpass',d:.45,v:.35});
+   for(let i=0;i<18;i++){const s=t+.02+Math.random()*.55;tone(fBus,2400+Math.random()*5200,s,{d:.04+Math.random()*.2,v:.04+Math.random()*.1})}
+   tone(fBus,620,t+.08,{d:.9,v:.1,to:140,vib:22});
+   let g=t+.35,gap=.2,v=.5;for(let i=0;i<9;i++){noise(fBus,g,{f:1500+Math.random()*1800,q:8,d:.03,v});tone(fBus,900+Math.random()*900,g,{d:.05,v:v*.12});g+=gap;gap*=.72;v*=.8}
+   // la música calla un momento y vuelve poco a poco
+   const n=ctx.currentTime;duck=n+2.6;mBus.gain.cancelScheduledValues(n);mBus.gain.setTargetAtTime(0,n,.05);setTimeout(()=>{duck=0;levels(true)},2700)}
+ };
+ function fx(k){if(!run||!cfg.sound||cgMuted()||!FX[k])return;const now=performance.now();if(now-(last[k]||0)<(GAP[k]||0))return;last[k]=now;
+  try{FX[k](ctx.currentTime+.005)}catch(e){}}
+ // el primer toque o tecla despierta el audio; luego cada gesto lo reanuda si el sistema lo había parado
+ for(const ev of ['pointerdown','keydown','touchend'])addEventListener(ev,start,{capture:true,passive:true});
+ document.addEventListener('visibilitychange',update);
+ // app de Android: al pasar a segundo plano o volver
+ if(window.Capacitor&&Capacitor.addListener){try{Capacitor.addListener('App','pause',()=>hold('app',true));Capacitor.addListener('App','resume',()=>hold('app',false))}catch(e){}}
+ // para anuncios o cualquier cosa que deba parar el audio: hold('anuncio',true) … hold('anuncio',false)
+ function hold(why,on){on?holds.add(why):holds.delete(why);update()}
+ return {fx,hold,levels,start,update}})();
+window.relojeroAudio=Sonido;
+function snd(kind){Sonido.fx(kind)}
+
+// Engranaje maestro y Fragmento temporal (+1 % por cada prestigio sin gastar)
+const glob=()=>(AU('topo')?2:1)*TV('maestro',st.perm.maestro,1)*(st.perm.fragmento?1+st.pp*TV('fragmento',1)/100:1);
+const clickVal=()=>(AU('colibri')?3:1)*TV('muelle',st.lv.muelle,1)*TV('engranaje',st.lv.engranaje,1)*TV('manos',st.perm.manos,1)*glob();
+const auto=()=>st.lv.cuerda>0;
+const passVal=()=>auto()?(AU('tortuga')?3:1)*TV('mreal',st.lv.mreal,1)*TV('motor',st.perm.motor,1)*glob():0;
+const interval=()=>TV('cuerda',st.lv.cuerda,5)/(AU('grillo')?2:1);
+const goldPerMin=()=>(AU('urraca')?2:1)*TV('bolsa',st.lv.bolsa,1)*TV('balanza',st.lv.balanza,1)*TV('oroP',st.perm.oroP,1);
+const luck=()=>{const b=TV('suerteP',st.perm.suerteP,0)/100;return Math.min(1,AU('conejo')?Math.max(.1,b*2):b)};
+const bal=u=>u.perm?st.pp:u.cur?st.gold:st.s;
+const price=u=>u.perm?tx('p.pp',{n:cost(u)}):u.cur?tx('p.gold',{n:short(cost(u))}):dur(cost(u));
+// precios: el nivel 1 cuesta lo mismo que antes, pero cada salto es mayor que el anterior
+const ACC=1.35;
+const cost=u=>{const l=L(u)[u.id];
+ if(TBL[u.id])return Math.floor(TBL[u.id].c[l]*(u.cur?(1-TV('ahorro',st.perm.ahorro,0)/100)*(AU('hormiga')?.7:1):1)); // precios de la hoja; el Regateo rebaja lo que se paga con oro
+ if(u.perm)return Math.round((1+UPS.filter(x=>x.perm).indexOf(u)/2)*1.6**l); // la rueda: más caras cuanto más avanzada la hora                       // prestigio: 1, 2, 3, 4, 7, 10, 17…
+ if(u.costs)return Math.floor(u.costs[l]*(u.cur?1-.08*st.perm.ahorro:1));
+ const la=Math.min(l,10);
+ if(u.cur)return Math.floor(u.base*u.grow**l*(u.noacc?1:ACC**(la*(la-1)/2))*(1-.08*st.perm.ahorro));  // oro: cada salto es ×1,35 mayor que el anterior
+ return Math.floor(u.base*u.grow**l)};                              // segundos: subida fija por nivel (×2,2 a ×3)
+
+// cifras abreviadas: k = miles, M = millones, B = mil millones, T = billones…
+const short=n=>{n=Math.floor(n);if(n<1e3)return String(n);const k=['','k','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc'];let i=0;while(n>=1000&&i<k.length-1){n/=1000;i++}const v=(Math.floor(n*(n<10?100:n<100?10:1)+1e-6)/(n<10?100:n<100?10:1)).toString();return (LANG==='es'?v.replace('.',','):v)+k[i]};
+const p2=n=>String(n).padStart(2,'0');
+function hms(sec){sec=Math.floor(sec);const d=Math.floor(sec/86400),h=Math.floor(sec%86400/3600),m=Math.floor(sec%3600/60),s=sec%60;return{d,txt:`${d}:${p2(h)}:${p2(m)}:${p2(s)}`}}
+function dur(sec){sec=Math.floor(sec);if(sec<60)return tx('d.s',{n:sec});if(sec<3600)return tx('d.min',{m:Math.floor(sec/60),s:sec%60});if(sec<86400)return tx('d.h',{h:Math.floor(sec/3600),m:Math.floor(sec%3600/60)});{const d=short(sec/86400);return tx(d==='1'?'d.day':'d.days',{n:d})}}
+
+// esfera
+const ticks=[],nums=[],R=['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];
+for(let i=0;i<60;i++){const big=i%5===0;ticks.push(`<line x1="150" y1="${big?70:72}" x2="150" y2="${big?84:79}" stroke="#2b1a12" stroke-width="${big?3:1.2}" transform="rotate(${i*6} 150 186)"/>`)}
+for(let i=0;i<12;i++){const a=i*30*Math.PI/180;nums.push(`<text class="n${i}" x="${150+96*Math.sin(a)}" y="${186-96*Math.cos(a)}" font-size="${i%3?14:19}">${R[i]}</text>`)}
+$('ticks').innerHTML=ticks.join('');$('nums').innerHTML=nums.join('');
+
+function hands(){const t=st.s;const sec=t%60,min=t/60%60,hr=t/3600%12;
+ $('hS').setAttribute('transform',`rotate(${Math.floor(sec)*6} 150 186)`);
+ $('hM').setAttribute('transform',`rotate(${min*6} 150 186)`);
+ $('hH').setAttribute('transform',`rotate(${hr*30} 150 186)`);
+ // pantalla del reloj inteligente
+ const Wd=$('wsvg'),dd=Math.floor(t/86400),hh=Math.floor(t%86400/3600),mm=Math.floor(t%3600/60);
+ Wd.querySelector('.dT').textContent=p2(hh)+':'+p2(mm);Wd.querySelector('.dS').textContent=p2(Math.floor(sec));Wd.querySelector('.dD').textContent=tx('DAY',{n:short(dd)});
+ // esferas pequeñas del reloj lujoso
+ const W=$('wsvg');W.querySelector('.lxS').setAttribute('transform',`rotate(${Math.floor(sec)*6})`);W.querySelector('.lx24').setAttribute('transform',`rotate(${t/3600%24*15})`)}
+
+function floatAt(el,txt,bad,x,y){if(!cfg.floats)return;const f=document.createElement('div');f.className='float'+(bad?' bad':'');f.textContent=txt;const r=el.getBoundingClientRect();f.style.left=((x??r.width/2)-24)+'px';f.style.top=((y??r.height*.3)-20)+'px';el.appendChild(f);setTimeout(()=>f.remove(),950)}
+// devuelve false si el reloj roto ha fallado: entonces resta lo mismo que habría sumado
+// (un clic resta el valor actual del clic con todas sus mejoras; el avance automático, el suyo)
+// cada clic desgasta el reloj; al pasar 1.000 se rompe y al pasar 1.500 queda muy roto
+function wearClick(){if(st.dmg>=2)return;st.wear++;if(st.wear>=WEAR[st.dmg+1]){st.dmg++;st.fixed=false;const w=$('watch');floatAt(w,st.dmg>1?tx('w.very'):tx('w.broke'),true);snd('fail');renderShop()}}
+function advance(v,loss=v){if(broken()&&!AU('castor')&&Math.random()<DMG[st.dmg].fail){st.s=Math.max(0,st.s-loss);return false}add(v);return true}
+// el oro sale de cada minuto generado (clics + avance automático), aunque luego gastes ese tiempo
+function add(v){const real=v;st.s+=real;st.total+=real;st.mAcc+=real;if(st.s>st.maxS)st.maxS=st.s;
+ // Cofre del tesoro: cada hora generada da un % del oro que tengas (+2 % por nivel)
+ st.hAcc=(st.hAcc||0)+real;const hn=Math.floor(st.hAcc/3600);if(hn>0){st.hAcc-=hn*3600;const c=st.lv.cofre;if(c&&st.gold>0){const before=st.gold;st.gold*=(1+cofrePct(c)/100)**Math.min(hn,10000);const g=st.gold-before;st.gtotal+=g;if(g>=1)floatAt($('goldBox'),tx('f.chest',{g:short(g)}),false)}}
+ if(st.s>=3600)unlock('hora');if(st.s>=365*DAY)unlock('anio');
+ // cada día completo que alcanza el reloj da 1 de prestigio (solo la primera vez que se alcanza)
+ // el prestigio sale del tiempo generado en este reloj (clics + avance), aunque luego se gaste
+ // prestigio: cada uno pide más tiempo generado que el anterior (cuenta toda la partida, no se reinicia al romper el reloj)
+ st.pAcc+=real*(AU('buho')?1.25:1);{let g=0,k=0;while(st.pAcc>=presReq(st.pCount+1)&&k<500){st.pAcc-=presReq(st.pCount+1);st.pCount++;g+=1;k++}
+  if(g){st.pp+=g;st.ppRun+=g;snd('pres');floatAt($('presBox'),tx('f.pp',{g}),false)}}
+ const gs=goldSec(),n=Math.floor(st.mAcc/gs);if(n>0){st.mAcc-=n*gs;award(n)}
+}
+function award(n,mult=1){unlock('oro');
+ let lucky=0;if(n<100){for(let i=0;i<n;i++)if(Math.random()<luck())lucky++}else lucky=n*luck();
+ const g=(n+lucky)*goldPerMin()*mult;st.gold+=g;st.gtotal+=g;
+ const b=$('goldBox');b.classList.add('pop');setTimeout(()=>b.classList.remove('pop'),250);
+ snd('coin');if(!cfg.floats)return;
+ const f=document.createElement('div');f.className='float';f.textContent=tx('f.gold',{g:short(g)})+(lucky?tx('f.lucky'):'');f.style.right='16px';f.style.top='-6px';b.style.position='relative';b.appendChild(f);setTimeout(()=>f.remove(),950)}
+
+const lockMsg=u=>u.need&&!st.lv[u.need]?tx('needs',{x:UPS.find(x=>x.id===u.need).name}):'';
+function renderAutos(){const n=AUTOS.filter(autoOpen).length,c=autoCost();
+ $('ashop').innerHTML=`<p class="anote">${tx('auto.note',{n,g:short(c.g),s:dur(c.s)})}</p>`+
+  AUTOS.map((a,i)=>{const open=autoOpen(a),on=AU(a.id),u=UPS.find(x=>x.id===a.perm);
+   return `<div class="up auto${on?' on':''}${open?'':' lock'}"><svg viewBox="0 0 48 48">${open?FIGS[a.id]:'<g opacity=".25">'+FIGS[a.id]+'</g>'}</svg><div><div class="n">${a.name}<em>${ROM[i]}</em></div><div class="fx">${open?a.fx:tx('auto.lock',{x:u.name})}</div>
+   <button class="btn ab" data-a="${a.id}" ${!open||(!on&&(st.gold<c.g||st.s<c.s))?'disabled':''}>${on?tx('auto.off'):open?tx('auto.on'):tx('locked')}</button></div></div>`}).join('')}
+function setAuto(id){if(id&&!AU(id)){const a=AUTOS.find(x=>x.id===id),c=autoCost();if(!a||!autoOpen(a)||st.gold<c.g||st.s<c.s)return;st.gold-=c.g;st.s-=c.s;st.autoN=(st.autoN||0)+1;st.auto=id;snd('buy');unlock('automata')}else{st.auto=null;snd('tick')}renderShop();render();save()}
+function showFig(){const a=AUTOS.find(x=>x.id===st.auto),f=$('afig');f.hidden=!a;if(a){f.innerHTML=`<svg viewBox="0 0 48 48">${FIGS[a.id]}</svg>`;f.title=a.name+': '+a.fx}}
+function renderShop(){
+const card=u=>{const lv=L(u)[u.id],maxed=u.max&&lv>=u.max,locked=lockMsg(u);
+  return `<button class="up${u.perm?' pp':u.cur?' g':''}" id="up-${u.id}" data-id="${u.id}"><svg viewBox="0 0 52 52">${ICON[u.icon]}</svg><div><div class="n">${u.name}<em>${tx('lv',{l:lv})}${u.max?'/'+u.max:''}</em></div><div class="d">${u.desc}</div><div class="fx">${maxed?tx('now',{x:u.fx(lv)}):(lv?u.fx(lv)+' → ':'')+'<b>'+u.fx(lv+1)+'</b>'}</div><div class="c" id="c-${u.id}">${maxed?(u.max===1?tx('bought'):tx('maxlv')):locked?locked:tx('costs',{x:price(u)})}</div></div></button>`};
+ $('shop').innerHTML=UPS.filter(u=>u.t).map(card).join('');
+ $('gshop').innerHTML=UPS.filter(u=>!u.t&&!u.perm).map(card).join('');
+ renderWheel();renderAutos();showFig();
+ refreshShop()}
+function refreshShop(){for(const u of UPS){const b=$('up-'+u.id);if(!b)continue;const maxed=u.max&&L(u)[u.id]>=u.max,locked=lockMsg(u);b.disabled=!!(maxed||locked)||bal(u)<cost(u)}
+ $('repair').hidden=st.fixed;if(!st.fixed){const nx=DMG[st.dmg-1];$('repT').textContent=tx('rep.t',{x:DMG[st.dmg].short});
+  $('repP').textContent=tx('rep.p',{f:Math.round(DMG[st.dmg].fail*100),m:st.dmg>1?2:5,r:st.dmg>1?tx('rep.only',{f:Math.round(nx.fail*100)}):tx('rep.fixed')})}
+ $('fixBtn').disabled=st.gold<fixCost();$('fixBtn').textContent=tx('fixBtn',{c:short(fixCost())})}
+
+function render(){
+ $('subDayL').textContent=tx('subDay');$('subDayN').textContent=short(st.s/86400);
+ const tr=tier(st.p);$('tier').textContent=tr[0];
+ $('days').textContent=(broken()?'· '+tx('fail',{f:Math.round(DMG[st.dmg].fail*100)})+' ':'')+(st.dmg<2?'· '+tx('wear',{a:short(st.wear),b:short(WEAR[st.dmg+1])}):'');
+ $('ppBig').textContent=st.pp;$('presBox').setAttribute('aria-label',tx('p.pp',{n:st.pp}));
+ $('pts').textContent=st.pp;
+ $('crack').style.opacity=broken()?1:0;$('crack2').style.opacity=st.dmg>1?1:0;
+ if(st.gold>=1e6)unlock('millon');
+ $('sClick').textContent='+'+short(clickVal())+' s';
+ $('sPass').textContent=auto()?'+'+short(passVal())+' s':tx('stopped');
+ $('sPassL').textContent=(auto()?tx('fx.every',{v:fm(interval())}):tx('buyCuerda'))+(st.lv.treal?' · '+tx('realps',{v:fm(TV('treal',st.lv.treal,0))}):'');
+ // progreso hasta el siguiente prestigio: el siguiente día que el reloj aún no ha completado
+ const rq=presReq(st.pCount+1),pf=Math.max(0,Math.min(1,st.pAcc/rq));$('pbar').style.width=(pf*100)+'%';
+ // tiempo que falta por generar para el siguiente prestigio, en formato corto
+ {const r=Math.max(0,Math.ceil(rq-st.pAcc)),hh=Math.floor(r/3600),mm=Math.floor(r%3600/60),ss=r%60;$('pnextL').textContent=hh>=48?short(Math.floor(hh/24))+'d '+(hh%24)+'h':hh?hh+'h '+p2(mm)+'m':mm?mm+'m '+p2(ss)+'s':ss+'s'}$('presBox').title=tx('pres.title',{n:st.pCount+1,d:dur(rq)})+(st.ppRun?tx('pres.run',{n:st.ppRun}):'');
+ const hasC=st.perm.corrupto>0,cc=corrCost();$('corrBox').hidden=!hasC;$('corrBox').classList.toggle('on',st.corrOn);$('watch').classList.toggle('corrupt',st.corrOn);
+ if(hasC){$('corrBtn').textContent=st.corrOn?tx('corr.off'):tx('corr.on',{c:short(cc)});$('corrBtn').disabled=!st.corrOn&&st.gold<cc;
+  $('corrL').textContent=st.corrOn?tx('corr.active',{s:Math.ceil(goldSec()-st.cAcc),x:fm(TV('corrupto',st.perm.corrupto,1))}):tx('corr.info',{x:fm(TV('corrupto',st.perm.corrupto,1)),m:short(CORR_MIN)})}
+ const canBreak=st.total>=DAY;$('hammer').disabled=!canBreak;$('hammerL').textContent=canBreak?tx('ham.ok'):tx('ham.no');
+ $('gold').textContent=short(st.gold);$('goldBox').setAttribute('aria-label',tx('p.gold',{n:short(st.gold)}));
+
+ hands();refreshShop();tutTick()}
+
+const COOL=100; // anti-autoclic: como mucho un clic cada 0,1 s reales
+function click(x,y){
+ const now=performance.now();
+ if(now-lastClick<COOL){const w=$('watch');w.classList.remove('cool');void w.offsetWidth;w.classList.add('cool');return}
+ if(paused)return;lastClick=now;
+ if(st.corrOn){// tiempo corrupto: el clic hace retroceder el reloj y cada minuto retrocedido paga ×5
+  const v=Math.min(clickVal(),st.s);st.s-=v;st.cAcc+=v;st.clicks++;unlock('clic');wearClick();
+  const gs=goldSec(),n=Math.floor(st.cAcc/gs);if(n>0){st.cAcc-=n*gs;award(n,TV('corrupto',st.perm.corrupto,1)*(AU('gato')?2:1))}
+  const w=$('watch');snd('fail');floatAt(w,v?'−'+short(v)+' s':'0 s',true,x,y);w.classList.add('hit');setTimeout(()=>w.classList.remove('hit'),80);render();return}
+ const cv=clickVal(),v=cv*(AU('carpintero')&&(st.clicks+1)%10===0?10:1),ok=advance(v,cv);st.clicks++;unlock('clic');wearClick();
+ const w=$('watch');snd(ok?'hand':'fail');floatAt(w,ok?'+'+short(v)+' s':tx('f.fail',{v:short(cv)}),!ok,x,y);
+ w.classList.add('hit');setTimeout(()=>w.classList.remove('hit'),80);
+ render()}
+
+$('watch').addEventListener('pointerdown',e=>{const r=e.currentTarget.getBoundingClientRect();click(e.clientX-r.left,e.clientY-r.top);tutHamSeen()});
+$('watch').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();click()}});
+const buy=e=>{const b=e.target.closest('.up');if(!b||b.disabled)return;if(UPS.find(x=>x.id===b.dataset.id).perm&&!st.inShop)return;const u=UPS.find(x=>x.id===b.dataset.id),c=cost(u);
+ if(bal(u)<c)return;if(u.perm){st.pp-=c;setTimeout(()=>say(UPS.some(x=>x.perm&&L(x)[x.id]<10&&cost(x)<=st.pp)?'buy':'broke'))}else if(u.cur)st.gold-=c;else{st.s-=c;unlock('gasto')}snd('buy');L(u)[u.id]++;if(u.id==='cuerda'||u.id==='cuerdaP')acc=0;renderShop();render();save()};
+$('shop').addEventListener('click',buy);$('gshop').addEventListener('click',buy);
+
+// el martillo: romper el reloj (solo tras la primera hora) y visitar al Relojero
+function askBreak(){if(st.total<DAY)return;
+ $('pd').innerHTML=tx('brk.d',{c:tier(st.p)[0].toLowerCase(),pp:st.pp});
+ $('prest').classList.add('on');paused=true;setTimeout(()=>$('pno').focus(),50)}
+$('hammer').onclick=askBreak;
+// tiempo real de partida desde "Nueva partida" (no se reinicia al romper el reloj)
+function playTime(){const s=Math.max(0,Math.floor((Date.now()-(st.startedAt||Date.now()))/1000)),d=Math.floor(s/86400),hh=Math.floor(s%86400/3600),mm=Math.floor(s%3600/60);
+ $('playTime').textContent=tx('pt',{x:d?d+' d '+hh+' h '+mm+' min':hh?hh+' h '+mm+' min':mm+' min '+(s%60)+' s'})}
+setInterval(playTime,1000);playTime();
+const CORR_MIN=1e6;const corrCost=()=>Math.max(CORR_MIN,Math.floor(st.gold*.2));
+$('corrBtn').onclick=()=>{if(!st.perm.corrupto)return;
+ if(st.corrOn){st.corrOn=false;snd('tick')}
+ else{const c=corrCost();if(st.gold<c)return;st.gold-=c;st.corrOn=true;snd('fail')}
+ render();save()};
+$('pno').onclick=()=>{$('prest').classList.remove('on');paused=false;last=performance.now();tutTick()};
+$('fixBtn').onclick=()=>{const fc=fixCost();if(st.fixed||st.gold<fc)return;st.gold-=fc;st.dmg--;st.fixed=st.dmg===0;st.wear=WEAR[st.dmg];snd('fix');if(st.fixed)unlock('arreglo');
+ const w=$('watch');floatAt(w,st.fixed?tx('f.fixed'):tx('f.onlyBroken'),false);renderShop();render();save()};
+// ventana intermedia: tras el prestigio se eligen las mejoras permanentes y luego empieza el siguiente reloj
+$('pgo').onclick=()=>{snd('break');unlock('reinicio');const keep={p:st.p+1,pp:st.pp,perm:st.perm,pCount:st.pCount,pAcc:st.pAcc,startedAt:st.startedAt,auto:null,saved:AU('ardilla')?Math.floor(st.gold*.1):0};st=fresh();Object.assign(st,keep);st.inShop=true;
+ acc=0;$('prest').classList.remove('on');save();say('hello');openPerm()};
+function say(k){const key=k==='hello'&&!st.pp?'hello0':k;const a=tx('LINES')[key];$('bubble').textContent=a[Math.floor(Math.random()*a.length)].replace('{pp}',st.pp)}
+// ---- la rueda del Relojero ----
+const PERMS=()=>UPS.filter(u=>u.perm);
+const ROM=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+const permOpen=i=>i===0||st.perm[PERMS()[i-1].id]>0;
+let wsel=0;
+function renderWheel(){const ps=PERMS(),C=150,Rr=112;let last=-1;ps.forEach((u,i)=>{if(permOpen(i))last=i});
+ const node=(u,i)=>{const a=(i+1)*30*Math.PI/180,x=C+Rr*Math.sin(a),y=C-Rr*Math.cos(a),lv=st.perm[u.id],open=permOpen(i),max=lv>=u.max,can=open&&!max&&st.pp>=cost(u);
+  const pips=Array.from({length:u.max},(_,k)=>`<circle cx="${(x-(u.max-1)*3+k*6).toFixed(1)}" cy="${(y+16).toFixed(1)}" r="2.1" fill="${k<lv?'#ffe29a':'rgba(255,255,255,.25)'}"/>`).join('');
+  return `<g class="wn${open?'':' lock'}${i===wsel?' sel':''}${can?' can':''}" data-i="${i}" tabindex="0" role="button" aria-label="${tx('w.aria',{r:ROM[i],n:u.name,l:lv,m:u.max})}">
+   <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="24" class="wc"/>
+   ${open?`<g transform="translate(${(x-13).toFixed(1)} ${(y-17).toFixed(1)}) scale(.5)">${ICON[u.icon]}</g>`:`<g transform="translate(${x.toFixed(1)} ${(y-3).toFixed(1)})"><rect x="-6" y="-2" width="12" height="10" rx="2" fill="#8a7f86"/><path d="M-4-2v-3a4 4 0 0 1 8 0v3" fill="none" stroke="#8a7f86" stroke-width="2"/></g>`}
+   ${pips}<text x="${(x+Math.sin(a)*41).toFixed(1)}" y="${(y-Math.cos(a)*41+4).toFixed(1)}" class="wr">${ROM[i]}</text></g>`};
+ const arc=last>=0?`<path d="M${C} ${C-Rr}A${Rr} ${Rr} 0 ${(last+1)*30>180?1:0} 1 ${(C+Rr*Math.sin((last+1)*Math.PI/6)).toFixed(1)} ${(C-Rr*Math.cos((last+1)*Math.PI/6)).toFixed(1)}" class="warc"/>`:'';
+ $('pwheel').innerHTML=`<svg viewBox="-24 -24 348 348"><circle cx="${C}" cy="${C}" r="${Rr+27}" class="wbg"/><circle cx="${C}" cy="${C}" r="${Rr}" class="wtrack"/>${arc}${ps.map(node).join('')}<circle cx="${C}" cy="${C}" r="52" class="wcen"/><text x="${C}" y="${C-4}" class="wpp">${st.pp}</text><text x="${C}" y="${C+16}" class="wppl">${tx('w.pp')}</text></svg>`;
+ const u=ps[wsel],lv=st.perm[u.id],open=permOpen(wsel),max=lv>=u.max,c=cost(u);
+ $('pdetail').innerHTML=`<div class="wdh"><svg viewBox="0 0 52 52">${ICON[u.icon]}</svg><div><small>${tx('w.lv',{r:ROM[wsel],l:lv,m:u.max})}</small><b></b></div></div><p class="wdd"></p><p class="fx">${max?tx('now',{x:u.fx(lv)}):(lv?u.fx(lv)+' → ':'')+'<b>'+u.fx(lv+1)+'</b>'}</p>
+  <button class="btn big" id="wbuy" ${!open||max||st.pp<c?'disabled':''}>${!open?tx('w.lockFirst',{r:ROM[wsel-1]}):max?tx('maxlv'):tx('w.buy',{c})}</button>`;
+ $('pdetail').querySelector('b').textContent=u.name;$('pdetail').querySelector('.wdd').textContent=u.desc;
+ $('wbuy').onclick=()=>buyPerm(wsel)}
+function buyPerm(i){const u=PERMS()[i];if(!st.inShop||!permOpen(i)||st.perm[u.id]>=u.max)return;const c=cost(u);if(st.pp<c)return;
+ st.pp-=c;st.perm[u.id]++;snd('buy');{const au=AUTOS.find(x=>x.perm===u.id);if(au&&st.perm[u.id]>=u.max){unlock('automata0');const tt=$('toast');tt.innerHTML=`<svg viewBox="0 0 48 48">${FIGS[au.id]}</svg><div><small>${tx('auto.new')}</small><b></b></div>`;tt.querySelector('b').textContent=au.name+' · '+au.fx;tt.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>tt.classList.remove('on'),3500)}}say(PERMS().some((x,k)=>permOpen(k)&&st.perm[x.id]<x.max&&cost(x)<=st.pp)?'buy':'broke');save();renderShop();render()}
+$('pwheel').addEventListener('click',e=>{const g=e.target.closest('.wn');if(!g)return;wsel=+g.dataset.i;snd('tick');renderWheel()});
+$('pwheel').addEventListener('keydown',e=>{const g=e.target.closest('.wn');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();wsel=+g.dataset.i;renderWheel()}});
+function openPerm(){{const ps=PERMS();let f=ps.findIndex((u,i)=>permOpen(i)&&st.perm[u.id]<u.max);wsel=f<0?0:f}paused=true;if(!$('bubble').textContent)say('hello');renderShop();render();$('permWin').classList.add('on');$('permWin').querySelector('.mbox').scrollTop=0;setTimeout(()=>$('permGo').focus(),50)}
+$('permGo').onclick=()=>{snd('wind');st.inShop=false;st.lv.cuerda=TV('cuerdaP',st.perm.cuerdaP,0);st.lv.muelle=TV('muelleP',st.perm.muelleP,0);st.gold=TV('herencia',st.perm.herencia,0)+(st.saved||0);st.saved=0;if(TV('reparar',st.perm.reparar,REPAIR_BASE)<=0){st.dmg=0;st.fixed=true;st.wear=0}
+ $('permWin').classList.remove('on');paused=false;last=performance.now();save();renderShop();render()};
+// ---- idioma: aplica el diccionario a la página y a los datos del juego ----
+function locData(){const D=LANG==='es'?null:I18N[LANG].DATA;
+ const sw=(o,src,kn,kd)=>{o._es??=[o[kn],o[kd]];const v=src&&src[o.id];o[kn]=v?v[0]:o._es[0];o[kd]=v?v[1]:o._es[1]};
+ UPS.forEach(u=>sw(u,D?.ups,'name','desc'));AUTOS.forEach(a=>sw(a,D?.autos,'name','fx'));LOGROS.forEach(l=>sw(l,D?.logros,'name','desc'));
+ SHOP.m.forEach(i=>sw(i,D?.shop,'name','desc'));SHOP.h.forEach(i=>sw(i,D?.shop,'name','desc'));
+ for(const m in COLS)COLS[m].forEach(c=>{c._es??=c[1];c[1]=D?.cols?.[m]?.[c[0]]??c._es});
+ DMG.forEach((d,i)=>{d._es??=[d.name,d.short];const v=D?.dmg?.[i];d.name=v?.[0]??d._es[0];d.short=v?.[1]??d._es[1]});
+ TIERS.forEach((x,i)=>{x._es??=[x[0],x[1]];const v=D?.tiers?.[i];x[0]=v?.[0]??x._es[0];x[1]=v?.[1]??x._es[1]})}
+function applyStatic(){document.documentElement.lang=LANG;
+ document.querySelectorAll('[data-i]').forEach(e=>e.textContent=tx(e.dataset.i));
+ document.querySelectorAll('[data-ia]').forEach(e=>{const v=tx(e.dataset.ia);e.setAttribute('aria-label',v);if(e.hasAttribute('title'))e.title=v});
+ document.querySelectorAll('[data-it]').forEach(e=>e.title=tx(e.dataset.it));
+ document.querySelectorAll('[data-ip]').forEach(e=>e.placeholder=tx(e.dataset.ip));
+ $('ppline').innerHTML=tx('perm.have',{pp:'<b class="ppnum" id="pts">'+st.pp+'</b>'})}
+function relocalize(){applyStatic();locData();renderShop();render();renderLogs();menuInfo();menuClock();playTime();showScr(!$('scrUp').hidden);
+ if(!$('mTienda').hidden)renderShopLook();renderAcct();if($('permWin').classList.contains('on'))say('hello');tutTick()}
+
+// ---- tutorial: pistas que aparecen en orden, señalan dónde tocar y se pueden saltar (se guarda aparte de la partida) ----
+const TUT_KEY='relojero-tutorial';
+let tut={done:{},off:false};try{tut={...tut,...JSON.parse(localStorage.getItem(TUT_KEY)||'{}')}}catch(e){}
+const tutSave=()=>{try{localStorage.setItem(TUT_KEY,JSON.stringify(tut))}catch(e){}};
+function tutFlag(id){if(!tut.done[id]){tut.done[id]=1;tutSave()}}
+const onUp=()=>!$('scrUp').hidden;
+const anyLv=()=>Object.values(st.lv).some(v=>v>0);
+// cada paso: cuándo se da por hecho (done), cuándo puede aparecer (when), a qué apunta (el) y su texto (k)
+const TUT=[
+ {id:'tap',noHi:1,done:()=>st.clicks>0||st.p>0,el:()=>$('watch'),k:'tut.tap'},
+ {id:'gold',done:()=>st.gtotal>0||st.p>0,el:()=>$('goldBox'),k:'tut.gold'},
+ {id:'fix',done:()=>st.dmg<2||st.p>0,el:()=>onUp()?$('toUp'):$('fixBtn'),k:()=>onUp()?'tut.back':'tut.fix',p:()=>({c:short(fixCost())})},
+ {id:'up',done:()=>anyLv()||st.p>0,el:()=>$('toUp'),k:'tut.up'},
+ {id:'buy',done:()=>anyLv()||st.p>0,el:()=>onUp()?$('up-cuerda'):$('toUp'),k:()=>onUp()?'tut.buy':'tut.up'},
+ {id:'back',done:()=>!onUp(),el:()=>$('toUp'),k:'tut.back'},
+ {id:'pres',ok:1,when:()=>st.total>=600||st.p>0,el:()=>$('presBox'),k:'tut.pres'},
+ {id:'ham',ok:1,done:()=>st.p>0||onUp(),when:()=>st.total>=DAY,el:()=>onUp()?null:$('hammer'),k:'tut.ham'}];
+function tutCur(){if(tut.off)return null;
+ for(const s of TUT){if(tut.done[s.id])continue;if(s.done&&s.done()){tutFlag(s.id);continue}if(s.when&&!s.when())return null;return s}return null}
+let tutEl=null,hamAt=0;
+// el aviso del martillo es opcional: si sigues tocando el reloj tras leerlo unos segundos, desaparece y sigues jugando
+function tutHamSeen(){const s=tutCur();if(s&&s.id==='ham'&&!$('tut').hidden&&hamAt&&Date.now()-hamAt>4000){tutFlag('ham');tutTick()}}
+function tutTick(){const box=$('tut');if(!box)return;
+ const blocked=$('menu').classList.contains('on')||$('awayWin').classList.contains('on')||$('prest').classList.contains('on')||$('permWin').classList.contains('on');
+ const s=blocked?null:tutCur(),el=s?s.el():null,vis=!!(el&&el.offsetParent!==null&&el.getClientRects().length);
+ if(tutEl&&tutEl!==el)tutEl.classList.remove('tutHi');
+ if(!vis){box.hidden=true;tutEl=null;return}
+ const big=el.getBoundingClientRect().height>innerHeight*.35;tutEl=el;el.classList.toggle('tutHi',!big&&!s.noHi);
+ const k=typeof s.k==='function'?s.k():s.k;$('tutTx').textContent=tx(k,s.p?s.p():null);
+ $('tutOk').hidden=!s.ok;$('tutOk').textContent=tx('tut.ok');$('tutSkip').textContent=tx('tut.skip');
+ if(s.id==='ham'&&!hamAt)hamAt=Date.now();box.hidden=false;tutPlace(el,big)}
+// coloca la burbuja debajo o encima de lo que señala; sobre el reloj (que es grande) va dentro, en la parte baja
+function tutPlace(el,big){const box=$('tut'),a=$('tutA'),r=el.getBoundingClientRect(),W=innerWidth,H=innerHeight,bw=Math.min(320,W-24);
+ box.style.width=bw+'px';const bh=box.offsetHeight,cx=r.left+r.width/2;let top,dir;
+ if(big){top=r.top+r.height*.66;dir=''}else if(H-r.bottom>bh+18){top=r.bottom+12;dir='up'}else{top=r.top-bh-12;dir='down'}
+ top=Math.max(8,Math.min(H-bh-8,top));const left=Math.max(12,Math.min(W-bw-12,cx-bw/2));
+ box.style.left=left+'px';box.style.top=top+'px';a.hidden=!dir;a.className='tutA '+dir;a.style.left=Math.max(16,Math.min(bw-16,cx-left))+'px'}
+$('tutSkip').onclick=()=>{tut.off=true;tutSave();snd('tick');tutTick()};
+$('tutOk').onclick=()=>{const s=tutCur();if(s)tutFlag(s.id);snd('tick');tutTick()};
+$('oTut').onclick=()=>{tut={done:{},off:false};tutSave();snd('tick');$('oTut').textContent=tx('set.tutOk');setTimeout(()=>$('oTut').textContent=tx('set.tut'),2500)};
+addEventListener('resize',tutTick);setInterval(tutTick,500);
+
+
+function save(){if(noSave)return;if(!document.hidden)st.lastSeen=Date.now();try{localStorage.setItem('relojero-v6',JSON.stringify(st))}catch(e){$('saved').textContent=tx('noSave')}cgPush()}
+setInterval(save,5000);
+
+const CIRC=766.5;
+function loop(now){
+ const dt=Math.min(1,(now-last)/1000);last=now;if(paused){requestAnimationFrame(loop);return}acc+=dt;
+ // Tiempo real: cada segundo real suma (nivel) segundos al reloj
+ if(st.lv.treal){st.rAcc=(st.rAcc||0)+dt;if(st.rAcc>=1){const n=Math.floor(st.rAcc);st.rAcc-=n;add(n*TV('treal',st.lv.treal,0));render()}}
+ let ticked=false;if(!auto())acc=0;else while(acc>=interval()){acc-=interval();const pv=passVal();if(!advance(pv)){snd('fail');floatAt($('watch'),tx('f.fail',{v:short(pv)}),true)}else snd('soft');ticked=true}
+ $('ring').setAttribute('stroke-dashoffset',CIRC*(1-acc/interval()));$('ringSq').setAttribute('stroke-dashoffset',CIRC*(1-acc/interval()));
+ if(ticked)render();
+ requestAnimationFrame(loop)}
+renderShop();render();
+
+// ---- ajustes ----
+function saveCfg(){try{localStorage.setItem('relojero-ajustes',JSON.stringify(cfg))}catch(e){}}
+function applyCfg(){document.body.classList.toggle('still',!cfg.motion);$('oMusic').checked=cfg.music;$('oMVol').value=cfg.mvol;$('oMVol').disabled=!cfg.music;$('oSound').checked=cfg.sound;$('oVol').value=cfg.vol;$('oVol').disabled=!cfg.sound;$('oFloats').checked=cfg.floats;$('oMotion').checked=cfg.motion;$('oMode').value=cfg.mode;$('oLang').value=LANG}
+$('oMusic').onchange=e=>{cfg.music=e.target.checked;applyCfg();saveCfg();Sonido.levels();Sonido.update();snd('tick')};
+$('oMVol').oninput=e=>{cfg.mvol=+e.target.value;saveCfg();Sonido.levels()};
+$('oSound').onchange=e=>{cfg.sound=e.target.checked;applyCfg();saveCfg();Sonido.levels();snd('tick')};
+$('oVol').oninput=e=>{cfg.vol=+e.target.value;saveCfg();Sonido.levels()};$('oVol').onchange=()=>snd('coin');
+$('oFloats').onchange=e=>{cfg.floats=e.target.checked;saveCfg()};
+$('oMotion').onchange=e=>{cfg.motion=e.target.checked;applyCfg();saveCfg()};
+$('oMode').onchange=e=>{cfg.mode=e.target.value;saveCfg();snd('tick');menuClock()};
+$('oLang').onchange=e=>{LANG=I18N[e.target.value]?e.target.value:'es';cfg.lang=LANG;saveCfg();snd('tick');relocalize()};
+applyCfg();
+
+// ---- menú de inicio ----
+const mt=[];for(let i=0;i<12;i++)mt.push(`<line x1="100" y1="48" x2="100" y2="${i%3?56:60}" stroke="#2b1a12" stroke-width="${i%3?1.5:3}" transform="rotate(${i*30} 100 124)"/>`);$('mTicks').innerHTML=mt.join('');
+// el reloj del menú marca la hora local; esfera clara de día (7:00–20:59) y oscura de noche
+function menuClock(){const d=new Date(),H=d.getHours(),M=d.getMinutes(),S=d.getSeconds();
+ $('mH').setAttribute('transform',`rotate(${(H%12+M/60)*30} 100 124)`);
+ $('mM').setAttribute('transform',`rotate(${(M+S/60)*6} 100 124)`);
+ $('mS').setAttribute('transform',`rotate(${S*6} 100 124)`);
+ const day=!isNight();document.querySelector('.mclock').classList.toggle('night',!day);
+ document.documentElement.style.colorScheme=day?'light':'dark';if(lookReady)applyLook();
+ $('mNow').textContent=tx(day?'m.day':'m.night',{t:p2(H)+':'+p2(M)})}
+menuClock();setInterval(menuClock,1000);
+const hasSave=()=>st.total>0||st.p>0||st.pp>0;
+let fromGame=false;
+function view(id){if(id==='mMain')fromGame=false;$('menu').dataset.v=id;for(const v of ['mLogin','mMain','mConfirm','mSettings','mLogros','mTienda'])$(v).hidden=v!==id;const f=$(id).querySelector('button:not(:disabled),input');if(f)f.focus()}
+function menuInfo(){$('mLogN').textContent=LOGROS.filter(l=>logros[l.id]).length+' / '+LOGROS.length;$('mContInfo').textContent=hasSave()?`${tier(st.p)[0]} · ${hms(st.s).txt} · ${tx('p.gold',{n:short(st.gold)})}`:tx('m.none')}
+function openMenu(){paused=true;cgPlay(false);save();menuInfo();const c=$('mCont');c.disabled=!hasSave();
+ c.classList.toggle('big',hasSave());$('mNew').classList.toggle('big',!hasSave());
+ fromGame=false;$('menu').classList.add('on');view('mMain')}
+function closeMenu(){$('menu').classList.remove('on');paused=false;cgPlay(true);last=performance.now();renderShop();render();if(st.inShop)openPerm();else showAway();tutTick()}
+function newGame(){st=fresh();st.startedAt=Date.now();acc=0;lastClick=0;$('prest').classList.remove('on');save();closeMenu()}
+$('mCont').onclick=()=>{snd('tick');closeMenu()};
+$('mNew').onclick=()=>{snd('tick');hasSave()?view('mConfirm'):newGame()};
+$('mNewYes').onclick=()=>{snd('tick');newGame()};$('mNewNo').onclick=()=>view('mMain');
+$('mSet').onclick=()=>{snd('tick');renderAcct();view('mSettings')};
+// ---- tienda de aspecto: se guarda aparte de la partida ----
+const SHOP={m:[{id:'clasico',name:'Clásico',desc:'Reloj de bolsillo de latón'},{id:'lujoso',req:'millon',name:'Lujoso',desc:'Plata con brillantes, correa de eslabones y dos esferas pequeñas: segundero y 24 horas'},{id:'smart',name:'Inteligente',desc:'Digital: pantalla con el día y la hora del juego, caja negra y correa'}],
+ h:[{id:'clasicas',name:'Clásicas',desc:'Agujas negras y segundero rojo'},{id:'navidad',req:'anio',name:'Navideñas',desc:'Bastón de caramelo, abeto y estrella'},{id:'primavera',req:'anio',name:'Primaverales',desc:'Tallos, hojas y una flor en el segundero'},{id:'otono',req:'anio',name:'Otoñales',desc:'Ramas con hojas secas, una bellota y hojas caídas'},{id:'pascua',name:'Pascua',desc:'Colores pastel, huevos pintados y un pollito'},{id:'verano',req:'anio',name:'Verano',desc:'Sol, palmera, pelota de playa, estrellas de mar y conchas'},{id:'halloween',name:'Halloween',desc:'Calabaza, murciélago, fantasma y telaraña'}]};
+// tienda reiniciada (v2): el lujoso y los diseños de temporada se desbloquean con logros
+const LOOK_KEY='relojero-tienda-v2';
+let look={own:{clasico:1,clasicas:1},m:'clasico',h:'clasicas'};try{look={...look,...JSON.parse(localStorage.getItem(LOOK_KEY)||'{}')}}catch(e){}
+let prev={m:look.m,h:look.h};
+// colores de la caja: metales para el lujoso y 8 colores para el inteligente
+const COLS={lujoso:[['plata','Plata','#e9edf2','#6f767e'],['oro','Oro','#fff1b8','#9a6c12'],['bronce','Bronce','#f3c39a','#7a4320'],['azul','Azul metalizado','#cfe2ff','#1f4f9a']],
+ smart:[['negro','Negro','#5a5f68','#15171a'],['blanco','Blanco','#ffffff','#b9c0c8'],['rojo','Rojo','#ff6b6b','#8e1414'],['amarillo','Amarillo','#ffe36b','#a6800a'],['verde','Verde','#7fe0a0','#1c6b39'],['azul','Azul','#7fb4ff','#173f8a'],['naranja','Naranja','#ffb066','#a3480c'],['magenta','Magenta','#ff7fd8','#8a1466']]};
+// los colores (salvo el primero de cada reloj) se desbloquean iniciando sesión; la cuenta se conecta más abajo
+let colOpen=()=>true;
+const colFree=(m,id)=>colOpen()||COLS[m]?.[0][0]===id;
+const colOf=m=>{const c=(look.col||{})[m];return c&&colFree(m,c)?c:COLS[m]?.[0][0]};
+const lookCls=(m,h,col)=>'wsvg m-'+m+' h-'+h+(isNight()?' night':' day')+(COLS[m]?' c-'+(col||colOf(m)):'');
+function applyLook(){$('wsvg').setAttribute('class',lookCls(look.m,look.h))}
+(function colorDefs(){let g='',css='';for(const m in COLS)for(const[id,,a,b] of COLS[m]){const gid='gC_'+m+'_'+id;
+  g+=`<radialGradient id="${gid}" cx="35%" cy="28%" r="85%"><stop offset="0" stop-color="${a}"/><stop offset=".5" stop-color="${b}" stop-opacity=".75"/><stop offset="1" stop-color="${b}"/></radialGradient>`;
+  if(m==='lujoso')css+=`.wsvg.m-lujoso.c-${id} [fill="url(#gSilver)"],.wsvg.m-lujoso.c-${id} .hub{fill:url(#${gid})}.wsvg.m-lujoso.c-${id} [stroke="url(#gSilver)"]{stroke:url(#${gid})}`;
+  else css+=`.wsvg.m-smart.c-${id} .scase{fill:url(#${gid})}.wsvg.m-smart.c-${id} .sstrap{fill:${b}}`}
+ document.querySelector('.sdefs defs').insertAdjacentHTML('beforeend',g);const s=document.createElement('style');s.textContent=css;document.head.appendChild(s)})();
+(function seasonal(){const W=$('wsvg'),q=s=>W.querySelector(s),R=d=>d*Math.PI/180,pt=(r,a)=>[150+r*Math.sin(R(a)),186-r*Math.cos(R(a))];
+ // nieve: casquete sobre la parte alta de la caja, con goterones irregulares
+ let o=[],i=[];for(let a=-58;a<=58;a+=2){o.push(pt(150,a));const drip=Math.max(0,Math.sin(a*.21))*7+Math.max(0,Math.sin(a*.47+1))*5;i.unshift(pt(140-drip,a))}
+ const P=a=>a.map((p,k)=>(k?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('')+'Z';
+ q('.snowcap').innerHTML=`<path d="${P(o.concat(i))}" fill="#fbfdff" stroke="#cfe3f2" stroke-width="1.2"/><ellipse cx="150" cy="7" rx="15" ry="5.5" fill="#fbfdff" stroke="#cfe3f2"/><ellipse cx="150" cy="35" rx="16" ry="4.5" fill="#fbfdff"/>`;
+ q('.snowcapR').innerHTML=`<path d="M58 50Q70 36 100 40Q150 30 200 40Q230 36 242 50Q236 62 224 56Q214 66 204 56Q180 64 160 56Q140 66 120 56Q104 64 92 56Q78 66 70 56Q62 62 58 50Z" fill="#fbfdff" stroke="#cfe3f2" stroke-width="1.2"/><path d="M96 4Q150 -6 204 4L204 12Q150 4 96 12Z" fill="#fbfdff"/>`;
+ // copos sobre la esfera
+ const flake=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})" stroke="#9cc3e0" stroke-width="1.4" stroke-linecap="round" opacity=".7"><path d="M0-7V7M-6-3.5L6 3.5M-6 3.5L6-3.5M0-7l-2-2M0-7l2-2M0 7l-2 2M0 7l2 2"/></g>`;
+ // en el inteligente (digital) los adornos de la pantalla van por fuera de los números
+ const SM=[[96,100,0],[204,100,40],[150,88,-20],[80,272,70],[220,272,-60],[150,292,15],[60,150,-30],[240,150,120],[60,222,90],[240,222,-110]];
+ q('.flakes').innerHTML='<g class="dc-round">'+[[112,130,1],[196,146,.8],[96,214,.9],[204,226,1.1],[150,150,.6],[126,262,.7],[182,270,.6],[230,186,.5],[70,170,.6]].map(f=>flake(...f)).join('')+'</g><g class="dc-rect">'+SM.map(([x,y],k)=>flake(x,y,k%3?.8:1.1)).join('')+'</g>';
+ // flores
+ const flower=(x,y,s,c)=>`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s})"><path d="M0 0c-9 2-14 9-13 14 7-1 12-6 13-14z" fill="#4fa83a"/>${[0,72,144,216,288].map(a=>`<ellipse rx="3.6" ry="6" cy="-5.5" fill="${c}" transform="rotate(${a})"/>`).join('')}<circle r="3" fill="#ffd34d"/></g>`;
+ const cols=['#ffb3d1','#fff','#ffd0e4','#e6c2ff'];
+ q('.rimflowers').innerHTML=[-150,-110,-70,-35,0,35,70,110,150,180].map((a,k)=>{const[x,y]=pt(140,a);return flower(x,y,k%2?.75:1,cols[k%4])}).join('')+`<path d="${P([pt(141,-160),pt(143,-120),pt(139,-80),pt(142,-40)]).slice(0,-1)}" fill="none" stroke="#3f8f3a" stroke-width="1.5" opacity=".6"/>`;
+ q('.cornerflowers').innerHTML=[[40,74,1],[260,74,1],[40,298,1],[260,298,1],[150,46,.8],[150,326,.8],[18,186,.7]].map((f,k)=>flower(f[0],f[1],f[2],cols[k%4])).join('');
+ // otoño: hoja puntiaguda con nervio, ramas como agujas y una bellota en el segundero
+ const LC=['#d9661f','#b8321f','#e0a526','#c4501b','#9c3a16'];
+ const leaf=(x,y,r,s,c)=>`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r}) scale(${s})"><path d="M0 0C-7-5-8-14-3-22L0-26 3-22C8-14 7-5 0 0Z" fill="${c}" stroke="#6b2a10" stroke-width=".6"/><path d="M0 0V-22M0-8l-4-4M0-8l4-4M0-15l-3-3M0-15l3-3" stroke="#6b2a10" stroke-width=".7" fill="none" opacity=".7"/><path d="M0 0v4" stroke="#5a3a1f" stroke-width="1.4"/></g>`;
+ const twig=(d,w)=>`<path d="${d}" fill="none" stroke="#5a3a1f" stroke-width="${w+1.5}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#8a5a33" stroke-width="${w}" stroke-linecap="round"/>`;
+ q('[data-o=h]').innerHTML=twig('M150 192C148 168 154 146 149 120',6)+twig('M151 156L163 144',3)+leaf(149,122,-8,.9,LC[0])+leaf(163,145,40,.7,LC[2]);
+ q('[data-o=m]').innerHTML=twig('M150 194C152 160 146 122 151 84',4)+twig('M149 142L136 130',2.4)+twig('M150 112L162 100',2.2)+leaf(151,86,6,.8,LC[1])+leaf(136,131,-45,.6,LC[3])+leaf(162,101,45,.6,LC[2]);
+ q('[data-o=s]').innerHTML=twig('M150 210L150 80',1.6)+`<g transform="translate(150 74)"><ellipse cy="3" rx="5" ry="6.5" fill="#b8742f" stroke="#6b4226" stroke-width=".8"/><path d="M-6-1Q0-7 6-1Q0 1-6-1Z" fill="#6b4226"/><path d="M0-4v-4" stroke="#5a3a1f" stroke-width="1.4"/></g>`;
+ q('.rimleaves').innerHTML=[-160,-125,-95,-60,-25,10,45,80,115,150].map((a,k)=>{const[x,y]=pt(140,a);return leaf(x,y,a+90+(k%2?40:-30),k%3?.75:.95,LC[k%5])}).join('')+`<path d="M18 120Q60 50 150 38Q240 50 282 120" fill="none" stroke="#6b4226" stroke-width="2" opacity=".0"/>`;
+ q('.cornerleaves').innerHTML=[[44,76,-40],[256,76,40],[44,296,-140],[256,296,140],[150,48,0],[150,324,180],[20,186,-90]].map((f,k)=>leaf(f[0],f[1],f[2],.9,LC[k%5])).join('');
+ q('.fallen').innerHTML='<g class="dc-round">'+[[112,136,30],[198,140,-50],[94,224,110],[208,230,-20],[164,262,70],[126,268,-80],[236,182,150],[64,176,-130]].map(([x,y,r],k)=>`<g opacity=".55">${leaf(x,y,r,.5,LC[k%5])}</g>`).join('')+'</g><g class="dc-rect">'+SM.map(([x,y,r],k)=>`<g opacity=".8">${leaf(x,y,r,.55,LC[k%5])}</g>`).join('')+'</g>';
+ // ---- pascua, verano y halloween ----
+ const X=s=>q(`[data-x="${s}"]`),G=(x,y,r,s,inner)=>`<g transform="translate(${(+x).toFixed(1)} ${(+y).toFixed(1)}) rotate(${r}) scale(${s})">${inner}</g>`;
+ const rod=(len,w,fill,st)=>`<path d="M${150-w} 188 L${150-w/2} ${186-len} L150 ${178-len} L${150+w/2} ${186-len} L${150+w} 188Z" fill="${fill}" stroke="${st}" stroke-width="1"/>`;
+ const egg=(c,c2)=>`<path d="M0-10C6-10 9 2 9 5 9 11 5 14 0 14S-9 11-9 5C-9 2-6-10 0-10Z" fill="${c}" stroke="#fff" stroke-width=".8"/><path d="M-8.6 2l2.9-3 2.9 3 2.8-3 2.9 3 2.9-3 2.9 3" fill="none" stroke="${c2}" stroke-width="1.6"/><circle cx="-3" cy="8" r="1.3" fill="${c2}"/><circle cx="3" cy="8" r="1.3" fill="${c2}"/><circle cy="-5" r="1.3" fill="${c2}"/>`;
+ const chick=`<circle r="6.5" fill="#ffd84d" stroke="#e0a526" stroke-width=".8"/><path d="M5.5 0l4 1.5-4 1.5z" fill="#ff8c1a"/><circle cx="2.5" cy="-1.8" r="1.1" fill="#2b1a12"/><path d="M-6.5-1q-3-3-1-6" stroke="#ffd84d" stroke-width="2" fill="none"/>`;
+ const EG=[['#c9a7ff','#fff3a6'],['#9be0c4','#ff9cc8'],['#ffb3d1','#8fd6f0'],['#ffe27a','#b98be8'],['#8fd6f0','#ffb3a6']];
+ X('pascua-h').innerHTML=rod(70,4,'#c9a7ff','#8a6fc4')+G(150,112,0,.7,egg(...EG[1]));
+ X('pascua-m').innerHTML=rod(104,3,'#9be0c4','#4fa88a')+G(150,78,0,.6,egg(...EG[2]));
+ X('pascua-s').innerHTML=`<line x1="150" y1="208" x2="150" y2="80" stroke="#ff9cc8" stroke-width="2"/>`+G(150,72,-90,1,chick);
+ const sun=`<g stroke="#ffb31a" stroke-width="2" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a=>`<line y1="-9" y2="-13" transform="rotate(${a})"/>`).join('')}</g><circle r="7" fill="#ffd34d" stroke="#ffb31a"/>`;
+ const palm=`<path d="M0 0C-1 6 1 10 0 16" stroke="#8a5a33" stroke-width="3" fill="none"/>${[-70,-30,20,60,105].map(a=>`<path d="M0 0q8-3 15 4q-8-1-15-4z" fill="#3fa34d" stroke="#25702f" stroke-width=".6" transform="rotate(${a})"/>`).join('')}<circle cx="-1.5" cy="2" r="2" fill="#7a4a26"/><circle cx="1.5" cy="2.5" r="2" fill="#7a4a26"/>`;
+ const ball=`<circle r="7" fill="#fff"/><path d="M0 0L0-7A7 7 0 0 1 6.1 3.5Z" fill="#e63946"/><path d="M0 0L6.1 3.5A7 7 0 0 1-6.1 3.5Z" fill="#2a9df4"/><path d="M0 0L-6.1 3.5A7 7 0 0 1 0-7Z" fill="#ffd34d"/><circle r="7" fill="none" stroke="#555" stroke-width=".6"/><circle r="1.6" fill="#fff"/>`;
+ const star=`<path d="M0-9L2.6-3 9-2.8 4-1 5.6 6 0 2.6-5.6 6-4-1-9-2.8-2.6-3Z" fill="#ff8a5c" stroke="#d9623a" stroke-width=".8" stroke-linejoin="round"/><circle r="1" fill="#ffd0b8"/>`;
+ const shell=`<path d="M0 6L-8-3Q0-11 8-3Z" fill="#ffc2b0" stroke="#e08a76" stroke-width=".8"/><path d="M0 6L-4-6M0 6V-7M0 6L4-6" stroke="#e08a76" stroke-width=".7"/>`;
+ X('verano-h').innerHTML=rod(70,4,'#f08a24','#b85c10')+G(150,112,0,.85,sun);
+ X('verano-m').innerHTML=`<path d="M150 192C153 160 146 124 150 92" stroke="#5a3a1f" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M150 192C153 160 146 124 150 92" stroke="#a8743f" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="4 3"/>`+G(150,90,0,1,palm);
+ X('verano-s').innerHTML=`<line x1="150" y1="208" x2="150" y2="80" stroke="#2aa8c4" stroke-width="2"/>`+G(150,74,0,.9,ball);
+ const pumpkin=`<ellipse cx="-5" rx="6" ry="7.5" fill="#e8741a"/><ellipse cx="5" rx="6" ry="7.5" fill="#e8741a"/><ellipse rx="6" ry="8" fill="#ff8c1a" stroke="#c45a0e" stroke-width=".7"/><path d="M0-7q1-4 4-5" stroke="#3f8f3a" stroke-width="2" fill="none"/><path d="M-5-1l2-2 2 2zM1-1l2-2 2 2zM-5 3q5 4 10 0q-2 1-5 1-3 0-5-1z" fill="#3b1a05"/>`;
+ const bat=`<path d="M0 2C-3-1-8-2-13 0c3 1 3 3 2 5 2-1 4 0 5 2 1-3 3-4 6-4s5 1 6 4c1-2 3-3 5-2-1-2-1-4 2-5-5-2-10-1-13 2z" fill="#2b1a3a" stroke="#b46cff" stroke-width=".9"/><ellipse cy="0" rx="2.6" ry="3.2" fill="#2b1a3a"/><path d="M-2-2.5l-.8-2.5 1.8 1.2M2-2.5l.8-2.5-1.8 1.2" fill="#2b1a3a" stroke="#2b1a3a"/><circle cx="-1" cy="-.5" r=".6" fill="#ffd34d"/><circle cx="1" cy="-.5" r=".6" fill="#ffd34d"/>`;
+ const ghost=`<path d="M-6 7V-2a6 6 0 0 1 12 0v9l-2-2-2 2-2-2-2 2-2-2z" fill="#f4f1ff" stroke="#b9b2d6" stroke-width=".6"/><circle cx="-2" cy="-1.5" r="1.2" fill="#2b1a3a"/><circle cx="2" cy="-1.5" r="1.2" fill="#2b1a3a"/><ellipse cy="2.5" rx="1.2" ry="1.6" fill="#2b1a3a"/>`;
+ const web=`<g stroke="#8f84b8" stroke-width=".8" fill="none" opacity=".75">${[0,30,60,90].map(a=>`<line x2="${(34*Math.cos(R(a))).toFixed(1)}" y2="${(34*Math.sin(R(a))).toFixed(1)}"/>`).join('')}${[10,19,28].map(r=>`<path d="${[0,30,60,90].map((a,k)=>(k?'Q'+((r-3)*Math.cos(R(a-15))).toFixed(1)+' '+((r-3)*Math.sin(R(a-15))).toFixed(1)+' ':'M')+(r*Math.cos(R(a))).toFixed(1)+' '+(r*Math.sin(R(a))).toFixed(1)).join(' ')}"/>`).join('')}</g>`;
+ X('halloween-h').innerHTML=rod(70,4,'#ff7a1a','#2b1a12')+G(150,112,0,.75,pumpkin);
+ X('halloween-m').innerHTML=rod(102,3,'#6b3fa0','#2b1a3a')+G(150,80,0,.85,bat);
+ X('halloween-s').innerHTML=`<line x1="150" y1="208" x2="150" y2="80" stroke="#7ee0a1" stroke-width="2"/>`+G(150,72,0,1,ghost);
+ // adornos en el borde (redondos) y en las esquinas (inteligente)
+ const RIM=[-160,-125,-95,-60,-25,10,45,80,115,150],COR=[[40,74],[260,74],[40,298],[260,298],[150,46],[150,326],[20,186]];
+ const rim=(fn)=>RIM.map((a,k)=>{const[x,y]=pt(140,a);return fn(x,y,a,k)}).join('');
+ X('pascua-rim').innerHTML=rim((x,y,a,k)=>G(x,y,a+(k%2?20:-20),k%3?.75:.9,egg(...EG[k%5])));
+ X('pascua-cor').innerHTML=COR.map(([x,y],k)=>G(x,y,k%2?18:-18,.75,egg(...EG[k%5]))).join('');
+ X('pascua-dial').innerHTML=[[112,136],[198,140],[94,224],[208,230],[126,268],[236,182],[64,176]].map(([x,y],k)=>G(x,y,k*40,.4,egg(...EG[k%5]))).join('')+G(176,262,0,.8,chick);
+ X('pascua-scr').innerHTML=SM.map(([x,y,r],k)=>G(x,y,r/3,.42,egg(...EG[k%5]))).join('');
+ X('verano-rim').innerHTML=rim((x,y,a,k)=>k%3===0?G(x,y,a,.8,star):k%3===1?G(x,y,a,.75,shell):G(x,y,a,1,`<path d="M-9 0q4.5-5 9 0t9 0" stroke="#4fd1e8" stroke-width="2.4" fill="none" stroke-linecap="round"/>`));
+ X('verano-cor').innerHTML=COR.map(([x,y],k)=>G(x,y,k*25,.85,[star,shell,sun][k%3])).join('');
+ X('verano-dial').innerHTML=`<g opacity=".55">`+[[112,136],[198,140],[94,224],[208,230],[126,268],[236,182],[64,176],[164,262]].map(([x,y],k)=>G(x,y,k*30,.5,[star,shell,`<path d="M-9 0q4.5-5 9 0t9 0" stroke="#2aa8c4" stroke-width="2.4" fill="none"/>`][k%3])).join('')+`</g>`;
+ X('verano-scr').innerHTML=SM.map(([x,y,r],k)=>G(x,y,r,.6,[star,shell,sun][k%3])).join('');
+ X('halloween-rim').innerHTML=rim((x,y,a,k)=>k%2?G(x,y,a+180,.8,bat):G(x,y,0,.8,pumpkin));
+ X('halloween-cor').innerHTML=COR.map(([x,y],k)=>k%2?G(x,y,0,.9,bat):G(x,y,0,.9,pumpkin)).join('');
+ X('halloween-dial').innerHTML=G(224,112,0,1.25,web)+`<line x1="246" y1="128" x2="246" y2="146" stroke="#8f84b8" stroke-width=".6"/><circle cx="246" cy="149" r="3" fill="#2b1a3a" stroke="#b46cff" stroke-width=".6"/>`+[[104,140],[94,226],[206,234],[130,268]].map(([x,y],k)=>G(x,y,k*20-20,.5,k%2?ghost:bat)).join('');
+ X('halloween-scr').innerHTML=SM.map(([x,y],k)=>G(x,y,0,.6,[bat,ghost,pumpkin][k%3])).join('');
+ // pétalos sueltos sobre la esfera
+ const petal=([x,y,r])=>`<ellipse cx="${x}" cy="${y}" rx="3" ry="5.5" fill="#ffb3d1" opacity=".75" transform="rotate(${r} ${x} ${y})"/>`;
+ q('.petals').innerHTML='<g class="dc-round">'+[[110,140,20],[196,132,-30],[92,226,60],[210,232,10],[160,148,-70],[130,270,40],[234,176,80],[66,180,-10]].map(petal).join('')+'</g><g class="dc-rect">'+SM.map(([x,y,r],k)=>k%2?petal([x,y,r]):flower(x,y,.55,cols[k%4])).join('')+'</g>'})();
+(function luxDetails(){const W=$('wsvg'),tk=(n,r1,r2)=>Array.from({length:n},(_,i)=>`<line y1="-${r1}" y2="-${i%(n/4)?r2:r2-3}" stroke="#cfd6de" stroke-width="${i%(n/4)?.8:1.4}" transform="rotate(${i*360/n})"/>`).join('');
+ W.querySelector('.sTk').innerHTML=tk(12,20,17);W.querySelector('.hTk').innerHTML=tk(8,20,17);
+ // eslabones de la correa: tres columnas escalonadas
+ let l=[];for(let y=-6;y<44;y+=11)for(const[x,w,o] of [[98,30,0],[130,40,5.5],[172,30,0]])l.push(`<rect x="${x}" y="${y+o}" width="${w}" height="10" rx="3" fill="url(#gSilver)" stroke="#6f767e" stroke-width=".8"/>`);
+ W.querySelector('.links').innerHTML=l.join('')})();
+(function stones(){const s=[];for(let i=0;i<24;i++){const a=i*15*Math.PI/180;s.push(`<circle cx="${150+140*Math.sin(a)}" cy="${186-140*Math.cos(a)}" r="${i%2?2.4:3.4}" fill="${i%2?'#fff8e0':'#e9f6ff'}" stroke="#9fc7e0" stroke-width=".6"/>`)}$('wsvg').querySelector('.stones').innerHTML=s.join('')})();
+function renderShopLook(){
+ const c=$('wsvg').cloneNode(true);c.removeAttribute('id');c.querySelectorAll('[id]').forEach(e=>{if(!e.closest('defs'))e.removeAttribute('id')});c.querySelector('defs')?.remove();
+ c.setAttribute('class',lookCls(prev.m,prev.h,prev.col));c.querySelector('.hH').setAttribute('transform','rotate(305 150 186)');c.querySelector('.hM').setAttribute('transform','rotate(60 150 186)');c.querySelector('.hS').setAttribute('transform','rotate(200 150 186)');c.querySelectorAll('.ck').forEach(k=>k.style.display='none');
+ $('shopPrev').replaceChildren(c);
+ const row=(k,it)=>{const own=look.own[it.id],eq=look[k]===it.id,sel=prev[k]===it.id,lock=it.req&&!logros[it.req]&&!own,lg=it.req&&LOGROS.find(x=>x.id===it.req);
+  const cl=k==='m'&&COLS[it.id]&&own&&!colOpen(),sw=k==='m'&&COLS[it.id]&&own?`<div class="sw">${COLS[it.id].map(([cid,cn,a,b])=>{const lk=!colFree(it.id,cid),t=lk?cn+' · '+tx('locked'):cn;return `<button class="swc${colOf(it.id)===cid?' on':''}${lk?' lk':''}" data-col="${cid}"${lk?' data-lk="1"':''} title="${t}" aria-label="${t}" style="background:radial-gradient(circle at 35% 30%,${a},${b})"></button>`}).join('')}</div>${cl?`<button class="colLock" data-act="login">${tx('shop.colLock')}</button>`:''}`:'';
+  return `<li class="${sel?'sel':''}${lock?' locked':''}" data-k="${k}" data-id="${it.id}"><div><b>${it.name}</b><span>${it.desc}${sw}${lock?'<br><em>'+tx('shop.req',{n:lg.name,d:lg.desc.toLowerCase()})+'</em>':''}</span></div><button class="btn${eq?' eq':''}" data-act="${eq||lock?'':own?'equip':'buy'}" ${eq||lock?'disabled':''}>${eq?tx('eq'):lock?tx('locked'):own?tx('equip'):tx('get')}</button></li>`};
+ $('shopM').innerHTML=SHOP.m.map(it=>row('m',it)).join('');$('shopH').innerHTML=SHOP.h.map(it=>row('h',it)).join('')}
+function shopClick(e){const li=e.target.closest('li');if(!li)return;const k=li.dataset.k,id=li.dataset.id,sc=e.target.closest('.swc');
+ if(sc?.dataset.lk||e.target.closest('.colLock')){openAcct();return}
+ if(sc){look.col={...(look.col||{}),[id]:sc.dataset.col};prev.m=id;prev.col=sc.dataset.col;snd('tick');try{localStorage.setItem(LOOK_KEY,JSON.stringify(look))}catch(e){}applyLook();renderShopLook();return}
+ prev.col=undefined;const act=e.target.closest('button')?.dataset.act;
+ prev[k]=id;if(act==='buy'){look.own[id]=1;look[k]=id;snd('buy')}else if(act==='equip'){look[k]=id;snd('tick')}
+ try{localStorage.setItem(LOOK_KEY,JSON.stringify(look))}catch(e){}applyLook();renderShopLook()}
+$('shopM').onclick=shopClick;$('shopH').onclick=shopClick;
+// tienda: se abre desde la partida (a la derecha de Mejoras) y «Volver» regresa al reloj
+$('toShop').onclick=()=>{snd('tick');openMenu();prev={m:look.m,h:look.h};renderShopLook();view('mTienda');fromGame=true};$('mShopBack').onclick=()=>{snd('tick');fromGame?closeMenu():view('mMain')};
+applyLook();lookReady=true;
+$('mLog').onclick=()=>{snd('tick');renderLogs();view('mLogros')};$('mLogBack').onclick=()=>view('mMain');$('mSetBack').onclick=()=>{snd('tick');fromGame?closeMenu():view('mMain')};
+$('toMenu').onclick=()=>{snd('tick');openMenu()};
+// engranaje: abre los Ajustes y «Volver» regresa a la partida
+$('toSet').onclick=()=>{snd('tick');openMenu();renderAcct();view('mSettings');fromGame=true};
+// navegación: el icono de la derecha cambia entre el reloj y las mejoras
+function showScr(up){$('scrGame').hidden=up;$('scrUp').hidden=!up;$('app').classList.toggle('onup',up);$('toUp').setAttribute('aria-label',up?tx('nav.back'):tx('nav.up'));$('toUp').title=up?tx('nav.back'):tx('nav.up');$('toUpL').textContent=up?tx('nav.back'):tx('nav.up');if(up)tutFlag('up');tutTick()}
+$('toUp').onclick=()=>{snd('tick');showScr($('scrUp').hidden)};
+$('ashop').addEventListener('click',e=>{const b=e.target.closest('.ab');if(!b||b.disabled)return;setAuto(AU(b.dataset.a)?null:b.dataset.a)});
+$('afig').onclick=e=>{e.stopPropagation();const a=AUTOS.find(x=>x.id===st.auto);if(a)floatAt($('watch'),a.name+': '+a.fx,false)};
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{snd('tick');document.querySelectorAll('.tab').forEach(x=>{const on=x===t;x.classList.toggle('on',on);x.setAttribute('aria-selected',on);$(x.dataset.t).hidden=!on})});
+// botón «atrás» de Android: como Escape, salvo en el menú principal, donde deja el juego en segundo plano
+if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())Capacitor.addListener('App','backButton',()=>{
+ if($('menu').classList.contains('on')&&!$('mMain').hidden&&!hasSave())Capacitor.nativePromise('App','minimizeApp').catch(()=>{});
+ else document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('menu').classList.contains('on')){if(!$('mMain').hidden)hasSave()&&closeMenu();else if(fromGame)closeMenu();else view('mMain')}else openMenu()}});
+// ---- progreso offline: con el juego cerrado o en segundo plano solo avanza el Tiempo real ----
+let away=null;
+function offline(){const now=Date.now(),ls=st.lastSeen;st.lastSeen=now;
+ if(!ls||!st.lv.treal||st.inShop)return;const secs=Math.floor((now-ls)/1000);if(secs<2)return;
+ const s0=st.total,g0=st.gtotal,p0=st.pp;add(secs*TV('treal',st.lv.treal,0));
+ if(secs>=60)away={secs,s:st.total-s0,g:st.gtotal-g0,pp:st.pp-p0};save()}
+function showAway(){if(!away||$('menu').classList.contains('on')||st.inShop)return;const a=away;away=null;
+ $('awP').textContent=tx('away.p',{d:dur(a.secs)});
+ $('awL').innerHTML=[tx('away.s',{d:dur(a.s)}),a.g>=1?tx('away.g',{g:short(a.g)}):'',a.pp?tx('away.pp',{n:a.pp}):''].filter(Boolean).map(x=>'<li>'+x+'</li>').join('');
+ $('awayWin').classList.add('on');tutTick();setTimeout(()=>$('awOk').focus(),50)}
+$('awOk').onclick=()=>{$('awayWin').classList.remove('on');snd('tick');tutTick()};
+document.addEventListener('visibilitychange',()=>{if(noSave)return;if(document.hidden){st.lastSeen=Date.now();try{localStorage.setItem('relojero-v6',JSON.stringify(st))}catch(e){}cgPush()}else{offline();renderShop();render();showAway()}});
+addEventListener('pagehide',()=>{if(noSave)return;st.lastSeen=Date.now();try{localStorage.setItem('relojero-v6',JSON.stringify(st))}catch(e){}cgPush()});
+// si el jugador entra o sale de su cuenta de CrazyGames, el SDK cambia de partida guardada: se carga la suya
+if(CG)try{CG.user.addAuthListener(()=>{noSave=true;try{for(const k of CG_KEYS){const v=CG.data.getItem(k);if(v!=null)localStorage.setItem(k,v);else localStorage.removeItem(k)}}catch(e){}location.reload()})}catch(e){}
+// ---- cuenta y guardado en la nube (Supabase). Es opcional: sin sesión se juega como invitado y todo sigue en este dispositivo ----
+// Para activarlo, rellena NUBE con la URL y la clave pública (anon) de tu proyecto de Supabase. Vacío = no aparece nada.
+const NUBE={url:'https://fehgazfbtgcxchroolof.supabase.co',key:'sb_publishable_f4r7qSDzmuuAkFOKSCMWpA_NQcd0-my'};
+const NUBE_LIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js';
+// lo que se sube a la nube: partida, logros, tutorial y tienda (los ajustes son de cada dispositivo)
+const NUBE_KEYS=['relojero-v6','relojero-logros','relojero-tutorial','relojero-tienda-v2'];
+const SYNC_KEY='relojero-nube';
+// app de Android (Capacitor): Google se abre en el navegador del sistema y vuelve a la app por este enlace
+const NATIVO=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+const APP_VUELTA='com.oriongames.relojero://login';
+const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+// CrazyGames no permite inicios de sesión propios (Google, correo): allí se juega como invitado y más adelante se usará su cuenta
+const onCrazy=!!CG||(()=>{const a=[location.hostname,document.referrer];try{if(location.ancestorOrigins)a.push(...location.ancestorOrigins)}catch(e){}return a.some(x=>/crazygames\./i.test(x||''))})();
+const nubeOn=!!(NUBE.url&&NUBE.key)&&!onCrazy;
+// el botón de Google solo aparece si Google está activado en Supabase
+let googleOn=false;if(nubeOn)fetch(NUBE.url+'/auth/v1/settings',{headers:{apikey:NUBE.key}}).then(r=>r.json()).then(j=>{googleOn=!!(j&&j.external&&j.external.google);gVis()}).catch(()=>{});
+function gVis(){$('aGoogle').hidden=$('aOr').hidden=inFrame||!googleOn}
+let sb=null,user=null,syncing=false,syncT=0,delArm=false,mailTo='';
+let sync={};try{sync=JSON.parse(localStorage.getItem(SYNC_KEY)||'{}')}catch(e){}
+// sin cuentas (p. ej. en CrazyGames) los colores son libres; con cuentas, hace falta sesión. Mientras Supabase carga, se fía de la sesión guardada
+let authReady=false;const hadSes=(()=>{try{return !!localStorage.getItem('relojero-sesion')}catch(e){return false}})();
+colOpen=()=>!nubeOn||!!user||(!authReady&&hadSes);
+function lookAuth(){applyLook();if(!$('mTienda').hidden)renderShopLook()}
+lookAuth();
+const syncSave=()=>{try{localStorage.setItem(SYNC_KEY,JSON.stringify(sync))}catch(e){}};
+function blob(){if(!noSave){st.lastSeen=st.lastSeen||Date.now();try{localStorage.setItem('relojero-v6',JSON.stringify(st))}catch(e){}}
+ const o={};for(const k of NUBE_KEYS){const v=localStorage.getItem(k);if(v!=null)o[k]=v}o.at=Date.now();return o}
+// huella de la partida sin la hora de guardado, para saber si ha cambiado desde la última sincronización
+// sinLog: sin los logros, que no se eligen entre nube y dispositivo sino que se juntan
+function huella(o,sinLog){let t='';for(const k of NUBE_KEYS){if(sinLog&&k==='relojero-logros')continue;let v=o[k]||'';if(k==='relojero-v6')v=v.replace(/"lastSeen":\d+,?/,'');t+=k+'='+v+'|'}let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h.toString(36)}
+// logros de la cuenta: se juntan los de la nube y los de este dispositivo (gana la fecha más antigua de cada uno)
+const leerLog=v=>{try{const o=JSON.parse(v||'{}');return o&&typeof o==='object'?o:{}}catch(e){return {}}};
+function juntarLogros(nube){let cambia=false;for(const id in nube){const t=+nube[id];if(t>0&&(!logros[id]||t<logros[id])){logros[id]=t;cambia=true}}
+ if(cambia){try{localStorage.setItem('relojero-logros',JSON.stringify(logros))}catch(e){}menuInfo();if(!$('mLogros').hidden)renderLogs();if(!$('mTienda').hidden)renderShopLook()}
+ return Object.keys(logros).some(id=>!nube[id]||+nube[id]!==logros[id])} // true si a la nube le falta alguno
+const blobHasGame=o=>{try{const g=JSON.parse(o['relojero-v6']||'{}');return (g.total||0)>0||(g.pp||0)>0||(g.p||0)>0}catch(e){return false}};
+const hace=t=>{if(!t)return '';const d=(Date.now()-t)/1000;return d<60?tx('acc.justNow'):tx('acc.ago',{d:dur(d)})};
+function nubeLib(){return new Promise((ok,ko)=>{if(window.supabase)return ok();const sc=document.createElement('script');sc.src=NUBE_LIB;sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc)})}
+async function nubeInit(){if(!nubeOn)return;renderAcct();
+ try{await nubeLib()}catch(e){authReady=true;lookAuth();return}
+ sb=window.supabase.createClient(NUBE.url,NUBE.key,{auth:{flowType:'pkce',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'relojero-sesion'}});
+ sb.auth.onAuthStateChange((ev,ses)=>{const u=ses?.user||null,was=user?.id;user=u;authReady=true;renderAcct();lookAuth();
+  if(u&&!was&&!$('mLogin').hidden){menuInfo();view('mMain')}
+  if(u&&u.id!==was)setTimeout(()=>syncNow(ev==='SIGNED_IN'&&!was),0)});
+ if(NATIVO){const vuelta=async u=>{if(!u||!u.startsWith(APP_VUELTA))return;Capacitor.nativePromise('Browser','close').catch(()=>{});
+   const q=new URL(u.replace('#','?')),code=q.searchParams.get('code');
+   if(!code){if(q.searchParams.get('error'))$('aErr').textContent=tx('acc.err');return}
+   const {error}=await sb.auth.exchangeCodeForSession(code);if(error){console.warn('nube',error);$('aErr').textContent=tx('acc.err')}};
+  Capacitor.addListener('App','appUrlOpen',d=>vuelta(d&&d.url));
+  Capacitor.nativePromise('App','getLaunchUrl').then(d=>vuelta(d&&d.url)).catch(()=>{})}
+ setInterval(()=>{if(user&&!document.hidden&&!paused)syncNow()},60000);
+ onLogro=()=>{if(!user)return;clearTimeout(syncT);syncT=setTimeout(()=>syncNow(),3000)};
+ document.addEventListener('visibilitychange',()=>{if(!user||noSave)return;if(document.hidden)subir(blob(),true);else syncNow()})}
+async function leerNube(){const {data,error}=await sb.from('partidas').select('data,updated_at').eq('user_id',user.id).maybeSingle();if(error)throw error;return data}
+async function subir(o,silent){if(!user||noSave)return;if(silent&&huella(o)===sync.hl&&sync.uid===user.id)return;
+ // antes de subir se juntan los logros que haya en la nube (de otro dispositivo), para no borrarlos nunca
+ const r=await leerNube();if(r&&juntarLogros(leerLog(r.data?.['relojero-logros']))!==null){const v=localStorage.getItem('relojero-logros');if(v!=null)o['relojero-logros']=v}
+ const hl=huella(o),h=huella(o,true);
+ const {data,error}=await sb.from('partidas').upsert({user_id:user.id,data:o,updated_at:new Date().toISOString()}).select('updated_at').single();if(error)throw error;
+ sync={v:2,uid:user.id,rev:data.updated_at,h,hl,at:o.at};syncSave();renderAcct()}
+function bajar(row){noSave=true;const o=row.data||{};for(const k of NUBE_KEYS){if(k==='relojero-logros')continue;if(o[k]!=null)localStorage.setItem(k,o[k]);else localStorage.removeItem(k)}
+ juntarLogros(leerLog(o['relojero-logros']));
+ sync={v:2,uid:user.id,rev:row.updated_at,h:huella(o,true),hl:huella(o),at:o.at};syncSave();location.reload()}
+// con sesión iniciada la partida vive en la nube: este dispositivo solo guarda una copia de trabajo y nunca se pregunta cuál conservar.
+// - Primera vez en este dispositivo con la cuenta: si la nube ya tiene partida, se usa la de la nube (la de invitado se aparta y vuelve al cerrar sesión);
+//   si la nube está vacía, la partida de invitado pasa a la cuenta.
+// - Después: si la nube ha cambiado desde la última vez (otro dispositivo), manda la nube; si no, se sube lo de aquí.
+// Los logros no se eligen: se juntan siempre (ver juntarLogros).
+async function syncNow(recien){if(!sb||!user||syncing||noSave)return;syncing=true;renderAcct();
+ try{const row=await leerNube(),loc0=blob(),mine=sync.uid===user.id,cloudGame=!!row&&blobHasGame(row.data||{});
+  if(!mine&&cloudGame){if(!sync.uid)apartarInvitado(loc0);bajar(row);return}
+  if(mine&&row&&row.updated_at!==sync.rev){bajar(row);return}
+  const faltan=row?juntarLogros(leerLog(row.data?.['relojero-logros'])):false,loc=blob(),lh=huella(loc,true);
+  if(!mine||!row||faltan||(sync.v?lh!==sync.h:huella(loc0)!==sync.h))await subir(loc);
+  if(recien)floatMsg(tx('acc.welcome'))}
+ catch(e){console.warn('nube',e)}
+ finally{syncing=false;renderAcct()}}
+// la partida de invitado se guarda aparte mientras hay sesión, para recuperarla al cerrarla (los logros no: se quedan en la cuenta)
+const INV_KEY='relojero-invitado';
+function apartarInvitado(o){if(!blobHasGame(o))return;const g={};for(const k of NUBE_KEYS)if(k!=='relojero-logros'&&o[k]!=null)g[k]=o[k];try{localStorage.setItem(INV_KEY,JSON.stringify(g))}catch(e){}}
+// quita de este dispositivo la copia de la cuenta y deja la partida de invitado apartada (o ninguna). Recarga el juego
+function dejarCuenta(msg){noSave=true;let g={};try{g=JSON.parse(localStorage.getItem(INV_KEY)||'{}')}catch(e){}
+ try{for(const k of NUBE_KEYS){if(g[k]!=null)localStorage.setItem(k,g[k]);else localStorage.removeItem(k)}localStorage.removeItem(INV_KEY);if(msg)sessionStorage.setItem('relojero-aviso',msg)}catch(e){}
+ location.reload()}
+function floatMsg(m){const tt=$('toast');tt.innerHTML='<div><b></b></div>';tt.querySelector('b').textContent=m;tt.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>tt.classList.remove('on'),3500)}
+function renderAcct(){const box=$('acct'),ma=$('mAcct');box.hidden=ma.hidden=!nubeOn;if(!nubeOn)return;ma.textContent=tx(user?'m.out':'m.in');const B=$('acctB');
+ if(!user){$('acctL').textContent=tx('acc.guestL');B.innerHTML='';const b=document.createElement('button');b.className='btn big';b.textContent=tx('acc.login');b.onclick=openAcct;B.appendChild(b);return}
+ $('acctL').textContent=tx('acc.as',{m:user.email||'Google'})+' · '+(syncing?tx('acc.syncing'):sync.uid===user.id&&sync.at?tx('acc.synced',{t:hace(sync.at)}):tx('acc.never'));
+ B.innerHTML='';const mk=(k,fn,cls)=>{const b=document.createElement('button');b.className='btn'+(cls?' '+cls:'');b.textContent=tx(k);b.onclick=fn;B.appendChild(b);return b};
+ mk('acc.now',()=>{snd('tick');syncNow()});mk('acc.out',salir);
+ const d=mk(delArm?'acc.delSure':'acc.del',borrar,delArm?'danger2':'');if(delArm)d.style.width='100%'}
+// al cerrar sesión los logros se quedan en la cuenta: se suben antes y este dispositivo vuelve a los de invitado (ninguno)
+// al cerrar sesión se sube todo a la nube y este dispositivo deja de tener la partida y los logros de la cuenta: vuelve la de invitado
+// si no se puede subir (sin conexión), no se cierra la sesión, para no perder lo jugado
+async function salir(){snd('tick');if(user&&!noSave)try{await subir(blob())}catch(e){console.warn('nube',e);floatMsg(tx('acc.err'));return}
+ try{await sb.auth.signOut()}catch(e){}user=null;sync={};syncSave();dejarCuenta('acc.outOk')}
+// menú: con sesión cierra la sesión y vuelve a la pantalla de inicio de sesión; como invitado lleva a ella
+$('mAcct').onclick=()=>{user?salir():openAcct()};
+async function borrar(){if(!delArm){delArm=true;renderAcct();setTimeout(()=>{delArm=false;renderAcct()},6000);return}
+ delArm=false;try{const {error}=await sb.rpc('borrar_cuenta');if(error)throw error;await sb.auth.signOut();user=null;sync={};syncSave();dejarCuenta()}catch(e){console.warn('nube',e);floatMsg(tx('acc.err'))}}
+// ventana de inicio de sesión: Google (fuera de marcos, porque Google no deja iniciar sesión dentro de un iframe) o correo + código
+function acctStep(n){$('aStep1').hidden=n!==1;$('aStep2').hidden=n!==2;$('aErr').textContent=''}
+// la pantalla de inicio de sesión es una vista del menú; «Jugar como invitado» lleva al menú de inicio
+function openAcct(quiet){if(quiet!==true)snd('tick');if(!$('menu').classList.contains('on'))openMenu();acctStep(1);gVis();view('mLogin');setTimeout(()=>(inFrame||!googleOn?$('aMail'):$('aGoogle')).focus(),50)}
+const closeAcct=()=>{menuInfo();view('mMain')};
+$('aClose').onclick=()=>{snd('tick');closeAcct()};
+$('aGoogle').onclick=async()=>{snd('tick');if(!sb){$('aErr').textContent=tx('acc.err');return}save();
+ if(NATIVO){const {data,error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:APP_VUELTA,skipBrowserRedirect:true}});if(error||!data?.url){$('aErr').textContent=tx('acc.err');return}Capacitor.nativePromise('Browser','open',{url:data.url}).catch(()=>{$('aErr').textContent=tx('acc.err')});return}
+ const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)$('aErr').textContent=tx('acc.err')};
+$('aSend').onclick=async()=>{const m=$('aMail').value.trim();if(!sb){$('aErr').textContent=tx('acc.err');return}if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){$('aErr').textContent=tx('acc.badMail');return}
+ $('aSend').disabled=true;try{const {error}=await sb.auth.signInWithOtp({email:m,options:{shouldCreateUser:true}});if(error)throw error;mailTo=m;$('aSent').textContent=tx('acc.sent',{m});$('aCode').value='';acctStep(2);setTimeout(()=>$('aCode').focus(),50)}
+ catch(e){console.warn('nube',e);$('aErr').textContent=tx('acc.err')}finally{$('aSend').disabled=false}};
+$('aVerify').onclick=async()=>{const c=$('aCode').value.replace(/\D/g,'');if(c.length<6){$('aErr').textContent=tx('acc.badCode');return}
+ $('aVerify').disabled=true;try{const {error}=await sb.auth.verifyOtp({email:mailTo,token:c,type:'email'});if(error)throw error;closeAcct()}
+ catch(e){$('aErr').textContent=tx('acc.badCode')}finally{$('aVerify').disabled=false}};
+$('aCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('aVerify').click()});$('aMail').addEventListener('keydown',e=>{if(e.key==='Enter')$('aSend').click()});
+$('aBack').onclick=()=>{snd('tick');acctStep(1);$('aMail').focus()};
+
+offline();
+relocalize();
+if(CG)try{CG.game.loadingStop()}catch(e){}
+openMenu();
+// en CrazyGames se entra directo a jugar (su guía pide juego inmediato): continúa la partida o empieza una nueva
+if(CG)hasSave()?closeMenu():newGame();
+// primera pantalla: inicio de sesión (con opción de invitado) salvo que ya haya sesión guardada o se vuelva de Google
+if(nubeOn){let ses=false;try{ses=!!localStorage.getItem('relojero-sesion')}catch(e){}if(!ses&&!/[?&#](code|access_token)=/.test(location.href))openAcct(true)}
+nubeInit();
+// aviso que deja el cierre de sesión antes de recargar
+try{const m=sessionStorage.getItem('relojero-aviso');if(m){sessionStorage.removeItem('relojero-aviso');setTimeout(()=>floatMsg(tx(m)),300)}}catch(e){}
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
