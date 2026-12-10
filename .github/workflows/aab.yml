@@ -27,7 +27,7 @@ on:
     paths: ['.github/workflows/aab.yml']
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   aab:
@@ -77,6 +77,14 @@ jobs:
         with:
           name: El-Relojero-AAB
           path: ${{ env.AAB }}
+      # en ramas de prueba (push) deja el AAB sin firmar en la versión «aab-sin-firmar» para firmarlo fuera
+      - name: Publicar AAB sin firmar (solo ramas de prueba)
+        if: github.event_name == 'push' && env.FIRMADO == 'no'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete aab-sin-firmar --cleanup-tag -y || true
+          gh release create aab-sin-firmar "$AAB" --prerelease --target "$GITHUB_SHA" --title "AAB sin firmar (${GITHUB_REF_NAME})" --notes "AAB de versión sin firmar. No sirve para Google Play hasta firmarlo con la clave de subida."
       - name: Subir a Play Console (borrador)
         if: inputs.track != '' && inputs.track != 'no' && env.FIRMADO == 'si'
         uses: r0adkll/upload-google-play@v1
