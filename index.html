@@ -233,6 +233,10 @@ html,body{height:100%}body{overflow:hidden}
 .autos .ab{margin-top:6px;padding:6px 12px;min-height:36px;font-size:14px;color:var(--ink);border-color:var(--brass2)}.autos .up.on .ab{border-color:#7ee0a1}
 .anote{grid-column:1/-1;margin:0 0 4px;font-size:13px;color:var(--soft)}.anote b{color:var(--brass)}
 @media(prefers-reduced-motion:reduce){.afig{animation:none}}
+/* martillazo al romper el reloj: capa sobre la esfera y zona que salta la animación al tocar */
+.watch .smash{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:5;transition:none;transform:none}
+.smash .sm{transform-box:view-box;transform-origin:0 0}
+.smashSkip{position:fixed;inset:0;z-index:60;cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
 .still .afig{animation:none}
 
 /* tutorial: burbuja con flecha que señala dónde tocar; no bloquea los toques */
@@ -1110,8 +1114,56 @@ $('pno').onclick=()=>{$('prest').classList.remove('on');paused=false;last=perfor
 $('fixBtn').onclick=()=>{const fc=fixCost();if(st.fixed||st.gold<fc)return;st.gold-=fc;st.dmg--;st.fixed=st.dmg===0;st.wear=WEAR[st.dmg];snd('fix');if(st.fixed)unlock('arreglo');
  const w=$('watch');floatAt(w,st.fixed?tx('f.fixed'):tx('f.onlyBroken'),false);renderShop();render();save()};
 // ventana intermedia: tras el prestigio se eligen las mejoras permanentes y luego empieza el siguiente reloj
-$('pgo').onclick=()=>{snd('break');unlock('reinicio');const keep={p:st.p+1,pp:st.pp,perm:st.perm,pCount:st.pCount,pAcc:st.pAcc,startedAt:st.startedAt,auto:null,saved:AU('ardilla')?Math.floor(st.gold*.1):0};st=fresh();Object.assign(st,keep);st.inShop=true;
- acc=0;$('prest').classList.remove('on');save();say('hello');openPerm()};
+// martillazo: el martillo se levanta, golpea el cristal, salen grietas, cristales, engranajes y el muelle.
+// Dura menos de 2 s, se salta tocando la pantalla o con cualquier tecla y no sale si «Animaciones» está apagado
+let smashing=false;
+function smash(done){
+ if(!cfg.motion||matchMedia('(prefers-reduced-motion: reduce)').matches||!Element.prototype.animate){snd('break');done();return}
+ smashing=true;
+ const w=$('watch'),X=150,Y=176,R=(a,b)=>a+Math.random()*(b-a),f=n=>n.toFixed(1),HIT=520;
+ // grietas: rayos quebrados desde el golpe y un anillo alrededor
+ let cr='';for(let i=0;i<10;i++){const a0=i/10*Math.PI*2+R(-.25,.25),L=R(70,120);let x=X,y=Y,d=`M${X} ${Y}`;const n=4;
+  for(let k=1;k<=n;k++){const a=a0+R(-.35,.35),r=L*k/n;x=X+Math.cos(a)*r;y=Y+Math.sin(a)*r;d+=`L${f(x)} ${f(y)}`;
+   if(k===2&&Math.random()<.6){const b=a+R(.5,.9)*(Math.random()<.5?-1:1);cr+=`<path pathLength="1" d="M${f(x)} ${f(y)}l${f(Math.cos(b)*R(18,34))} ${f(Math.sin(b)*R(18,34))}"/>`}}
+  cr=`<path pathLength="1" d="${d}"/>`+cr}
+ let ring='';for(let i=0;i<=9;i++){const a=i/9*Math.PI*2,r=R(14,22);ring+=(i?'L':'M')+f(X+Math.cos(a)*r)+' '+f(Y+Math.sin(a)*r)}
+ // trozos que salen volando: cristal, engranajes y el muelle
+ const bits=[];
+ for(let i=0;i<14;i++){const s=R(6,13);bits.push(`<polygon points="0 ${f(-s)} ${f(s*.8)} ${f(s*.5)} ${f(-s*.7)} ${f(s*.7)}" fill="rgba(225,240,255,.8)" stroke="#fff" stroke-width="1"/>`)}
+ for(let i=0;i<4;i++)bits.push(`<g><circle r="8" fill="none" stroke="#d9b45a" stroke-width="5" stroke-dasharray="3 2.3"/><circle r="6" fill="#d9b45a"/><circle r="2.2" fill="#571822"/></g>`);
+ bits.push(`<path d="M-14 0l4-6 4 12 4-12 4 12 4-12 4 6" fill="none" stroke="#a8822f" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`);
+ w.insertAdjacentHTML('beforeend',`<svg class="smash" viewBox="0 0 300 336" aria-hidden="true">
+  <defs><clipPath id="smClip"><circle cx="150" cy="186" r="128"/></clipPath><radialGradient id="smFl"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#fff8e0" stop-opacity=".8"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+  <g clip-path="url(#smClip)"><g class="smCr" fill="none" stroke="#2b1a12" stroke-opacity=".4" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="1 1" stroke-dashoffset="1" transform="translate(1.5 1.5)">${cr}<path pathLength="1" d="${ring}Z"/></g>
+  <g class="smCr" fill="none" stroke="#fff" stroke-opacity=".95" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 1" stroke-dashoffset="1">${cr}<path pathLength="1" d="${ring}Z"/></g></g>
+  <g transform="translate(${X} ${Y})"><circle class="sm smFl" r="60" fill="url(#smFl)" opacity="0"/>${bits.map(b=>`<g class="sm smBit" opacity="0">${b}</g>`).join('')}</g>
+  <g transform="translate(${X+137} ${Y-28})"><g class="sm smHam" opacity="0">
+   <rect x="-6.5" y="-132" width="13" height="138" rx="5" fill="#8a5a33" stroke="#5c3a1f" stroke-width="2"/><path d="M-2-120v110" stroke="#b07a48" stroke-width="2.5" stroke-linecap="round"/>
+   <rect x="-9" y="-24" width="18" height="12" rx="3" fill="#5c3a1f"/>
+   <rect x="-30" y="-156" width="60" height="30" rx="5" fill="#c9ccd1" stroke="#6d717a" stroke-width="2.5"/><path d="M-24-148h48" stroke="#eef0f3" stroke-width="3" stroke-linecap="round"/>
+   <rect x="-34" y="-158" width="9" height="34" rx="2.5" fill="#aeb2b9" stroke="#6d717a" stroke-width="2"/></g></g></svg>`);
+ const ov=w.lastElementChild,q=c=>[...ov.querySelectorAll(c)],anims=[],t0=performance.now();
+ const A=(el,k,o)=>anims.push(el.animate(k,Object.assign({fill:'forwards'},o)));
+ // el martillo: aparece, coge impulso hacia atrás, golpea, rebota y se va
+ A(ov.querySelector('.smHam'),[{transform:'rotate(-35deg)',opacity:0},{transform:'rotate(-22deg)',opacity:1,offset:.2},{transform:'rotate(8deg)',opacity:1,offset:.4,easing:'cubic-bezier(.55,0,1,.6)'},
+  {transform:'rotate(-90deg)',opacity:1,offset:.47,easing:'ease-out'},{transform:'rotate(-74deg)',opacity:1,offset:.58,easing:'ease-in-out'},{transform:'rotate(-84deg)',opacity:1,offset:.7},{transform:'rotate(-60deg) translate(0,-20px)',opacity:0}],{duration:HIT/.47});
+ A(ov.querySelector('.smFl'),[{transform:'scale(.2)',opacity:1},{transform:'scale(1.7)',opacity:0}],{duration:380,delay:HIT,easing:'ease-out'});
+ q('.smCr path').forEach((p,i)=>A(p,[{strokeDashoffset:1},{strokeDashoffset:0}],{duration:R(160,320),delay:HIT+(i%12)*12,easing:'ease-out'}));
+ q('.smBit').forEach(b=>{const a=R(0,Math.PI*2),v=R(70,190),dx=Math.cos(a)*v,dy=Math.sin(a)*v*.8-R(30,70),rot=R(-540,540),dur=R(850,1250);
+  A(b,[{transform:'translate(0,0) rotate(0deg) scale(.6)',opacity:1},{transform:`translate(${f(dx*.55)}px,${f(dy*.55)}px) rotate(${f(rot*.45)}deg) scale(1)`,opacity:1,offset:.3},
+   {transform:`translate(${f(dx)}px,${f(dy+200)}px) rotate(${f(rot)}deg) scale(.9)`,opacity:0}],{duration:dur,delay:HIT,easing:'cubic-bezier(.2,.6,.6,1)'})});
+ // la esfera tiembla con el golpe
+ A($('wsvg'),[{transform:'translate(0,0)'},{transform:'translate(-7px,5px) scale(.97)'},{transform:'translate(6px,-4px)'},{transform:'translate(-4px,2px)'},{transform:'translate(2px,-1px)'},{transform:'translate(0,0)'}],{duration:340,delay:HIT,fill:'none'});
+ const cat=document.createElement('div');cat.className='smashSkip';cat.tabIndex=-1;cat.setAttribute('aria-label',tx('hammer'));document.body.append(cat);cat.focus({preventScroll:true});
+ let hit=false,ended=false;const impact=()=>{if(!hit){hit=true;snd('break')}};
+ const tHit=setTimeout(impact,HIT),tEnd=setTimeout(()=>end(),HIT+1300);
+ function end(){if(ended)return;ended=true;clearTimeout(tHit);clearTimeout(tEnd);impact();anims.forEach(a=>a.cancel());ov.remove();cat.remove();smashing=false;done()}
+ // se salta tocando o con una tecla (se ignora el toque que viene justo del botón de confirmar)
+ cat.addEventListener('pointerdown',()=>{if(performance.now()-t0>250)end()});
+ cat.addEventListener('keydown',e=>{e.preventDefault();e.stopPropagation();end()})}
+$('pgo').onclick=()=>{if(smashing)return;$('prest').classList.remove('on');smash(breakClock)};
+function breakClock(){unlock('reinicio');const keep={p:st.p+1,pp:st.pp,perm:st.perm,pCount:st.pCount,pAcc:st.pAcc,startedAt:st.startedAt,auto:null,saved:AU('ardilla')?Math.floor(st.gold*.1):0};st=fresh();Object.assign(st,keep);st.inShop=true;
+ acc=0;save();say('hello');openPerm()}
 function say(k){const key=k==='hello'&&!st.pp?'hello0':k;const a=tx('LINES')[key];$('bubble').textContent=a[Math.floor(Math.random()*a.length)].replace('{pp}',st.pp)}
 // ---- la rueda del Relojero ----
 const PERMS=()=>UPS.filter(u=>u.perm);
@@ -1377,7 +1429,7 @@ document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{snd('tick');document
 if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())Capacitor.addListener('App','backButton',()=>{
  if($('menu').classList.contains('on')&&!$('mMain').hidden&&!hasSave())Capacitor.nativePromise('App','minimizeApp').catch(()=>{});
  else document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('menu').classList.contains('on')){if(!$('mMain').hidden)hasSave()&&closeMenu();else if(fromGame)closeMenu();else view('mMain')}else openMenu()}});
+document.addEventListener('keydown',e=>{if(smashing)return;if(e.key==='Escape'){if($('menu').classList.contains('on')){if(!$('mMain').hidden)hasSave()&&closeMenu();else if(fromGame)closeMenu();else view('mMain')}else openMenu()}});
 // ---- progreso offline: con el juego cerrado o en segundo plano solo avanza el Tiempo real ----
 let away=null;
 function offline(){const now=Date.now(),ls=st.lastSeen;st.lastSeen=now;
