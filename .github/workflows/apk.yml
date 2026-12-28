@@ -34,6 +34,14 @@ jobs:
       - name: Compilar la APK
         working-directory: android
         run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+      # si la firma cambiara, los móviles no podrían actualizar sin desinstalar (y perder la partida de invitado): mejor que falle aquí
+      - name: Comprobar que la clave es la de siempre
+        env:
+          HUELLA: 07703e234c74459e941c8c353f7fac70f4a43e11d48fce6aa12be33b8c2a666d
+        run: |
+          firma="$("$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs android/app/build/outputs/apk/debug/app-debug.apk)"
+          echo "$firma"
+          echo "$firma" | grep -qi "$HUELLA" || { echo "::error::La APK no está firmada con la clave de siempre"; exit 1; }
       - name: Renombrar
         run: cp android/app/build/outputs/apk/debug/app-debug.apk El-Relojero-prueba.apk
       - uses: actions/upload-artifact@v5
