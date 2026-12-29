@@ -48,6 +48,11 @@ jobs:
         with:
           name: El-Relojero-prueba
           path: El-Relojero-prueba.apk
+      # con los datos de ejemplo la app compila pero nadie puede entrar: no se publica
+      - name: Comprobar la configuración de Firebase
+        if: github.ref == 'refs/heads/main'
+        run: |
+          if grep -q pendiente android/app/google-services.json || grep -q "NUBE={apiKey:''" index.html; then echo "::error::Falta la configuración real de Firebase"; exit 1; fi
       # solo main publica la versión «apk-prueba»; las ramas de prueba dejan la APK como artefacto de la ejecución
       - name: Publicar en Releases (apk-prueba)
         if: github.ref == 'refs/heads/main'

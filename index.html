@@ -109,8 +109,8 @@ h2{font-size:22px;line-height:1.2;font-weight:800;margin:0}h3{font-size:22px;lin
 .acct{display:grid;gap:10px}.acct small{color:var(--soft);font-size:14px}.mrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.acct .mrow .btn{flex:1 1 auto}
 .foot{text-align:center;color:var(--soft);font-size:13px}
 /* cuenta */
-.aform{display:grid;gap:10px}.aform input{background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:14px;padding:10px 16px;min-height:52px;width:100%}.aform input::placeholder{color:var(--soft)}
-.aform input.code{letter-spacing:.4em;text-align:center;font-size:22px}.lwhy{color:var(--soft)}.anote{font-size:13px;color:var(--soft)}.anote a{color:inherit}.aerr{color:#ffb0a6;font-size:14px}.aerr:empty{display:none}
+.aform{display:grid;gap:10px}
+.lwhy{color:var(--soft)}.anote{font-size:13px;color:var(--soft)}.anote a{color:inherit}.aerr{color:#ffb0a6;font-size:14px}.aerr:empty{display:none}
 .gbtn{background:#fff;color:#1f1f1f;width:100%}.gbtn:hover{background:#f1f1f1}.gbtn svg{width:20px;height:20px}
 .sor{display:flex;align-items:center;gap:12px;color:var(--soft);font-size:13px}.sor:before,.sor:after{content:"";flex:1;border-top:1px solid var(--line)}
 /* logros */
@@ -404,17 +404,8 @@ html.cg body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:non
   <h1 id="mTitle">El Relojero</h1>
   <div class="mview" id="mLogin" hidden>
    <p class="lwhy" data-i="acc.why">Guarda tu partida en la nube y sigue jugando en cualquier dispositivo. Es opcional: puedes jugar como invitado.</p>
- <div class="aform" id="aStep1">
+ <div class="aform">
   <button class="btn gbtn" id="aGoogle"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.2l7.9 6.2C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C1 16.6 0 20.2 0 24s1 7.4 2.7 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.8l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg><span data-i="acc.google">Continuar con Google</span></button>
-  <div class="sor" id="aOr"><span data-i="acc.or">o con tu correo</span></div>
-  <input type="email" id="aMail" autocomplete="email" inputmode="email" data-ip="acc.mail" placeholder="tu@correo.com">
-  <button class="btn big" id="aSend" data-i="acc.send">Enviarme un código</button>
- </div>
- <div class="aform" id="aStep2" hidden>
-  <p class="anote" id="aSent"></p>
-  <input class="code" id="aCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="······">
-  <button class="btn big" id="aVerify" data-i="acc.verify">Entrar</button>
-  <button class="btn" id="aBack" data-i="acc.other">Usar otro correo</button>
  </div>
  <p class="aerr" id="aErr" role="alert"></p>
  <p class="anote lpriv" data-i="acc.privacy"></p><p class="anote lpriv"><a href="privacidad.html" target="_blank" rel="noopener">Privacidad / Privacy</a></p>
@@ -519,7 +510,7 @@ es:{
  
  'shop.clocks':'Relojes','shop.hands':'Agujas',
  'shop.req':'Logro «{n}»: {d}','shop.colLock':'Más colores con cuenta',
- 'acc.t':'Cuenta','acc.in':'Iniciar sesión','acc.why':'Guarda tu partida en la nube.','acc.google':'Continuar con Google','acc.or':'o con tu correo','acc.send':'Enviarme un código','acc.verify':'Entrar','acc.other':'Usar otro correo','acc.guest':'Seguir como invitado','acc.privacy':'Solo guardamos tu correo y tu partida. Menores de 14: con permiso de sus padres.','acc.mail':'tu@correo.com','acc.sent':'Te hemos enviado un código a {m}. Escríbelo aquí (mira también en spam).','acc.badMail':'Escribe un correo válido.','acc.badCode':'El código no es correcto o ha caducado.','acc.err':'No se ha podido conectar. Inténtalo de nuevo.','acc.guestL':'Invitado: la partida solo está en este dispositivo.','acc.login':'Iniciar sesión','acc.as':'Conectado como {m}','acc.synced':'Guardada en la nube {t}','acc.never':'Aún sin guardar en la nube','acc.syncing':'Guardando…','acc.now':'Guardar ahora','acc.out':'Cerrar sesión','acc.del':'Borrar cuenta','acc.delSure':'Pulsa otra vez para borrar tu cuenta y toda tu partida (progreso, logros y tienda), en la nube y en este dispositivo. No se puede deshacer.','acc.deleted':'Cuenta borrada','acc.outOk':'Sesión cerrada. Sigues jugando como invitado.','acc.ago':'hace {d}','acc.justNow':'ahora mismo','acc.welcome':'Sesión iniciada: tu partida se guarda en la nube','sync.t':'¿Qué partida conservamos?','sync.p':'Tu cuenta ya tiene una partida guardada y en este dispositivo hay otra distinta. La que no elijas se perderá.','sync.cloud':'En la nube','sync.here':'En este dispositivo','sync.useC':'Usar la de la nube','sync.useH':'Usar la de este dispositivo','sync.sum':'{pp} de prestigio · {s} de reloj · {g} de oro · guardada {t}',
+ 'acc.t':'Cuenta','acc.in':'Iniciar sesión','acc.why':'Guarda tu partida en la nube.','acc.google':'Continuar con Google','acc.privacy':'Solo guardamos tu correo y tu partida. Menores de 14: con permiso de sus padres.','acc.popup':'El navegador ha bloqueado la ventana de Google. Permítela y vuelve a probar.','acc.other1':'Elige la misma cuenta de Google con la que has entrado.','acc.err':'No se ha podido conectar. Inténtalo de nuevo.','acc.guestL':'Invitado: la partida solo está en este dispositivo.','acc.login':'Iniciar sesión','acc.as':'Conectado como {m}','acc.synced':'Guardada en la nube {t}','acc.never':'Aún sin guardar en la nube','acc.syncing':'Guardando…','acc.now':'Guardar ahora','acc.out':'Cerrar sesión','acc.del':'Borrar cuenta','acc.delSure':'Pulsa otra vez para borrar tu cuenta y toda tu partida (progreso, logros y tienda), en la nube y en este dispositivo. No se puede deshacer.','acc.deleted':'Cuenta borrada','acc.delNo':'No se ha borrado la cuenta.','acc.outOk':'Sesión cerrada. Sigues jugando como invitado.','acc.ago':'hace {d}','acc.justNow':'ahora mismo','acc.welcome':'Sesión iniciada: tu partida se guarda en la nube','sync.t':'¿Qué partida conservamos?','sync.p':'Tu cuenta ya tiene una partida guardada y en este dispositivo hay otra distinta. La que no elijas se perderá.','sync.cloud':'En la nube','sync.here':'En este dispositivo','sync.useC':'Usar la de la nube','sync.useH':'Usar la de este dispositivo','sync.sum':'{pp} de prestigio · {s} de reloj · {g} de oro · guardada {t}',
  'set.music':'Música','set.mvol':'Volumen de la música','set.sound':'Efectos','set.vol':'Volumen de los efectos','set.floats':'Números flotantes','set.motion':'Animaciones','set.mode':'Modo','set.auto':'Según la hora','set.day':'Día','set.night':'Noche','set.lang':'Idioma','set.tut':'Repetir tutorial','set.tutOk':'Saldrá en la partida',
  'perm.t':'El Relojero','perm.go':'Empezar con reloj nuevo',
  'm.acct':'Cuenta','brk.t':'¿Romper el reloj?','m.info':'Día {d}, {g} oro','brk.go':'Romper','brk.lose':'Pierdes','brk.loseL':'Oro, tiempo y mejoras','brk.keep':'Conservas','brk.keepL':'{pp} de prestigio y tu rueda','arrives':'arreglado','level':'Nivel {l} de {m}','wearA':'Desgaste {a} de {b}','cancel':'Cancelar',
@@ -569,7 +560,7 @@ en:{
  
  'shop.clocks':'Clocks','shop.hands':'Hands',
  'shop.req':'Achievement “{n}”: {d}','shop.colLock':'More colours with an account',
- 'acc.t':'Account','acc.in':'Sign in','acc.why':'Save your game in the cloud.','acc.google':'Continue with Google','acc.or':'or with your email','acc.send':'Send me a code','acc.verify':'Sign in','acc.other':'Use another email','acc.guest':'Keep playing as guest','acc.privacy':'We only store your email and your game. Under 14: ask a parent first.','acc.mail':'you@email.com','acc.sent':'We sent a code to {m}. Type it here (check your spam folder too).','acc.badMail':'Enter a valid email.','acc.badCode':'The code is wrong or has expired.','acc.err':'Could not connect. Please try again.','acc.guestL':'Guest: your game is only on this device.','acc.login':'Sign in','acc.as':'Signed in as {m}','acc.synced':'Saved to the cloud {t}','acc.never':'Not saved to the cloud yet','acc.syncing':'Saving…','acc.now':'Save now','acc.out':'Sign out','acc.del':'Delete account','acc.delSure':'Tap again to delete your account and your whole game (progress, achievements and shop), in the cloud and on this device. This cannot be undone.','acc.deleted':'Account deleted','acc.outOk':'Signed out. You keep playing as a guest.','acc.ago':'{d} ago','acc.justNow':'just now','acc.welcome':'Signed in: your game is saved in the cloud','sync.t':'Which game do we keep?','sync.p':'Your account already has a saved game and this device has a different one. The one you do not pick will be lost.','sync.cloud':'In the cloud','sync.here':'On this device','sync.useC':'Use the cloud one','sync.useH':'Use this device\'s','sync.sum':'{pp} prestige · {s} of clock · {g} gold · saved {t}',
+ 'acc.t':'Account','acc.in':'Sign in','acc.why':'Save your game in the cloud.','acc.google':'Continue with Google','acc.privacy':'We only store your email and your game. Under 14: ask a parent first.','acc.popup':'The browser blocked the Google window. Allow it and try again.','acc.other1':'Pick the same Google account you signed in with.','acc.err':'Could not connect. Please try again.','acc.guestL':'Guest: your game is only on this device.','acc.login':'Sign in','acc.as':'Signed in as {m}','acc.synced':'Saved to the cloud {t}','acc.never':'Not saved to the cloud yet','acc.syncing':'Saving…','acc.now':'Save now','acc.out':'Sign out','acc.del':'Delete account','acc.delSure':'Tap again to delete your account and your whole game (progress, achievements and shop), in the cloud and on this device. This cannot be undone.','acc.deleted':'Account deleted','acc.delNo':'The account was not deleted.','acc.outOk':'Signed out. You keep playing as a guest.','acc.ago':'{d} ago','acc.justNow':'just now','acc.welcome':'Signed in: your game is saved in the cloud','sync.t':'Which game do we keep?','sync.p':'Your account already has a saved game and this device has a different one. The one you do not pick will be lost.','sync.cloud':'In the cloud','sync.here':'On this device','sync.useC':'Use the cloud one','sync.useH':'Use this device\'s','sync.sum':'{pp} prestige · {s} of clock · {g} gold · saved {t}',
  'set.music':'Music','set.mvol':'Music volume','set.sound':'Sound effects','set.vol':'Effects volume','set.floats':'Floating numbers','set.motion':'Animations','set.mode':'Mode','set.auto':'Time of day','set.day':'Day','set.night':'Night','set.lang':'Language','set.tut':'Replay tutorial','set.tutOk':'It will show in your game',
  'perm.t':'The Watchmaker','perm.go':'Start with a new clock',
  'm.acct':'Account','brk.t':'Break the clock?','m.info':'Day {d}, {g} gold','brk.go':'Break','brk.lose':'You lose','brk.loseL':'Gold, time and upgrades','brk.keep':'You keep','brk.keepL':'{pp} prestige and your wheel','arrives':'fixed','level':'Level {l} of {m}','wearA':'Wear {a} of {b}','cancel':'Cancel',
@@ -1354,27 +1345,27 @@ document.addEventListener('visibilitychange',()=>{if(noSave)return;if(document.h
 addEventListener('pagehide',()=>{if(noSave)return;st.lastSeen=Date.now();try{localStorage.setItem('relojero-v6',JSON.stringify(st))}catch(e){}cgPush()});
 // si el jugador entra o sale de su cuenta de CrazyGames, el SDK cambia de partida guardada: se carga la suya
 if(CG)try{CG.user.addAuthListener(()=>{noSave=true;try{for(const k of CG_KEYS){const v=CG.data.getItem(k);if(v!=null)localStorage.setItem(k,v);else localStorage.removeItem(k)}}catch(e){}location.reload()})}catch(e){}
-// ---- cuenta y guardado en la nube (Supabase). Es opcional: sin sesión se juega como invitado y todo sigue en este dispositivo ----
-// Para activarlo, rellena NUBE con la URL y la clave pública (anon) de tu proyecto de Supabase. Vacío = no aparece nada.
-const NUBE={url:'https://fehgazfbtgcxchroolof.supabase.co',key:'sb_publishable_f4r7qSDzmuuAkFOKSCMWpA_NQcd0-my'};
-const NUBE_LIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js';
+// ---- cuenta y guardado en la nube (Firebase: Authentication + Firestore). Es opcional: sin sesión se juega como invitado y todo sigue en este dispositivo ----
+// Son los datos públicos de la app web (consola de Firebase > Configuración del proyecto > Tus apps). Vacío = no aparece nada. Ver firebase/LEEME.md
+const NUBE={apiKey:'',authDomain:'',projectId:'',appId:''};
+const NUBE_LIB='https://www.gstatic.com/firebasejs/12.19.0/firebase-';
 // lo que se sube a la nube: partida, logros, tutorial y tienda (los ajustes son de cada dispositivo)
 const NUBE_KEYS=['relojero-v6','relojero-logros','relojero-tutorial','relojero-tienda-v2'];
 const SYNC_KEY='relojero-nube';
-// app de Android (Capacitor): Google se abre en el navegador del sistema y vuelve a la app por este enlace
+// app de Android (Capacitor): Google se pide con la ventana del sistema (plugin FirebaseAuthentication), porque no deja entrar desde un WebView
 const NATIVO=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
-const APP_VUELTA='com.oriongames.relojero://login';
 const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})();
 // CrazyGames no permite inicios de sesión propios (Google, correo): allí se juega como invitado y más adelante se usará su cuenta
 const onCrazy=!!CG||(()=>{const a=[location.hostname,document.referrer];try{if(location.ancestorOrigins)a.push(...location.ancestorOrigins)}catch(e){}return a.some(x=>/crazygames\./i.test(x||''))})();
-const nubeOn=!!(NUBE.url&&NUBE.key)&&!onCrazy;
-// el botón de Google solo aparece si Google está activado en Supabase
-let googleOn=false;if(nubeOn)fetch(NUBE.url+'/auth/v1/settings',{headers:{apikey:NUBE.key}}).then(r=>r.json()).then(j=>{googleOn=!!(j&&j.external&&j.external.google);gVis()}).catch(()=>{});
-function gVis(){$('aGoogle').hidden=$('aOr').hidden=inFrame||!googleOn}
-let sb=null,user=null,syncing=false,syncT=0,delArm=false,mailTo='';
+// tampoco dentro de un marco (itch.io): solo se entra con Google y Google no lo permite ahí
+const nubeOn=!!(NUBE.apiKey&&NUBE.projectId)&&!onCrazy&&!inFrame;
+// A y F: funciones de firebase-auth y firebase-firestore-lite; au y db: la sesión y la base de datos (null hasta que cargan)
+let A=null,F=null,au=null,db=null,user=null,syncing=false,syncT=0,delArm=false;
 let sync={};try{sync=JSON.parse(localStorage.getItem(SYNC_KEY)||'{}')}catch(e){}
-// sin cuentas (p. ej. en CrazyGames) los colores son libres; con cuentas, hace falta sesión. Mientras Supabase carga, se fía de la sesión guardada
-let authReady=false;const hadSes=(()=>{try{return !!localStorage.getItem('relojero-sesion')}catch(e){return false}})();
+// sin cuentas (p. ej. en CrazyGames) los colores son libres; con cuentas, hace falta sesión. Mientras Firebase carga, se fía de SES_KEY
+// SES_KEY solo dice si había sesión al cerrar; la sesión de verdad la guarda Firebase
+const SES_KEY='relojero-con-sesion';const marcaSes=on=>{try{on?localStorage.setItem(SES_KEY,'1'):localStorage.removeItem(SES_KEY)}catch(e){}};
+let authReady=false;const hadSes=(()=>{try{localStorage.removeItem('relojero-sesion');return !!localStorage.getItem(SES_KEY)}catch(e){return false}})();
 colOpen=()=>!nubeOn||!!user||(!authReady&&hadSes);
 function lookAuth(){applyLook();if(!$('mTienda').hidden)renderShopLook()}
 lookAuth();
@@ -1391,43 +1382,41 @@ function juntarLogros(nube){let cambia=false;for(const id in nube){const t=+nube
  return Object.keys(logros).some(id=>!nube[id]||+nube[id]!==logros[id])} // true si a la nube le falta alguno
 const blobHasGame=o=>{try{const g=JSON.parse(o['relojero-v6']||'{}');return (g.total||0)>0||(g.pp||0)>0||(g.p||0)>0}catch(e){return false}};
 const hace=t=>{if(!t)return '';const d=(Date.now()-t)/1000;return d<60?tx('acc.justNow'):tx('acc.ago',{d:dur(d)})};
-function nubeLib(){return new Promise((ok,ko)=>{if(window.supabase)return ok();const sc=document.createElement('script');sc.src=NUBE_LIB;sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc)})}
 async function nubeInit(){if(!nubeOn)return;renderAcct();
- try{await nubeLib()}catch(e){authReady=true;lookAuth();return}
- sb=window.supabase.createClient(NUBE.url,NUBE.key,{auth:{flowType:'pkce',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'relojero-sesion'}});
- sb.auth.onAuthStateChange((ev,ses)=>{const u=ses?.user||null,was=user?.id;user=u;authReady=true;renderAcct();lookAuth();
+ try{const [app,a,f]=await Promise.all(['app','auth','firestore-lite'].map(m=>import(NUBE_LIB+m+'.js')));
+  const ap=app.initializeApp(NUBE);A=a;F=f;db=f.getFirestore(ap);
+  au=a.initializeAuth(ap,{persistence:[a.indexedDBLocalPersistence,a.browserLocalPersistence],popupRedirectResolver:NATIVO?undefined:a.browserPopupRedirectResolver})}
+ catch(e){console.warn('nube',e);authReady=true;lookAuth();return}
+ A.onAuthStateChanged(au,u=>{const was=user?.id,primera=!authReady;user=u?{id:u.uid,email:u.email}:null;marcaSes(u);authReady=true;renderAcct();lookAuth();
   if(u&&!was&&!$('mLogin').hidden){menuInfo();view('mMain')}
-  if(u&&u.id!==was)setTimeout(()=>syncNow(ev==='SIGNED_IN'&&!was),0)});
- if(NATIVO){const vuelta=async u=>{if(!u||!u.startsWith(APP_VUELTA))return;Capacitor.nativePromise('Browser','close').catch(()=>{});
-   const q=new URL(u.replace('#','?')),code=q.searchParams.get('code');
-   if(!code){if(q.searchParams.get('error'))$('aErr').textContent=tx('acc.err');return}
-   const {error}=await sb.auth.exchangeCodeForSession(code);if(error){console.warn('nube',error);$('aErr').textContent=tx('acc.err')}};
-  Capacitor.addListener('App','appUrlOpen',d=>vuelta(d&&d.url));
-  Capacitor.nativePromise('App','getLaunchUrl').then(d=>vuelta(d&&d.url)).catch(()=>{})}
+  if(u&&u.uid!==was)setTimeout(()=>syncNow(!primera&&!was),0)});
  setInterval(()=>{if(user&&!document.hidden&&!paused)syncNow()},60000);
  onLogro=()=>{if(!user)return;clearTimeout(syncT);syncT=setTimeout(()=>syncNow(),3000)};
  document.addEventListener('visibilitychange',()=>{if(!user||noSave)return;if(document.hidden)subir(blob(),true);else syncNow()})}
-async function leerNube(){const {data,error}=await sb.from('partidas').select('data,updated_at').eq('user_id',user.id).maybeSingle();if(error)throw error;return data}
-async function subir(o,silent){if(!user||noSave)return;if(silent&&huella(o)===sync.hl&&sync.uid===user.id)return;
+// un documento por jugador, partidas/{uid}: data (la partida), rev (cambia en cada guardado) y at (hora del servidor)
+const docu=()=>F.doc(db,'partidas',user.id);
+async function leerNube(){const d=await F.getDoc(docu());return d.exists()?d.data():null}
+async function subir(o,silent,row){if(!user||noSave)return;if(silent&&huella(o)===sync.hl&&sync.uid===user.id)return;
  // antes de subir se juntan los logros que haya en la nube (de otro dispositivo), para no borrarlos nunca
- const r=await leerNube();if(r&&juntarLogros(leerLog(r.data?.['relojero-logros']))!==null){const v=localStorage.getItem('relojero-logros');if(v!=null)o['relojero-logros']=v}
+ const uid=user.id,r=row!==undefined?row:await leerNube();if(r&&juntarLogros(leerLog(r.data?.['relojero-logros']))!==null){const v=localStorage.getItem('relojero-logros');if(v!=null)o['relojero-logros']=v}
  const hl=huella(o),h=huella(o,true);
- const {data,error}=await sb.from('partidas').upsert({user_id:user.id,data:o,updated_at:new Date().toISOString()}).select('updated_at').single();if(error)throw error;
- sync={v:2,uid:user.id,rev:data.updated_at,h,hl,at:o.at};syncSave();renderAcct()}
+ if(!user||user.id!==uid||noSave)return;
+ const rev=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);await F.setDoc(docu(),{data:o,rev,at:F.serverTimestamp()});
+ sync={v:2,uid,rev,h,hl,at:o.at};syncSave();renderAcct()}
 function bajar(row){noSave=true;const o=row.data||{};for(const k of NUBE_KEYS){if(k==='relojero-logros')continue;if(o[k]!=null)localStorage.setItem(k,o[k]);else localStorage.removeItem(k)}
  juntarLogros(leerLog(o['relojero-logros']));
- sync={v:2,uid:user.id,rev:row.updated_at,h:huella(o,true),hl:huella(o),at:o.at};syncSave();location.reload()}
+ sync={v:2,uid:user.id,rev:row.rev,h:huella(o,true),hl:huella(o),at:o.at};syncSave();location.reload()}
 // con sesión iniciada la partida vive en la nube: este dispositivo solo guarda una copia de trabajo y nunca se pregunta cuál conservar.
 // - Primera vez en este dispositivo con la cuenta: si la nube ya tiene partida, se usa la de la nube (la de invitado se aparta y vuelve al cerrar sesión);
 //   si la nube está vacía, la partida de invitado pasa a la cuenta.
 // - Después: si la nube ha cambiado desde la última vez (otro dispositivo), manda la nube; si no, se sube lo de aquí.
 // Los logros no se eligen: se juntan siempre (ver juntarLogros).
-async function syncNow(recien){if(!sb||!user||syncing||noSave)return;syncing=true;renderAcct();
+async function syncNow(recien){if(!db||!user||syncing||noSave)return;syncing=true;renderAcct();
  try{const row=await leerNube(),loc0=blob(),mine=sync.uid===user.id,cloudGame=!!row&&blobHasGame(row.data||{});
   if(!mine&&cloudGame){if(!sync.uid)apartarInvitado(loc0);bajar(row);return}
-  if(mine&&row&&row.updated_at!==sync.rev){bajar(row);return}
+  if(mine&&row&&row.rev!==sync.rev){bajar(row);return}
   const faltan=row?juntarLogros(leerLog(row.data?.['relojero-logros'])):false,loc=blob(),lh=huella(loc,true);
-  if(!mine||!row||faltan||(sync.v?lh!==sync.h:huella(loc0)!==sync.h))await subir(loc);
+  if(!mine||!row||faltan||(sync.v?lh!==sync.h:huella(loc0)!==sync.h))await subir(loc,false,row);
   if(recien)floatMsg(tx('acc.welcome'))}
  catch(e){console.warn('nube',e)}
  finally{syncing=false;renderAcct()}}
@@ -1449,28 +1438,33 @@ function renderAcct(){const box=$('acct'),ma=$('mAcct');box.hidden=ma.hidden=!nu
 // al cerrar sesión se sube todo a la nube y este dispositivo deja de tener la partida y los logros de la cuenta: vuelve la de invitado
 // si no se puede subir (sin conexión), no se cierra la sesión, para no perder lo jugado
 async function salir(){snd('tick');if(user&&!noSave)try{await subir(blob())}catch(e){console.warn('nube',e);floatMsg(tx('acc.err'));return}
- try{await sb.auth.signOut()}catch(e){}user=null;sync={};syncSave();dejarCuenta('acc.outOk')}
+ await cerrar();dejarCuenta('acc.outOk')}
+async function cerrar(){try{await A.signOut(au)}catch(e){}if(NATIVO)Capacitor.nativePromise('FirebaseAuthentication','signOut',{}).catch(()=>{});marcaSes(false);user=null;sync={};syncSave()}
 // menú: con sesión cierra la sesión y vuelve a la pantalla de inicio de sesión; como invitado lleva a ella
 $('mAcct').onclick=()=>{user?salir():openAcct()};
 async function borrar(){if(!delArm){delArm=true;renderAcct();setTimeout(()=>{delArm=false;renderAcct()},6000);return}
- delArm=false;try{const {error}=await sb.rpc('borrar_cuenta');if(error)throw error;await sb.auth.signOut();user=null;sync={};syncSave();dejarCuenta()}catch(e){console.warn('nube',e);floatMsg(tx('acc.err'))}}
-// ventana de inicio de sesión: Google (fuera de marcos, porque Google no deja iniciar sesión dentro de un iframe) o correo + código
-function acctStep(n){$('aStep1').hidden=n!==1;$('aStep2').hidden=n!==2;$('aErr').textContent=''}
+ delArm=false;renderAcct();const u=au.currentUser;if(!u)return;
+ // Firebase solo deja borrar la cuenta si se ha entrado hace poco (5 min): si no, se vuelve a pedir Google
+ if(Date.now()-Date.parse(u.metadata.lastSignInTime)<240000)return borrarYa();
+ try{await conGoogle(u)}catch(e){floatMsg(errTxt(e)||tx('acc.delNo'));return}
+ return borrarYa()}
+// primero la partida (después ya no habría permiso) y luego la cuenta; si algo falla, se sigue jugando y la partida se vuelve a subir
+async function borrarYa(){noSave=true;try{await F.deleteDoc(docu());await A.deleteUser(au.currentUser);await cerrar();dejarCuenta('acc.deleted')}
+ catch(e){noSave=false;console.warn('nube',e);floatMsg(tx('acc.err'))}}
+// texto para cada error de Firebase ('' = el jugador ha cerrado la ventana de Google: no se dice nada)
+function errTxt(e){const c=String(e&&e.code||'').replace('auth/','');console.warn('nube',e);
+ if(/popup-closed|cancelled-popup|user-cancelled/.test(c)||/cancel/i.test(e&&e.message||''))return '';
+ const k={'popup-blocked':'popup','user-mismatch':'other1'}[c];return tx('acc.'+(k||'err'))}
+// Google: ventana emergente en la web; en Android, el selector de cuentas del sistema. Con `u`, vuelve a identificar a ese usuario
+async function conGoogle(u){if(!NATIVO){const g=new A.GoogleAuthProvider();return u?A.reauthenticateWithPopup(u,g):A.signInWithPopup(au,g)}
+ const r=await Capacitor.nativePromise('FirebaseAuthentication','signInWithGoogle',{skipNativeAuth:true}),t=r&&r.credential&&r.credential.idToken;if(!t)throw new Error('Google sin idToken');
+ const c=A.GoogleAuthProvider.credential(t);return u?A.reauthenticateWithCredential(u,c):A.signInWithCredential(au,c)}
 // la pantalla de inicio de sesión es una vista del menú; «Jugar como invitado» lleva al menú de inicio
-function openAcct(quiet){if(quiet!==true)snd('tick');if(!$('menu').classList.contains('on'))openMenu();acctStep(1);gVis();view('mLogin');setTimeout(()=>(inFrame||!googleOn?$('aMail'):$('aGoogle')).focus(),50)}
+function openAcct(quiet){if(quiet!==true)snd('tick');if(!$('menu').classList.contains('on'))openMenu();$('aErr').textContent='';view('mLogin');setTimeout(()=>$('aGoogle').focus(),50)}
 const closeAcct=()=>{menuInfo();view('mMain')};
 $('aClose').onclick=()=>{snd('tick');closeAcct()};
-$('aGoogle').onclick=async()=>{snd('tick');if(!sb){$('aErr').textContent=tx('acc.err');return}save();
- if(NATIVO){const {data,error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:APP_VUELTA,skipBrowserRedirect:true}});if(error||!data?.url){$('aErr').textContent=tx('acc.err');return}Capacitor.nativePromise('Browser','open',{url:data.url}).catch(()=>{$('aErr').textContent=tx('acc.err')});return}
- const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)$('aErr').textContent=tx('acc.err')};
-$('aSend').onclick=async()=>{const m=$('aMail').value.trim();if(!sb){$('aErr').textContent=tx('acc.err');return}if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){$('aErr').textContent=tx('acc.badMail');return}
- $('aSend').disabled=true;try{const {error}=await sb.auth.signInWithOtp({email:m,options:{shouldCreateUser:true}});if(error)throw error;mailTo=m;$('aSent').textContent=tx('acc.sent',{m});$('aCode').value='';acctStep(2);setTimeout(()=>$('aCode').focus(),50)}
- catch(e){console.warn('nube',e);$('aErr').textContent=tx('acc.err')}finally{$('aSend').disabled=false}};
-$('aVerify').onclick=async()=>{const c=$('aCode').value.replace(/\D/g,'');if(c.length<6){$('aErr').textContent=tx('acc.badCode');return}
- $('aVerify').disabled=true;try{const {error}=await sb.auth.verifyOtp({email:mailTo,token:c,type:'email'});if(error)throw error;closeAcct()}
- catch(e){$('aErr').textContent=tx('acc.badCode')}finally{$('aVerify').disabled=false}};
-$('aCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('aVerify').click()});$('aMail').addEventListener('keydown',e=>{if(e.key==='Enter')$('aSend').click()});
-$('aBack').onclick=()=>{snd('tick');acctStep(1);$('aMail').focus()};
+$('aGoogle').onclick=async()=>{const b=$('aGoogle'),err=$('aErr');snd('tick');save();err.textContent='';if(!au){err.textContent=tx('acc.err');return}
+ b.disabled=true;try{await conGoogle()}catch(e){err.textContent=errTxt(e)}finally{b.disabled=false}};
 
 offline();
 relocalize();
@@ -1478,8 +1472,8 @@ if(CG)try{CG.game.loadingStop()}catch(e){}
 openMenu();
 // en CrazyGames se entra directo a jugar (su guía pide juego inmediato): continúa la partida o empieza una nueva
 if(CG)hasSave()?closeMenu():newGame();
-// primera pantalla: inicio de sesión (con opción de invitado) salvo que ya haya sesión guardada o se vuelva de Google
-if(nubeOn){let ses=false;try{ses=!!localStorage.getItem('relojero-sesion')}catch(e){}if(!ses&&!/[?&#](code|access_token)=/.test(location.href))openAcct(true)}
+// primera pantalla: inicio de sesión (con opción de invitado) salvo que ya haya sesión guardada
+if(nubeOn&&!hadSes)openAcct(true);
 nubeInit();
 // aviso que deja el cierre de sesión antes de recargar
 try{const m=sessionStorage.getItem('relojero-aviso');if(m){sessionStorage.removeItem('relojero-aviso');setTimeout(()=>floatMsg(tx(m)),300)}}catch(e){}
