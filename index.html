@@ -1347,7 +1347,7 @@ addEventListener('pagehide',()=>{if(noSave)return;st.lastSeen=Date.now();try{loc
 if(CG)try{CG.user.addAuthListener(()=>{noSave=true;try{for(const k of CG_KEYS){const v=CG.data.getItem(k);if(v!=null)localStorage.setItem(k,v);else localStorage.removeItem(k)}}catch(e){}location.reload()})}catch(e){}
 // ---- cuenta y guardado en la nube (Firebase: Authentication + Firestore). Es opcional: sin sesión se juega como invitado y todo sigue en este dispositivo ----
 // Son los datos públicos de la app web (consola de Firebase > Configuración del proyecto > Tus apps). Vacío = no aparece nada. Ver firebase/LEEME.md
-const NUBE={apiKey:'',authDomain:'',projectId:'',appId:''};
+const NUBE={apiKey:'AIzaSyDO2VzKXZua9VT3_36zCpAG9ksDMsfXqdk',authDomain:'relojero-orion.firebaseapp.com',projectId:'relojero-orion',appId:'1:744485195201:web:08d34fb3f372fff1e93340'};
 const NUBE_LIB='https://www.gstatic.com/firebasejs/12.19.0/firebase-';
 // lo que se sube a la nube: partida, logros, tutorial y tienda (los ajustes son de cada dispositivo)
 const NUBE_KEYS=['relojero-v6','relojero-logros','relojero-tutorial','relojero-tienda-v2'];

@@ -1,11 +1,54 @@
 {
-  "project_info": { "project_number": "000000000000", "project_id": "pendiente", "storage_bucket": "pendiente.appspot.com" },
+  "project_info": {
+    "project_number": "744485195201",
+    "project_id": "relojero-orion",
+    "storage_bucket": "relojero-orion.firebasestorage.app"
+  },
   "client": [
     {
-      "client_info": { "mobilesdk_app_id": "1:000000000000:android:0000000000000000", "android_client_info": { "package_name": "com.oriongames.relojero" } },
-      "oauth_client": [ { "client_id": "000000000000-pendiente.apps.googleusercontent.com", "client_type": 3 } ],
-      "api_key": [ { "current_key": "PENDIENTE" } ],
-      "services": { "appinvite_service": { "other_platform_oauth_client": [ { "client_id": "000000000000-pendiente.apps.googleusercontent.com", "client_type": 3 } ] } }
+      "client_info": {
+        "mobilesdk_app_id": "1:744485195201:android:ea83bb23bfa2bb41e93340",
+        "android_client_info": {
+          "package_name": "com.oriongames.relojero"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "744485195201-70nrd0jvpgs000fu375h59mejh0ie7u4.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.oriongames.relojero",
+            "certificate_hash": "5976e8c1f2de108da094937d258c5740e567d918"
+          }
+        },
+        {
+          "client_id": "744485195201-rtdosd9drbm4kkjooo8qkt5okgo76o8k.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.oriongames.relojero",
+            "certificate_hash": "40edf018389f0adc934446b0c251d6616be5a5b7"
+          }
+        },
+        {
+          "client_id": "744485195201-lmu103rbphummc7hsh3mf645r0gucl50.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCIDXEUbnZsrxf43UgrXaVwGZ1n4RGNezY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "744485195201-lmu103rbphummc7hsh3mf645r0gucl50.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
     }
   ],
   "configuration_version": "1"
