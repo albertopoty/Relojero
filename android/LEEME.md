@@ -8,7 +8,7 @@ La app es el mismo `index.html` del juego metido dentro de una app con [Capacito
 3. Ábrela desde las notificaciones o desde *Descargas*. Android pedirá permitir **«Instalar aplicaciones desconocidas»** para el navegador: actívalo y vuelve atrás.
 4. Pulsa **Instalar**. Si sale Play Protect avisando de una app desconocida, elige **Instalar de todas formas** (es normal en APK de prueba).
 
-Cada vez que cambia el juego en `main`, GitHub Actions compila una APK nueva y sustituye la de esa página. Se instala encima de la anterior sin perder la partida (todas las APK de prueba se firman con la misma clave de depuración, `app/relojero-debug.keystore`). Esa clave es pública y solo sirve para pruebas: para Google Play se creará una clave privada aparte.
+Cada vez que cambia el juego en `main`, GitHub Actions compila una APK nueva y sustituye la de esa página. Se instala encima de la anterior sin perder la partida (todas las APK de prueba se firman con la misma clave de depuración, `app/relojero-debug.keystore`). La compilación comprueba la huella de esa clave y falla si cambia, así que **no hay que sustituirla nunca**. Es pública y solo sirve para pruebas: la versión de Google Play va firmada con otra clave, y para pasar de una a otra hay que desinstalar (con sesión iniciada la partida vuelve desde la nube).
 
 También se puede lanzar a mano: **Actions → APK de prueba → Run workflow**.
 
