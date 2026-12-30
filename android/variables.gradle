@@ -13,4 +13,5 @@ ext {
     androidxJunitVersion = '1.3.0'
     androidxEspressoCoreVersion = '3.7.0'
     cordovaAndroidVersion = '14.0.1'
+    rgcfaIncludeGoogle = true // inicio de sesión con Google (plugin @capacitor-firebase/authentication)
 }

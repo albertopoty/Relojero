@@ -13,10 +13,7 @@ Cada vez que cambia el juego en `main`, GitHub Actions compila una APK nueva y s
 También se puede lanzar a mano: **Actions → APK de prueba → Run workflow**.
 
 ## Inicio de sesión dentro de la app
-- **Correo + código**: funciona sin configurar nada más.
-- **Google**: Google no deja iniciar sesión dentro de una app web (WebView), así que la app abre el navegador del sistema y, al terminar, vuelve a la app con el enlace `com.oriongames.relojero://login`. Para que Supabase acepte esa vuelta hay que añadirla una vez:
-  **Supabase → Authentication → URL Configuration → Redirect URLs → Add URL** → `com.oriongames.relojero://login`
-  En Google Cloud no hay que cambiar nada (Google sigue volviendo a Supabase, y Supabase a la app).
+Solo con Google: se abre el selector de cuentas de Android. Necesita `app/google-services.json` (de la consola de Firebase) y que la huella SHA-1 de la clave que firma la app esté en Firebase: ver `firebase/LEEME.md`.
 
 ## Compilar en tu ordenador (opcional)
 Necesitas Node 22, JDK 21 y Android Studio (o el SDK de Android).
@@ -28,6 +25,6 @@ La APK queda en `android/app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Detalles
 - Identificador de la app: `com.oriongames.relojero` (será el mismo en Google Play y no se puede cambiar después de publicar).
-- La librería de Supabase se descarga de internet al abrir la app, como en la web: sin conexión se juega como invitado.
+- La librería de Firebase se descarga de internet al abrir la app, como en la web: sin conexión se juega como invitado.
 - El botón «atrás» de Android hace lo mismo que Escape; en el menú principal sin partida deja la app en segundo plano.
 - Pendiente para Google Play: icono y pantalla de carga propios, clave de firma de publicación y formato AAB.

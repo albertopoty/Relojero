@@ -1,0 +1,14 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // una partida por jugador: solo su dueño la puede leer, guardar o borrar
+    match /partidas/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['data', 'rev', 'at'])
+        && request.resource.data.data is map
+        && request.resource.data.rev is string && request.resource.data.rev.size() < 64
+        && request.resource.data.at == request.time;
+    }
+  }
+}
